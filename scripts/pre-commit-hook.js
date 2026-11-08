@@ -52,7 +52,8 @@ function runPreCommit() {
         currentFile.endsWith('rules.ts') ||
         currentFile.endsWith('rules.dart') ||
         currentFile.includes('demo') ||
-        currentFile.includes('examples/')
+        currentFile.includes('examples/') ||
+        currentFile.includes('test-workspace')
       ) {
         currentLine++;
         continue;

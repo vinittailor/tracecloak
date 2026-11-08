@@ -24,7 +24,8 @@ function scanDirectory(dir, fileList = []) {
         entry.name === 'out' ||
         entry.name === 'build' ||
         entry.name === '.dart_tool' ||
-        entry.name === 'rules' // rule definitions themselves hold example tokens
+        entry.name === 'rules' || // rule definitions themselves hold example tokens
+        entry.name === 'test-workspace'
       ) {
         continue;
       }
