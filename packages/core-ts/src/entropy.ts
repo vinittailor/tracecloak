@@ -43,13 +43,14 @@ export function isBase64String(str: string): boolean {
 /**
  * Determines whether a string qualifies as high entropy.
  * Default thresholds:
- * - Hex: >= 3.2 bits/char (length >= 32)
- * - Base64/Alphanumeric: >= 4.2 bits/char (length >= 20)
+ * - Hex: >= 3.5 bits/char (length >= 32)
+ * - Base64/Alphanumeric: >= 4.1 bits/char (length >= 20)
  */
 export function isHighEntropyToken(
   token: string,
   threshold?: number,
-  minLength = 20
+  minLength = 20,
+  contextPrefix = ''
 ): boolean {
   if (token.length < minLength) return false;
 
@@ -60,6 +61,15 @@ export function isHighEntropyToken(
     return false; // UUIDs are not secrets by default
   }
 
+  // Reject exact-length hex digests in isolation (40-char SHA-1, 64-char SHA-256, 32-char MD5, 128-char SHA-512)
+  // per brief spec unless preceded by secret keywords (api_key=, secret=, token=, etc.)
+  if (isHexString(token) && (token.length === 32 || token.length === 40 || token.length === 64 || token.length === 128)) {
+    const hasSecretKeyword = /(?:secret|api[_-]?key|token|auth|password|pwd|credential|private[_-]?key)\s*[:=]/i.test(contextPrefix);
+    if (!hasSecretKeyword) {
+      return false;
+    }
+  }
+
   const entropy = calculateShannonEntropy(token);
 
   if (threshold !== undefined) {
@@ -67,7 +77,7 @@ export function isHighEntropyToken(
   }
 
   if (isHexString(token)) {
-    return token.length >= 32 && entropy >= 3.2;
+    return token.length >= 32 && entropy >= 3.5;
   }
 
   if (isBase64String(token)) {
@@ -107,7 +117,13 @@ export function scanHighEntropyTokens(
     const start = match.index + (startOffset >= 0 ? startOffset : 0);
     const end = start + token.length;
 
-    if (token.length >= minLength && isHighEntropyToken(token, threshold, minLength)) {
+    // Check context prefix for false positives (e.g. data:image/ or sha512- prefix)
+    const contextPrefix = text.slice(Math.max(0, start - 35), start);
+    if (/data:image\/[a-zA-Z+]+;base64,$/i.test(contextPrefix)) {
+      continue;
+    }
+
+    if (token.length >= minLength && isHighEntropyToken(token, threshold, minLength, contextPrefix)) {
       const entropy = calculateShannonEntropy(token);
       matches.push({
         start,

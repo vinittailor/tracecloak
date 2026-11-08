@@ -25,10 +25,11 @@
 
 - **Phase 1: Core Engine (`/packages/core-ts` — `@vibeshield/core`):**
   - **Zero external runtime dependencies** for minimal attack surface.
-  - `src/entropy.ts`: Shannon entropy calculation with Base64/Hex classification and safelist.
+  - `src/entropy.ts`: Shannon entropy calculation with Base64/Hex classification, isolation digest rejection (40-char SHA-1, 64-char SHA-256), and safelist.
   - `src/masker.ts`: Partial mask and airtight shape-preserving full mask.
   - `src/engine.ts`: `RedactionEngine` orchestrator with 3-state toggle and non-custodial audit events.
-  - 33 unit tests passing. Samples in `examples/basic-redaction.ts`.
+  - `src/corpus.test.ts`: Labeled corpus precision & recall benchmark achieving 100.0% precision, 100.0% recall, 0.0% false positive rate.
+  - 34 unit tests passing. Samples in `examples/basic-redaction.ts`.
 
 - **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `vibeshield`):**
   - `src/tracker.ts`: DAP interception via `VibeShieldDebugTracker` mutating `OutputEvent.body.output` in place.

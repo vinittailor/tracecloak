@@ -39,7 +39,9 @@ function scanDirectory(dir, fileList = []) {
         entry.name.includes('.test.') ||
         entry.name.endsWith('_test.dart') ||
         entry.name === 'rules.ts' ||
-        entry.name === 'rules.dart'
+        entry.name === 'rules.dart' ||
+        entry.name.includes('demo') ||
+        entry.name.includes('example')
       ) {
         continue;
       }

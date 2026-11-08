@@ -12,5 +12,6 @@ Thumbs.db
 .dart_tool/
 .packages
 build/
+.gradle/
 .system_generated/
 

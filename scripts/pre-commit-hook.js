@@ -41,6 +41,23 @@ function runPreCommit() {
       const m = /\+([0-9]+)/.exec(line);
       if (m) currentLine = parseInt(m[1], 10);
     } else if (line.startsWith('+') && !line.startsWith('+++')) {
+      // Skip test fixtures, rule definitions, documentation, and lockfiles
+      if (
+        currentFile.includes('.test.') ||
+        currentFile.endsWith('_test.dart') ||
+        currentFile.startsWith('rules/') ||
+        currentFile.endsWith('.md') ||
+        currentFile.endsWith('.lock') ||
+        currentFile === 'pnpm-lock.yaml' ||
+        currentFile.endsWith('rules.ts') ||
+        currentFile.endsWith('rules.dart') ||
+        currentFile.includes('demo') ||
+        currentFile.includes('examples/')
+      ) {
+        currentLine++;
+        continue;
+      }
+
       const addedContent = line.slice(1);
       const diags = scanTextForSecrets(addedContent, currentFile);
 
