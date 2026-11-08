@@ -1,0 +1,16 @@
+<idea-plugin>
+    <id>com.vibeshield.jetbrains</id>
+    <name>VibeShield — Secret Redaction</name>
+    <vendor email="security@vibeshield.io" url="https://github.com/vibeshield/vibeshield">VibeShield</vendor>
+    <description><![CDATA[
+    IDE-native secret redaction system that keeps API keys and secrets out of AI coding assistants' view with zero custody and zero production footprint.
+    Interprets and redacts credentials before they are printed to the Run and Debug console.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <consoleInputFilterProvider implementation="com.vibeshield.jetbrains.VibeShieldInputFilterProvider"/>
+    </extensions>
+</idea-plugin>
+

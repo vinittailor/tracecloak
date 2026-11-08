@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+.env
+.env.*
+*.log
+*.vsix
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.dart_tool/
+.packages
+build/
+.system_generated/
+

@@ -1,0 +1,156 @@
+# Architectural Decision Log (DECISIONS.md)
+
+*This is an append-only log. Non-trivial technical and architectural decisions are recorded here with date and rationale. Never delete or overwrite previous entries; if a decision is superseded, record a new entry linking back to the previous one.*
+
+---
+
+## 2026-11-08 — Monorepo Architecture & Package Layout
+
+- **Status:** Accepted
+- **Decision:** Use a single monorepo structured as `/rules/` and `/packages/{core-ts, vscode-extension, node-sdk, flutter-sdk, jetbrains-plugin, console}`.
+- **Rationale:** A security tool where separate extensions/plugins drift out of sync on rule coverage creates silent security holes. Housing all packages together ensures `/rules/` remains the single canonical source of truth for all target languages and platforms.
+
+---
+
+## 2026-11-08 — Workspace Tooling for JS/TS Packages
+
+- **Status:** Accepted
+- **Decision:** Use `pnpm` workspaces for JS/TS packages (`core-ts`, `vscode-extension`, `node-sdk`, `console`) while allowing `flutter-sdk` to use `pubspec.yaml` and `jetbrains-plugin` to use Gradle.
+- **Rationale:** Keeps dependencies lightweight and fast without complex monorepo orchestration frameworks like Nx or Turborepo for v1. Dart and Kotlin tools have first-class ecosystem CLI tools that operate cleanest with their native package descriptors.
+
+---
+
+## 2026-11-08 — Zero-Custody Storage Policy
+
+- **Status:** Accepted
+- **Decision:** No raw secret values may ever be stored on disk, in local databases, or in telemetry buffers. Only transient in-memory string manipulation is permitted during the redaction pass.
+- **Rationale:** VibeShield is a redaction and detection engine, not a secrets vault. Persisting raw secrets would expand the attack surface and violate the primary trust guarantee of the project.
+
+---
+
+## 2026-11-08 — Interception Strategy for VS Code
+
+- **Status:** Accepted
+- **Decision:** Intercept debug output using VS Code's Debug Adapter Protocol via `DebugAdapterTracker` (`onDidSendMessage` / `OutputEvent`), rather than patching terminals or modifying runtime code.
+- **Rationale:** DAP tracker operates cleanly within the IDE process without injecting any code or dependencies into the user's project, satisfying the zero production footprint principle.
+
+---
+
+## 2026-11-08 — Pattern Source Licensing Restrictions
+
+- **Status:** Accepted
+- **Decision:** Use only permissively licensed sources (Gitleaks under MIT, Yelp detect-secrets under Apache 2.0, official vendor token formats) for pattern definitions in `/rules/`. Do NOT adopt or vendor patterns from TruffleHog (AGPL-3.0).
+- **Rationale:** Preserves the core engine's MIT open-source license integrity and prevents any viral copyleft requirements on developers or organizations using VibeShield.
+
+---
+
+## 2026-11-08 — DAP Message In-Place Redaction
+
+- **Status:** Accepted
+- **Decision:** Implement output redaction directly on `message.body.output` inside `DebugAdapterTracker.onDidSendMessage` whenever `message.type === 'event' && message.event === 'output'`.
+- **Rationale:** Enables live redaction in the native VS Code Debug Console with zero monkey-patching of the user runtime and universal coverage across all debugger types (`*`).
+
+---
+
+## 2026-11-08 — Zero Character Overlap Full Mask Algorithm
+
+- **Status:** Accepted
+- **Decision:** In full mask mode, map letters to `a` (or `b` if original char was `a` or `A`) and digits to `0` (or `1` if original char was `0`), while preserving punctuation/separators.
+- **Rationale:** Satisfies the brief's shape-preserving requirement (`sk_live_51Hc29KJ8f3ks9fQ2` → `aa_aaaa_00aa00aa0a0aa0aa0`) while providing an airtight mathematical guarantee that no alphanumeric character in the raw secret survives at the same position ($raw[i] \neq masked[i]$).
+
+---
+
+## 2026-11-08 — Confidence-Weighted Rule Resolution
+
+- **Status:** Accepted
+- **Decision:** Multi-pattern overlap resolution prioritizes `confirmed` rules (weight 3) over `heuristic` (weight 2) over `entropy` (weight 1), then longest span length.
+- **Rationale:** Prevents greedy entropy token regexes from consuming leading URL slashes or delimiters and overshadowing precise confirmed pattern rules.
+
+---
+
+## 2026-11-08 — Zero Runtime Dependencies for Core Engine
+
+- **Status:** Accepted
+- **Decision:** Keep `@vibeshield/core` free of any external runtime npm dependencies, relying solely on standard Node.js and TypeScript.
+- **Rationale:** Essential for a security-critical engine to eliminate supply-chain vulnerabilities, simplify auditing, and maintain maximum performance.
+
+---
+
+## 2026-11-08 — Two-Tier Diagnostic Severity for Hardcoded Secrets
+
+- **Status:** Accepted
+- **Decision:** Categorize inline audit diagnostics into two distinct confidence tiers: Confirmed Pattern Match (`vscode.DiagnosticSeverity.Error`) vs. Entropy-Flagged (`vscode.DiagnosticSeverity.Warning`).
+- **Rationale:** High-entropy heuristics can occasionally flag random tokens or hashes; separating them from confirmed high-confidence regexes prevents alert fatigue while maintaining strong CWE-798 enforcement.
+
+---
+
+## 2026-11-08 — Atomic "Extract to .env" Quick-Fix Chain
+
+- **Status:** Accepted
+- **Decision:** Implement a 4-step atomic quick-fix action: (1) rewrite code to language-specific env accessor (Dart/JS/TS), (2) append to `.env`, (3) ensure `.env` is present in `.gitignore`, (4) auto-register the secret in `RedactionEngine` memory for immediate debug output protection.
+- **Rationale:** Eliminates manual multi-step developer friction and prevents the common failure mode where a developer extracts a secret to `.env` but forgets to add it to `.gitignore` or still sees it leak in debug console logs.
+
+---
+
+## 2026-11-08 — Non-Custodial Git History Audit
+
+- **Status:** Accepted
+- **Decision:** Scan Git commit history diffs (`git log -p -U0`) directly and output only masked previews (`sk_live_****7890`) in audit reports.
+- **Rationale:** Prevents reports or output channels from becoming an accidental storage path for historical secrets that were previously purged from source files.
+
+---
+
+## 2026-11-08 — Local Console Token Authentication & 127.0.0.1 Binding
+
+- **Status:** Accepted
+- **Decision:** Bind the local console and MCP server strictly to `127.0.0.1` and require a per-session cryptographically random 32-byte hex token on all routes (`Authorization: Bearer <token>` or `?token=<token>`).
+- **Rationale:** Strictly enforces the local-first security principle and prevents unauthorized processes, malicious browser tabs, or LAN attackers from inspecting the redacted audit stream.
+
+---
+
+## 2026-11-08 — Read-Only MCP Protocol Interface for AI Tools
+
+- **Status:** Accepted
+- **Decision:** Expose a read-only Model Context Protocol (MCP) JSON-RPC 2.0 interface (`POST /mcp`) with `tools/list` and `tools/call` for querying sanitized logs.
+- **Rationale:** Enables AI coding assistants (Cursor, Claude Code, Cline) to fetch already-redacted logs directly through a standardized protocol, keeping them from needing to read raw files or terminal outputs.
+
+---
+
+## 2026-11-08 — Non-Destructive AI-Ignore File Boundary Management
+
+- **Status:** Accepted
+- **Decision:** Auto-maintain `.cursorignore`, `.aiexclude`, `.copilotignore`, and `.claudeignore` using a demarcated VibeShield block (`# --- VibeShield Managed AI-Ignore Rules ---`).
+- **Rationale:** Protects against AI assistants reading `.env` files directly at rest while preserving all developer custom comments and ignore entries outside the managed section, avoiding conflicts on repeated syncs.
+
+---
+
+## 2026-11-08 — Compiler-Gated Power Packages for Release Builds
+
+- **Status:** Accepted
+- **Decision:** Gate code-level logging in Flutter/Dart via `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`) and in Node via `process.env.NODE_ENV !== 'production'`.
+- **Rationale:** Provably guarantees zero release-build binary footprint. Dart's AOT compiler evaluates `kDebugMode` as constant `false` during release compilation and tree-shakes the entire logging implementation out of the binary. Similarly, JavaScript bundlers eliminate dead-code branches in production bundles.
+
+---
+
+## 2026-11-08 — Pre-Commit & CI Differentiated Enforcement
+
+- **Status:** Accepted
+- **Decision:** In pre-commit hooks and GitHub Actions, confirmed pattern matches trigger hard failures (exit code 1) while entropy-only matches generate workflow annotations/warnings without blocking commits or merges.
+- **Rationale:** Ensures guaranteed blocking of high-confidence credential leaks (Stripe, AWS, GitHub PATs, private keys) while preventing false-positive heuristic noise from breaking developer pull request pipelines.
+
+---
+
+## 2026-11-08 — Screen-Sharing Process Auto-Escalation
+
+- **Status:** Accepted
+- **Decision:** Implement a background process monitor in the VS Code extension that detects active screen-sharing and recording software (Zoom, OBS Studio, Loom, Camtasia) and automatically escalates redaction to full shape-preserving mask mode.
+- **Rationale:** Protects developers during live coding streams, pair programming sessions, or client demos by eliminating the risk of partial preview keys leaking on video, automatically restoring normal settings when the recording software closes.
+
+---
+
+## 2026-11-08 — JetBrains Console Input Filter Interception
+
+- **Status:** Accepted
+- **Decision:** Implement `com.intellij.consoleInputFilterProvider` returning an `InputFilter` that rewrites lines matching `/rules/` before rendering to the Run or Debug console tool windows.
+- **Rationale:** Operates cleanly within the IDE process without injecting any code or runtime dependencies into the user's project, adhering to the zero production footprint principle across IntelliJ IDEA, Android Studio, and PyCharm.
+

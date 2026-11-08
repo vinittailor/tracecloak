@@ -1,0 +1,36 @@
+name: VibeShield Security Scan
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  secret-scan:
+    name: Credential & Log Leakage Audit (CWE-798, CWE-532)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Core Engine
+        run: pnpm --filter @vibeshield/core run build
+
+      - name: Run VibeShield Headless Scanner
+        run: node scripts/ci-scanner.js
+

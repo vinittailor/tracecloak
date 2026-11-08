@@ -1,0 +1,19 @@
+{
+  "name": "vibeshield-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "IDE-native secret-redaction system with zero custody and zero production footprint",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter ./packages/* run build",
+    "test": "pnpm --filter ./packages/* run test",
+    "lint": "pnpm --filter ./packages/* run lint"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  }
+}
+

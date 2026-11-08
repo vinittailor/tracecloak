@@ -1,0 +1,72 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert';
+import { partialMask, fullMask, verifyZeroCharacterOverlap } from './masker.js';
+import { DEFAULT_RULES } from './rules.js';
+
+describe('Masker Unit Tests', () => {
+  describe('partialMask', () => {
+    test('masks standard stripe secret key while preserving prefix and suffix', () => {
+      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const masked = partialMask(secret, { prefix: 'sk_live_' });
+      assert.ok(masked.startsWith('sk_live_****'));
+      assert.ok(masked.endsWith('7890'));
+      assert.strictEqual(masked.includes('51Hc29KJ8f3ks9fQ2ABCDEF12'), false);
+    });
+
+    test('masks standard github personal access token', () => {
+      const secret = 'ghp_16C7e42F292c6912E7710c838347Ae178B4a';
+      const masked = partialMask(secret, { prefix: 'ghp_' });
+      assert.ok(masked.startsWith('ghp_****'));
+      assert.ok(masked.endsWith('8B4a'));
+      assert.strictEqual(masked.includes('16C7e42F292c6912E7710c838347Ae17'), false);
+    });
+
+    test('masks generic long string with default preserved bounds', () => {
+      const secret = 'my_super_secret_database_password_987654';
+      const masked = partialMask(secret);
+      assert.ok(masked.startsWith('my_s****'));
+      assert.ok(masked.endsWith('7654'));
+    });
+
+    test('handles very short strings safely', () => {
+      assert.strictEqual(partialMask('short'), '****');
+      assert.strictEqual(partialMask(''), '');
+    });
+  });
+
+  describe('fullMask & Airtight Zero Character Overlap Checklist', () => {
+    test('produces shape-preserving mask matching brief example', () => {
+      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2';
+      const masked = fullMask(secret);
+      assert.strictEqual(masked, 'aa_aaaa_00aa00aa0a0aa0aa0');
+      assert.strictEqual(verifyZeroCharacterOverlap(secret, masked), true);
+    });
+
+    test('guarantees zero character overlap even if secret contains placeholder chars (a, A, 0)', () => {
+      const secret = 'aA0_a0A';
+      const masked = fullMask(secret);
+      // 'a'/'A' maps to 'b', '0' maps to '1', separators kept
+      assert.strictEqual(masked, 'bb1_b1b');
+      assert.strictEqual(verifyZeroCharacterOverlap(secret, masked), true);
+    });
+
+    test('AIRTIGHT CHECK: zero character overlap across EVERY rule example in default rule set', () => {
+      for (const rule of DEFAULT_RULES) {
+        if (rule.examples?.match) {
+          for (const matchExample of rule.examples.match) {
+            // For assignments like `key = "value"`, test the value or extract
+            const rawToken = matchExample.replace(/^.*['"]([A-Za-z0-9_+\-.~/=]+)['"].*$/, '$1');
+            const masked = fullMask(rawToken);
+
+            assert.strictEqual(
+              verifyZeroCharacterOverlap(rawToken, masked),
+              true,
+              `Zero character overlap failed for rule "${rule.id}" on input: "${rawToken}" (masked: "${masked}")`
+            );
+          }
+        }
+      }
+    });
+  });
+});
+

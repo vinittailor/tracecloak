@@ -1,0 +1,19 @@
+{
+  "name": "@vibeshield/node-sdk",
+  "version": "0.1.0",
+  "description": "Node.js SecureLog logging utility with zero production footprint and automatic credential redaction",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@vibeshield/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "typescript": "^5.4.5"
+  }
+}
+

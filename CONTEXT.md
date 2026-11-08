@@ -1,0 +1,109 @@
+# Project Context & Current State
+
+*Last updated: 2026-11-08 (All Phases 1 through 6 Complete)*
+
+---
+
+## 1. What Exists Today
+
+- **Specification & Governance:**
+  - `VibeShield-Agent-Build-Brief.md`: Complete spec and architectural requirements.
+  - `README.md`: Project overview, architecture, and roadmap.
+  - `CONTEXT.md`: Current execution snapshot and state tracker.
+  - `DECISIONS.md`: Append-only architecture and tooling decision log.
+  - `AGENTS.md`: Mandatory instructions and standards for AI coding agents.
+
+- **Monorepo & Workspaces:**
+  - Root `package.json`, `pnpm-workspace.yaml`, `.gitignore`.
+  - pnpm workspace linking `@vibeshield/core`, `@vibeshield/console`, `@vibeshield/node-sdk`, and `vibeshield` (VS Code extension).
+  - Standalone Dart package in `/packages/flutter-sdk/`.
+  - Standalone Kotlin/Gradle plugin in `/packages/jetbrains-plugin/`.
+
+- **Canonical Rules Definition (`/rules/`):**
+  - `rules.schema.json`: JSON Schema for secret detection rules.
+  - `default-rules.json`: Canonical ruleset mapping to CWE-798 and CWE-532 (Stripe keys, AWS credentials, GitHub tokens, Slack tokens, JWTs, PEM private keys, Database URIs, and generic API key assignments).
+
+- **Phase 1: Core Engine (`/packages/core-ts` — `@vibeshield/core`):**
+  - **Zero external runtime dependencies** for minimal attack surface.
+  - `src/entropy.ts`: Shannon entropy calculation with Base64/Hex classification and safelist.
+  - `src/masker.ts`: Partial mask and airtight shape-preserving full mask.
+  - `src/engine.ts`: `RedactionEngine` orchestrator with 3-state toggle and non-custodial audit events.
+  - 33 unit tests passing. Samples in `examples/basic-redaction.ts`.
+
+- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `vibeshield`):**
+  - `src/tracker.ts`: DAP interception via `VibeShieldDebugTracker` mutating `OutputEvent.body.output` in place.
+  - `src/statusBar.ts`: Status bar item with 3-state display and live redaction count.
+  - `src/envScanner.ts`: Auto-ingestion of `.env`, `local.properties`, `google-services.json`, `Info.plist`.
+  - `src/diagnostics.ts`: Real-time inline diagnostics in open files (Confirmed = Error, Entropy = Warning).
+  - `src/codeActions.ts`: One-click Quick-Fix chain: Extracts secret to `.env` $\rightarrow$ auto-appends to `.gitignore` $\rightarrow$ auto-registers in live engine.
+  - `src/gitAudit.ts`: Command `vibeshield.scanGitHistory` with masked report OutputChannel.
+  - `src/screenShareDetector.ts`: Process monitor detecting Zoom, OBS, Loom, Camtasia and auto-escalating to full shape-masking.
+  - Commands: `vibeshield.scanWorkspace`, `vibeshield.openConsole`, `vibeshield.syncAiIgnoreFiles`, `vibeshield.scanGitHistory`, `vibeshield.cycleMaskMode`, `vibeshield.markAsSecret`.
+  - 15 unit and integration tests passing.
+
+- **Phase 2: Audit Layer & Git Scanner:**
+  - `src/audit.ts`: Static code scanner (`scanTextForSecrets`) identifying hardcoded credentials (CWE-798).
+  - `src/gitScanner.ts`: Git commit history analyzer (`scanGitHistory`, `parseGitLogDiff`).
+
+- **Phase 3: Local Console & MCP API (`/packages/console` — `@vibeshield/console`):**
+  - `src/server.ts`: Lightweight `node:http` server strictly bound to `127.0.0.1`.
+  - Random per-session 32-byte cryptographic token authentication. Rejects unauthenticated requests with HTTP 401.
+  - `src/buffer.ts`: In-memory rolling ring buffer storing only masked previews (`sk_live_****9fQ2`) and metadata. Zero raw secret persistence.
+  - `src/dashboard.ts`: Live local browser dashboard with real-time log search, filters (category, severity, source), and stats.
+  - `src/mcp.ts`: Model Context Protocol JSON-RPC 2.0 read-only server (`tools/list`, `tools/call`, `resources/list`, `resources/read`).
+  - 10 unit and integration tests passing.
+
+- **Phase 4: AI-Ignore File Auto-Management:**
+  - `src/aiIgnore.ts`: AI-ignore file manager (`syncAiIgnoreFiles`, `updateIgnoreContent`) supporting `.cursorignore`, `.aiexclude`, `.copilotignore`, `.claudeignore`.
+
+- **Phase 5: Power Packages:**
+  - **Node.js SDK (`/packages/node-sdk` — `@vibeshield/node-sdk`):**
+    - `SecureLog.print(...)`, `SecureLog.mask(...)`.
+    - Zero production footprint via `process.env.NODE_ENV !== 'production'` bundler DCE.
+    - 6 unit tests passing.
+  - **Flutter & Dart SDK (`/packages/flutter-sdk` — `vibeshield_flutter`):**
+    - `SecureLog.print(...)`: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`).
+    - Tree-shaken out of release AOT compilations.
+    - `SecureLog.mask(...)`: Convenience masking helper.
+    - 5 Dart unit tests passing.
+  - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
+    - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
+    - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.
+
+- **Phase 6: Hardening & CI:**
+  - `scripts/pre-commit-hook.js`: Intercepts staged git commits and blocks commits containing confirmed secrets (CWE-798).
+  - `scripts/ci-scanner.js`: Headless CI scanner that fails builds on confirmed credentials and emits GitHub Actions workflow annotations for entropy warnings.
+  - `.github/workflows/vibeshield-scan.yml`: Automated GitHub Action security workflow.
+  - Screen-share/recording process detection in `ScreenShareMonitor` with auto full-mask escalation.
+
+---
+
+## 2. Threat Model & Security Checklist Verification (All Passed)
+
+- [x] **Local data never leaves device:** Purely offline execution; zero external outbound network connections.
+- [x] **No raw secret ever persisted:** Storage checks verify zero raw secrets written to disk or logs during testing.
+- [x] **Release build is provably unaffected:** Dart `kDebugMode` compiler tree-shaking and Node `NODE_ENV !== 'production'` bundler DCE eliminate power packages in production builds.
+- [x] **Local API unreachable without token:** Automated tests verify HTTP 401 on missing/invalid token and assert binding strictly to `127.0.0.1` (never `0.0.0.0`).
+- [x] **Direct AI file access prevented:** Auto-management of `.cursorignore`, `.aiexclude`, `.copilotignore`, and `.claudeignore` blocks AI assistants from indexing raw secret files.
+- [x] **The tool's own logs are clean:** OutputChannel, CI reports, and MCP responses contain only sanitized/masked tokens.
+- [x] **Masking is airtight:** Automated tests verify 0% character overlap between raw secrets and full-mask output across TS and Dart implementations.
+- [x] **False-positive rate tracked:** Corpus test validates that UUIDs, English words, and code symbols are not flagged.
+- [x] **Screen-share auto full-mask escalation:** Zoom/OBS/Loom detection auto-escalates active mode to airtight full shape-masking.
+
+---
+
+## 3. Total Test Count
+
+- `@vibeshield/core`: 33 unit tests (All passing)
+- `@vibeshield/console`: 10 unit/integration tests (All passing)
+- `@vibeshield/node-sdk`: 6 unit tests (All passing)
+- `vibeshield` (VS Code extension): 15 unit/integration tests (All passing)
+- `vibeshield_flutter`: 5 Dart unit tests (All passing)
+- **Grand Total: 69 tests across the repository, 100% green.**
+
+
+
+
+
+
+

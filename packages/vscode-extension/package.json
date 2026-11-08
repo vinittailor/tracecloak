@@ -1,0 +1,116 @@
+{
+  "name": "vibeshield",
+  "displayName": "VibeShield — Secret Redaction for AI Coding",
+  "description": "IDE-native secret redaction keeping API keys and secrets out of AI coding assistants with zero custody and zero production footprint.",
+  "version": "0.1.0",
+  "publisher": "vibeshield",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Security",
+    "Debuggers",
+    "Programming Languages"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@vibeshield/core": "workspace:*",
+    "@vibeshield/console": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.4.5"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "vibeshield.cycleMaskMode",
+        "title": "VibeShield: Cycle Masking Mode (Off / Partial / Full)",
+        "category": "VibeShield"
+      },
+      {
+        "command": "vibeshield.setMaskMode",
+        "title": "VibeShield: Set Masking Mode...",
+        "category": "VibeShield"
+      },
+      {
+        "command": "vibeshield.markAsSecret",
+        "title": "VibeShield: Always Treat Selection as Secret",
+        "category": "VibeShield"
+      },
+      {
+        "command": "vibeshield.scanGitHistory",
+        "title": "VibeShield: Scan Git History for Leaked Secrets",
+        "category": "VibeShield"
+      },
+      {
+        "command": "vibeshield.scanWorkspace",
+        "title": "VibeShield: Scan Workspace Files for Hardcoded Secrets",
+        "category": "VibeShield"
+      },
+      {
+        "command": "vibeshield.openConsole",
+        "title": "VibeShield: Open Local Dashboard & MCP Console",
+        "category": "VibeShield"
+      },
+      {
+        "command": "vibeshield.syncAiIgnoreFiles",
+        "title": "VibeShield: Sync AI-Ignore Files (.cursorignore, .aiexclude, etc.)",
+        "category": "VibeShield"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "vibeshield.cycleMaskMode",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "vibeshield.markAsSecret",
+          "when": "editorHasSelection",
+          "group": "9_cutcopypaste@9"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "VibeShield",
+      "properties": {
+        "vibeshield.mode": {
+          "type": "string",
+          "enum": ["off", "partial", "full"],
+          "default": "partial",
+          "description": "Secret masking mode for debug output."
+        },
+        "vibeshield.exactSecrets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Workspace-specific secrets marked by the user to always redact (stored in settings only)."
+        },
+        "vibeshield.autoDetectEnvFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically detect and ingest secrets from .env, local.properties, and config files in workspace root."
+        },
+        "vibeshield.allowlist": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "List of false-positive secrets/tokens to ignore in code audits."
+        }
+      }
+    }
+  }
+}
+
