@@ -32,6 +32,7 @@
   - 34 unit tests passing. Samples in `examples/basic-redaction.ts`.
 
 - **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `vibeshield`):**
+  - `src/treeView.ts`: Custom Activity Bar sidebar tab ("VibeShield Security") listing all exposed files, variable names, and CWE-798 secrets with one-click editor jump.
   - `src/tracker.ts`: DAP interception via `VibeShieldDebugTracker` mutating `OutputEvent.body.output` in place.
   - `src/statusBar.ts`: Status bar item with 3-state display and live redaction count.
   - `src/envScanner.ts`: Auto-ingestion of `.env`, `local.properties`, `google-services.json`, `Info.plist`.

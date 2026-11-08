@@ -162,4 +162,13 @@
 - **Decision:** In `isHighEntropyToken`, reject exact-length hex digests in isolation (40-char SHA-1, 64-char SHA-256, 32-char MD5, 128-char SHA-512) from entropy-only flagging unless explicitly preceded by secret keywords (`api_key=`, `secret=`, `token=`).
 - **Rationale:** Grounded in Yelp detect-secrets heuristics and the brief specification. Git commit hashes, integrity checksums, and cryptographic hash outputs are non-secret hexadecimal strings that otherwise trigger Shannon entropy thresholds, causing false positives. With this rule in place, benchmark recall remains 100% while precision reaches 100% with 0% false positives.
 
+---
+
+## 2026-11-08 — Dedicated Activity Bar Security Tab & Variable Name Extraction
+
+- **Status:** Accepted
+- **Decision:** Add a dedicated "VibeShield Security" sidebar tab (`viewsContainers.activitybar`) with a TreeDataProvider (`vibeshield.exposedSecretsView`) grouping hardcoded secrets by file and surfacing the exact variable name (`const myKey = ...` -> `Variable "myKey"`), line number, rule name, and masked preview.
+- **Rationale:** Gives developers an immediate overview of all exposed secrets across their repository with one-click navigation to the offending lines, complementing inline diagnostics and the local web dashboard.
+
+
 
