@@ -35,6 +35,7 @@ describe('VibeShield CodeActionProvider Tests', () => {
       character: 13,
       length: 32,
       preview: 'sk_live_****1234',
+      variableName: 'stripeKey',
       suggestedEnvKey: 'STRIPE_SECRET_KEY',
       raw: 'sk_live_123456789012345678901234',
     });

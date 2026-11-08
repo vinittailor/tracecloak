@@ -5,6 +5,7 @@ import { VibeShieldDebugTrackerFactory } from './tracker.js';
 import { VibeShieldStatusBar } from './statusBar.js';
 import { scanWorkspaceEnvFiles } from './envScanner.js';
 import { VibeShieldDiagnosticsManager } from './diagnostics.js';
+import { VibeShieldAuditTreeProvider } from './treeView.js';
 import {
   VibeShieldCodeActionProvider,
   executeExtractToEnv,
@@ -64,8 +65,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.debug.registerDebugAdapterTrackerFactory('*', trackerFactory)
   );
 
-  // 4. Initialize Diagnostics Manager for inline audits (Phase 2)
-  diagnosticsManager = new VibeShieldDiagnosticsManager();
+  // 4. Initialize Diagnostics Manager and Tree Provider for Exposed Secrets Tab
+  const treeProvider = new VibeShieldAuditTreeProvider();
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider('vibeshield.exposedSecretsView', treeProvider)
+  );
+
+  diagnosticsManager = new VibeShieldDiagnosticsManager((uri, rawDiags) => {
+    treeProvider.updateFileFindings(uri, rawDiags);
+  });
   context.subscriptions.push(diagnosticsManager);
 
   // Audit open text documents in real time
@@ -83,6 +91,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.workspace.onDidChangeTextDocument((e) => runDocAudit(e.document)),
     vscode.workspace.onDidCloseTextDocument((doc) => diagnosticsManager.clearDocument(doc))
   );
+
+  // Background scan of workspace files to populate the Exposed Secrets sidebar tab
+  setTimeout(async () => {
+    try {
+      const files = await vscode.workspace.findFiles(
+        '**/*.{js,ts,jsx,tsx,dart,json,py,go,java,kt,yaml,yml,env}',
+        '**/{node_modules,.git,dist,out,build}/**'
+      );
+      for (const fileUri of files.slice(0, 100)) {
+        try {
+          const doc = await vscode.workspace.openTextDocument(fileUri);
+          runDocAudit(doc);
+        } catch {}
+      }
+    } catch {}
+  }, 500);
 
   // 5. Register Code Actions Provider (Quick Fixes)
   context.subscriptions.push(

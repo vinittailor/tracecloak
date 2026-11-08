@@ -14,6 +14,7 @@ export interface AuditDiagnostic {
   character: number; // 0-based
   length: number;
   preview: string;
+  variableName: string;
   suggestedEnvKey: string;
   raw: string; // Transient in-memory reference during audit pass only
 }
@@ -26,13 +27,29 @@ export interface AuditScanOptions {
 }
 
 /**
+ * Extracts variable or property name from a line of code containing a secret.
+ */
+export function extractVariableName(lineText: string): string {
+  // Check variable declarations: const myKey = ... or String apiSecret = ... or val token = ...
+  const declMatch = /(?:const|let|var|final|String|val|def)\s+([A-Za-z0-9_$]+)\s*[:=]/i.exec(lineText);
+  if (declMatch && declMatch[1]) {
+    return declMatch[1];
+  }
+  // Check object property or map key: apiKey: "...", "apiKey": "...", 'apiKey': "..."
+  const propMatch = /["']?([A-Za-z0-9_$-]+)["']?\s*[:=]/i.exec(lineText);
+  if (propMatch && propMatch[1]) {
+    return propMatch[1];
+  }
+  return 'secret';
+}
+
+/**
  * Computes a suggested environment variable name from a matched rule and context.
  */
 export function generateSuggestedEnvKey(ruleId: string, lineText: string): string {
-  // Check if variable name exists in assignment: const STRIPE_KEY = ...
-  const assignMatch = /(?:const|let|var|final|String)\s+([A-Za-z0-9_]+)\s*=/i.exec(lineText);
-  if (assignMatch && assignMatch[1]) {
-    return assignMatch[1].replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
+  const varName = extractVariableName(lineText);
+  if (varName && varName !== 'secret') {
+    return varName.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
   }
 
   // Fallback to ruleId to UPPER_SNAKE_CASE
@@ -108,6 +125,7 @@ export function scanTextForSecrets(
         }
 
         const preview = partialMask(secretVal, { prefix: rule.prefix });
+        const variableName = extractVariableName(line);
         const suggestedEnvKey = generateSuggestedEnvKey(rule.id, line);
 
         diagnostics.push({
@@ -121,6 +139,7 @@ export function scanTextForSecrets(
           character: charIdx,
           length: secretVal.length,
           preview,
+          variableName,
           suggestedEnvKey,
           raw: secretVal,
         });
@@ -157,6 +176,7 @@ export function scanTextForSecrets(
             character: em.start,
             length: em.token.length,
             preview: partialMask(em.token),
+            variableName: extractVariableName(line),
             suggestedEnvKey: generateSuggestedEnvKey('secret_token', line),
             raw: em.token,
           });

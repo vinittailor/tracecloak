@@ -6,9 +6,15 @@ export const diagnosticMetadataMap = new WeakMap<vscode.Diagnostic, AuditDiagnos
 
 export class VibeShieldDiagnosticsManager {
   private diagnosticCollection: vscode.DiagnosticCollection;
+  private onDidUpdateDiagnostics?: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void;
 
-  constructor() {
+  constructor(onDidUpdateDiagnostics?: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void) {
     this.diagnosticCollection = vscode.languages.createDiagnosticCollection('vibeshield');
+    this.onDidUpdateDiagnostics = onDidUpdateDiagnostics;
+  }
+
+  public setOnUpdateListener(listener: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void): void {
+    this.onDidUpdateDiagnostics = listener;
   }
 
   public getCollection(): vscode.DiagnosticCollection {
@@ -47,10 +53,12 @@ export class VibeShieldDiagnosticsManager {
     }
 
     this.diagnosticCollection.set(document.uri, vscodeDiags);
+    this.onDidUpdateDiagnostics?.(document.uri, rawDiags);
   }
 
   public clearDocument(document: vscode.TextDocument): void {
     this.diagnosticCollection.delete(document.uri);
+    this.onDidUpdateDiagnostics?.(document.uri, []);
   }
 
   public dispose(): void {

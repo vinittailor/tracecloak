@@ -12,3 +12,4 @@ console.log("Connecting to GitHub with token:", githubToken);
 // 2. Press Ctrl+. on the key to use Quick-Fix "Extract secret to .env".
 // 3. Look at the bottom status bar: click '🛡️ VibeShield' to cycle modes.
 // 4. Run this file in debug mode (F5) to see the Debug Console mask the keys in real time!
+

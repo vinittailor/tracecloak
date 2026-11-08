@@ -1,0 +1,130 @@
+import * as vscode from 'vscode';
+import * as path from 'path';
+import { AuditDiagnostic } from '@vibeshield/core';
+
+export class VibeShieldTreeItem extends vscode.TreeItem {
+  constructor(
+    public readonly label: string,
+    public readonly collapsibleState: vscode.TreeItemCollapsibleState,
+    public readonly itemType: 'file' | 'secret',
+    public readonly filePath?: string,
+    public readonly diagnostic?: AuditDiagnostic,
+    public readonly fileUri?: vscode.Uri
+  ) {
+    super(label, collapsibleState);
+
+    if (itemType === 'file') {
+      this.iconPath = vscode.ThemeIcon.File;
+      this.contextValue = 'fileItem';
+      this.tooltip = filePath;
+    } else if (itemType === 'secret' && diagnostic && fileUri) {
+      this.iconPath = diagnostic.confidence === 'confirmed'
+        ? new vscode.ThemeIcon('shield', new vscode.ThemeColor('errorForeground'))
+        : new vscode.ThemeIcon('key', new vscode.ThemeColor('editorWarning.foreground'));
+      this.contextValue = 'secretItem';
+      this.description = `Line ${diagnostic.line + 1} • ${diagnostic.ruleName}`;
+      this.tooltip = `Variable: ${diagnostic.variableName}\nRule: ${diagnostic.ruleName} (${diagnostic.cwe})\nMasked: ${diagnostic.preview}\nSuggested .env: ${diagnostic.suggestedEnvKey}\nClick to jump to line in editor`;
+
+      this.command = {
+        command: 'vscode.open',
+        title: 'Open File',
+        arguments: [
+          fileUri,
+          {
+            selection: new vscode.Range(
+              diagnostic.line,
+              diagnostic.character,
+              diagnostic.line,
+              diagnostic.character + diagnostic.length
+            ),
+          },
+        ],
+      };
+    }
+  }
+}
+
+export class VibeShieldAuditTreeProvider implements vscode.TreeDataProvider<VibeShieldTreeItem> {
+  private _onDidChangeTreeData: vscode.EventEmitter<VibeShieldTreeItem | undefined | void> =
+    new vscode.EventEmitter<VibeShieldTreeItem | undefined | void>();
+  readonly onDidChangeTreeData: vscode.Event<VibeShieldTreeItem | undefined | void> =
+    this._onDidChangeTreeData.event;
+
+  private findingsByFile = new Map<string, { uri: vscode.Uri; findings: AuditDiagnostic[] }>();
+
+  public refresh(): void {
+    this._onDidChangeTreeData.fire();
+  }
+
+  public updateFileFindings(uri: vscode.Uri, findings: AuditDiagnostic[]): void {
+    const key = uri.fsPath;
+    if (findings.length === 0) {
+      this.findingsByFile.delete(key);
+    } else {
+      this.findingsByFile.set(key, { uri, findings });
+    }
+    this.refresh();
+  }
+
+  public clearAll(): void {
+    this.findingsByFile.clear();
+    this.refresh();
+  }
+
+  public getTreeItem(element: VibeShieldTreeItem): vscode.TreeItem {
+    return element;
+  }
+
+  public getChildren(element?: VibeShieldTreeItem): Thenable<VibeShieldTreeItem[]> {
+    if (!element) {
+      // Root level: return list of files containing exposed secrets
+      if (this.findingsByFile.size === 0) {
+        const cleanItem = new VibeShieldTreeItem(
+          'No exposed secrets detected (clean)',
+          vscode.TreeItemCollapsibleState.None,
+          'file'
+        );
+        cleanItem.iconPath = new vscode.ThemeIcon('check', new vscode.ThemeColor('charts.green'));
+        return Promise.resolve([cleanItem]);
+      }
+
+      const fileItems: VibeShieldTreeItem[] = [];
+      for (const [fsPath, data] of this.findingsByFile.entries()) {
+        const relPath = vscode.workspace.asRelativePath(fsPath);
+        const count = data.findings.length;
+        const item = new VibeShieldTreeItem(
+          `${relPath} (${count} exposed)`,
+          vscode.TreeItemCollapsibleState.Expanded,
+          'file',
+          fsPath,
+          undefined,
+          data.uri
+        );
+        fileItems.push(item);
+      }
+      return Promise.resolve(fileItems);
+    }
+
+    if (element.itemType === 'file' && element.filePath) {
+      // Child level: return individual secrets for this file
+      const data = this.findingsByFile.get(element.filePath);
+      if (!data) return Promise.resolve([]);
+
+      const items = data.findings.map((f) => {
+        const label = `Variable "${f.variableName}": ${f.preview}`;
+        return new VibeShieldTreeItem(
+          label,
+          vscode.TreeItemCollapsibleState.None,
+          'secret',
+          element.filePath,
+          f,
+          data.uri
+        );
+      });
+
+      return Promise.resolve(items);
+    }
+
+    return Promise.resolve([]);
+  }
+}

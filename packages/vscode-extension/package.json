@@ -74,7 +74,36 @@
         "mac": "cmd+alt+s"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vibeshield-sidebar",
+          "title": "VibeShield Security",
+          "icon": "media/shield.svg"
+        }
+      ]
+    },
+    "views": {
+      "vibeshield-sidebar": [
+        {
+          "id": "vibeshield.exposedSecretsView",
+          "name": "Exposed Secrets & Variables (CWE-798)"
+        }
+      ]
+    },
     "menus": {
+      "view/title": [
+        {
+          "command": "vibeshield.scanWorkspace",
+          "when": "view == vibeshield.exposedSecretsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vibeshield.openConsole",
+          "when": "view == vibeshield.exposedSecretsView",
+          "group": "navigation@2"
+        }
+      ],
       "editor/context": [
         {
           "command": "vibeshield.markAsSecret",
