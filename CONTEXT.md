@@ -74,7 +74,10 @@
     - `lib/src/entropy.dart`: Native Dart Shannon entropy calculation with Base64/Hex classification for unknown token redaction.
     - `VibeShield.onRedacted`: Non-custodial hook fired when secrets are redacted.
     - Zero production footprint: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`). Tree-shaken out of release AOT compilations.
-    - 16 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
+    - `SecureKey`: AI-proof wrapper whose `toString()` and `toJson()` only return masked strings (`sk_live_****7890`), preventing leaks to AI assistants or context scrapers while keeping `.exposeRaw()` for explicit HTTPS handshakes.
+    - `VibeShield.aiSafe(payload)` & `String.aiSafe`: Prompt & context sanitizers that replace credentials with shape-preserving zero-overlap masks before passing to LLMs (OpenAI, Gemini, Anthropic).
+    - `dart run vibeshield --shield-ai` & `VibeShield.protectFromAi()`: Auto-generates `.cursorignore`, `.copilotignore`, `.claudeignore`, and `.aiexclude` in Flutter project root.
+    - 18 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
     - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
     - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.

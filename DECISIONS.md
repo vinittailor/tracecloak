@@ -194,6 +194,15 @@
 - **Decision:** In `VibeShield.run()`, `VibeShield.install()`, and `VibeShieldDioInterceptor`, add `enableInRelease = false` (the default). In release builds (`!kDebugMode`), execution directly bypasses VibeShield to call `body()` without Zone interception, while the Dio interceptor sanitizes logged copies without mutating over-the-wire request headers. Additionally, provide `bin/vibeshield.dart` as a standalone CLI tool (`dart run vibeshield`) to audit Flutter source code for leaked credentials and report file, line, column, variable name, and masked preview.
 - **Rationale:** Guarantees with 100% mathematical certainty that production APKs and AAB bundles never suffer runtime overhead, crashes, or broken network authorization headers, while giving Flutter developers an instant CLI scanner command to audit their code before publishing.
 
+---
+
+## 2026-11-09 — In-Dart AI-Proof Wrapper (SecureKey) & LLM Prompt Sanitizer
+
+- **Status:** Accepted
+- **Decision:** Implement `SecureKey` (`packages/flutter-sdk/lib/src/ai_shield.dart`) whose `toString()` and `toJson()` methods strictly return masked strings (`sk_live_****7890`), requiring explicit invocation of `.exposeRaw()` for HTTPS transmission. Provide `VibeShield.aiSafe(payload)` and `String.aiSafe` extension to scrub prompts of credentials before sending to LLM APIs (OpenAI, Gemini, Anthropic), and add `dart run vibeshield --shield-ai` to automatically generate `.cursorignore`, `.copilotignore`, `.claudeignore`, and `.aiexclude` in Flutter project roots.
+- **Rationale:** AI pair programmers and LLM prompt scrapers routinely ingest active editor code and variable representations into prompt contexts sent over the internet. By enforcing masking on `toString()`, credentials cannot leak through string interpolation or serialization, and prompt sanitizers prevent accidental transmission of live secrets to third-party AI models.
+
+
 
 
 
