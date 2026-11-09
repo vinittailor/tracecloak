@@ -77,6 +77,7 @@
     - `SecureKey`: AI-proof wrapper whose `toString()` and `toJson()` only return masked strings (`sk_live_****7890`), preventing leaks to AI assistants or context scrapers while keeping `.exposeRaw()` for explicit HTTPS handshakes.
     - `VibeShield.aiSafe(payload)` & `String.aiSafe`: Prompt & context sanitizers that replace credentials with shape-preserving zero-overlap masks before passing to LLMs (OpenAI, Gemini, Anthropic).
     - `dart run vibeshield --shield-ai` & `VibeShield.protectFromAi()`: Auto-generates `.cursorignore`, `.copilotignore`, `.claudeignore`, and `.aiexclude` in Flutter project root.
+    - **pub.dev Ready:** Fully documented `README.md`, standard MIT `LICENSE`, `CHANGELOG.md` (v0.1.0), and updated `pubspec.yaml` with homepage/repository/topics. Validated via `dart pub publish --dry-run` with 0 errors.
     - 18 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
     - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
@@ -110,8 +111,8 @@
 - `@vibeshield/console`: 10 unit/integration tests (All passing)
 - `@vibeshield/node-sdk`: 6 unit tests (All passing)
 - `vibeshield` (VS Code extension): 15 unit/integration tests (All passing)
-- `vibeshield_flutter`: 5 Dart unit tests (All passing)
-- **Grand Total: 69 tests across the repository, 100% green.**
+- `vibeshield_flutter`: 18 Dart unit tests (All passing)
+- **Grand Total: 82 tests across the repository, 100% green.**
 
 
 

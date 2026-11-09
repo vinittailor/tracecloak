@@ -202,6 +202,15 @@
 - **Decision:** Implement `SecureKey` (`packages/flutter-sdk/lib/src/ai_shield.dart`) whose `toString()` and `toJson()` methods strictly return masked strings (`sk_live_****7890`), requiring explicit invocation of `.exposeRaw()` for HTTPS transmission. Provide `VibeShield.aiSafe(payload)` and `String.aiSafe` extension to scrub prompts of credentials before sending to LLM APIs (OpenAI, Gemini, Anthropic), and add `dart run vibeshield --shield-ai` to automatically generate `.cursorignore`, `.copilotignore`, `.claudeignore`, and `.aiexclude` in Flutter project roots.
 - **Rationale:** AI pair programmers and LLM prompt scrapers routinely ingest active editor code and variable representations into prompt contexts sent over the internet. By enforcing masking on `toString()`, credentials cannot leak through string interpolation or serialization, and prompt sanitizers prevent accidental transmission of live secrets to third-party AI models.
 
+---
+
+## 2026-11-09 — Flutter Package pub.dev Publishing Readiness
+
+- **Status:** Accepted
+- **Decision:** Prepare `packages/flutter-sdk/` for publication to pub.dev by authoring a comprehensive, production-grade `README.md` with visual badges and feature guides, establishing an MIT `LICENSE` file, creating a Keep-a-Changelog compliant `CHANGELOG.md` for `v0.1.0`, updating `pubspec.yaml` with valid homepage/repository/topics metadata, removing `publish_to: 'none'`, and validating the package archive with `dart pub publish --dry-run`.
+- **Rationale:** pub.dev mandates standard root documentation (`README.md`, `LICENSE`, `CHANGELOG.md`) and package metadata for maximum pub score and developer trust. Validating with `dart pub publish --dry-run` ensures zero package errors and guarantees successful publishing upon user command.
+
+
 
 
 
