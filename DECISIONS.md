@@ -170,5 +170,14 @@
 - **Decision:** Add a dedicated "VibeShield Security" sidebar tab (`viewsContainers.activitybar`) with a TreeDataProvider (`vibeshield.exposedSecretsView`) grouping hardcoded secrets by file and surfacing the exact variable name (`const myKey = ...` -> `Variable "myKey"`), line number, rule name, and masked preview.
 - **Rationale:** Gives developers an immediate overview of all exposed secrets across their repository with one-click navigation to the offending lines, complementing inline diagnostics and the local web dashboard.
 
+---
+
+## 2026-11-09 — Dart Structured Metadata Sanitization & Shannon Entropy Engine
+
+- **Status:** Accepted
+- **Decision:** Enhance `vibeshield_flutter` with native Dart Shannon entropy heuristics (`lib/src/entropy.dart`), recursive `Map`/`List` metadata sanitization, log level convenience methods (`debug`, `info`, `warn`, `error`), and a non-custodial `onRedacted` callback.
+- **Rationale:** Real-world Flutter applications log structured telemetry dictionaries (e.g. Sentry context, network logs) that can embed credentials in nested properties. Providing recursive sanitization and entropy detection ensures both known and unknown proprietary keys are masked, while the non-custodial callback allows reporting leak attempts without violating the zero-custody principle.
+
+
 
 

@@ -64,10 +64,13 @@
     - Zero production footprint via `process.env.NODE_ENV !== 'production'` bundler DCE.
     - 6 unit tests passing.
   - **Flutter & Dart SDK (`/packages/flutter-sdk` — `vibeshield_flutter`):**
-    - `SecureLog.print(...)`: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`).
-    - Tree-shaken out of release AOT compilations.
-    - `SecureLog.mask(...)`: Convenience masking helper.
-    - 5 Dart unit tests passing.
+    - `SecureLog.print(...)`, `info`, `warn`, `error`, `debug` with structured `metadata`, `error`, `stackTrace`, and `tag` support.
+    - Automatic recursive metadata sanitization (maps, lists, primitives).
+    - `lib/src/entropy.dart`: Native Dart Shannon entropy calculation with Base64/Hex classification for unknown token redaction.
+    - `SecureLog.onRedacted`: Non-custodial hook fired when secrets are redacted.
+    - Zero production footprint: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`). Tree-shaken out of release AOT compilations.
+    - `SecureLog.mask(...)`: Convenience masking helper (partial or full shape-preserving).
+    - 8 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
     - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
     - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.
