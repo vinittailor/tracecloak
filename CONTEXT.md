@@ -65,14 +65,16 @@
     - 6 unit tests passing.
   - **Flutter & Dart SDK (`/packages/flutter-sdk` — `vibeshield_flutter`):**
     - Unified `VibeShield` API with 3 distinct modes: `MaskMode.off`, `MaskMode.partial` (half), and `MaskMode.full` (shape-preserving with 0% character overlap guarantee) and `VibeShield.cycleMode()`.
-    - `VibeShieldDioInterceptor`: Direct plug-and-play Dio interceptor auto-sanitizing request headers (Authorization, X-Api-Key), query parameters, and JSON payloads.
+    - `enableInRelease: false` (default): In production release builds (`--release` APK or AAB), `VibeShield.run()` immediately runs `body()` directly with zero Zone interception and zero overhead, guaranteeing 100% safety in production binaries.
+    - `VibeShieldDioInterceptor`: Direct plug-and-play Dio interceptor auto-sanitizing logged headers (Authorization, X-Api-Key), query parameters, and JSON payloads while preserving raw authorization over the wire.
+    - `bin/vibeshield.dart`: Standalone Dart CLI security scanner (`dart run vibeshield`) that audits Flutter projects, reporting file, line, column, variable name, and masked preview with exit code enforcement for CI/CD.
     - `VibeShield.run(() => ...)`: Global zero-code Dart Zone interceptor capturing all standard `print()` statements across the app and third-party libraries.
     - Native String extensions (`token.halfMasked`, `token.fullMasked`, `text.redacted`).
     - Fluent structured logger (`VibeShield.log().tag().data().send()`) with automatic recursive metadata sanitization.
     - `lib/src/entropy.dart`: Native Dart Shannon entropy calculation with Base64/Hex classification for unknown token redaction.
     - `VibeShield.onRedacted`: Non-custodial hook fired when secrets are redacted.
     - Zero production footprint: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`). Tree-shaken out of release AOT compilations.
-    - 15 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
+    - 16 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
     - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
     - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.

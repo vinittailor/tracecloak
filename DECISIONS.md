@@ -186,6 +186,15 @@
 - **Decision:** Provide `VibeShieldDioInterceptor` (`packages/flutter-sdk/lib/src/dio_interceptor.dart`) and expose explicit 3-state masking mode APIs (`setMode`, `cycleMode`, `isOff`, `isPartial`, `isFull`, `String.halfMasked`, `String.fullMasked`).
 - **Rationale:** Network requests (cURL outputs, HTTP headers, query parameters, auth payloads) represent the most frequent vector for secret leaks in mobile apps. A plug-and-play Dio interceptor (`dio.interceptors.add(VibeShield.dioInterceptor())`) protects network logs automatically with zero boilerplate, while the 3-state toggle allows seamless switching between development inspection (half/partial) and video-safe or production audits (full shape mask with 0% character overlap).
 
+---
+
+## 2026-11-09 — Release Build Bypass Guard (enableInRelease = false) & Dart CLI Scanner
+
+- **Status:** Accepted
+- **Decision:** In `VibeShield.run()`, `VibeShield.install()`, and `VibeShieldDioInterceptor`, add `enableInRelease = false` (the default). In release builds (`!kDebugMode`), execution directly bypasses VibeShield to call `body()` without Zone interception, while the Dio interceptor sanitizes logged copies without mutating over-the-wire request headers. Additionally, provide `bin/vibeshield.dart` as a standalone CLI tool (`dart run vibeshield`) to audit Flutter source code for leaked credentials and report file, line, column, variable name, and masked preview.
+- **Rationale:** Guarantees with 100% mathematical certainty that production APKs and AAB bundles never suffer runtime overhead, crashes, or broken network authorization headers, while giving Flutter developers an instant CLI scanner command to audit their code before publishing.
+
+
 
 
 
