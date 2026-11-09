@@ -178,6 +178,15 @@
 - **Decision:** Enhance `vibeshield_flutter` with native Dart Shannon entropy heuristics (`lib/src/entropy.dart`), recursive `Map`/`List` metadata sanitization, log level convenience methods (`debug`, `info`, `warn`, `error`), and a non-custodial `onRedacted` callback.
 - **Rationale:** Real-world Flutter applications log structured telemetry dictionaries (e.g. Sentry context, network logs) that can embed credentials in nested properties. Providing recursive sanitization and entropy detection ensures both known and unknown proprietary keys are masked, while the non-custodial callback allows reporting leak attempts without violating the zero-custody principle.
 
+---
+
+## 2026-11-09 — Plug-and-Play Dio Interceptor & 3-Mode State Controls
+
+- **Status:** Accepted
+- **Decision:** Provide `VibeShieldDioInterceptor` (`packages/flutter-sdk/lib/src/dio_interceptor.dart`) and expose explicit 3-state masking mode APIs (`setMode`, `cycleMode`, `isOff`, `isPartial`, `isFull`, `String.halfMasked`, `String.fullMasked`).
+- **Rationale:** Network requests (cURL outputs, HTTP headers, query parameters, auth payloads) represent the most frequent vector for secret leaks in mobile apps. A plug-and-play Dio interceptor (`dio.interceptors.add(VibeShield.dioInterceptor())`) protects network logs automatically with zero boilerplate, while the 3-state toggle allows seamless switching between development inspection (half/partial) and video-safe or production audits (full shape mask with 0% character overlap).
+
+
 
 
 

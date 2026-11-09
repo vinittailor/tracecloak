@@ -64,13 +64,15 @@
     - Zero production footprint via `process.env.NODE_ENV !== 'production'` bundler DCE.
     - 6 unit tests passing.
   - **Flutter & Dart SDK (`/packages/flutter-sdk` — `vibeshield_flutter`):**
-    - `SecureLog.print(...)`, `info`, `warn`, `error`, `debug` with structured `metadata`, `error`, `stackTrace`, and `tag` support.
-    - Automatic recursive metadata sanitization (maps, lists, primitives).
+    - Unified `VibeShield` API with 3 distinct modes: `MaskMode.off`, `MaskMode.partial` (half), and `MaskMode.full` (shape-preserving with 0% character overlap guarantee) and `VibeShield.cycleMode()`.
+    - `VibeShieldDioInterceptor`: Direct plug-and-play Dio interceptor auto-sanitizing request headers (Authorization, X-Api-Key), query parameters, and JSON payloads.
+    - `VibeShield.run(() => ...)`: Global zero-code Dart Zone interceptor capturing all standard `print()` statements across the app and third-party libraries.
+    - Native String extensions (`token.halfMasked`, `token.fullMasked`, `text.redacted`).
+    - Fluent structured logger (`VibeShield.log().tag().data().send()`) with automatic recursive metadata sanitization.
     - `lib/src/entropy.dart`: Native Dart Shannon entropy calculation with Base64/Hex classification for unknown token redaction.
-    - `SecureLog.onRedacted`: Non-custodial hook fired when secrets are redacted.
+    - `VibeShield.onRedacted`: Non-custodial hook fired when secrets are redacted.
     - Zero production footprint: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`). Tree-shaken out of release AOT compilations.
-    - `SecureLog.mask(...)`: Convenience masking helper (partial or full shape-preserving).
-    - 8 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
+    - 15 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
     - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
     - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.
