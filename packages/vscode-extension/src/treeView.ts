@@ -128,3 +128,4 @@ export class VibeShieldAuditTreeProvider implements vscode.TreeDataProvider<Vibe
     return Promise.resolve([]);
   }
 }
+
