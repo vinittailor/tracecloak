@@ -18,6 +18,8 @@
   - pnpm workspace linking `@vibeshield/core`, `@vibeshield/console`, `@vibeshield/node-sdk`, and `vibeshield` (VS Code extension).
   - Standalone Dart package in `/packages/flutter-sdk/`.
   - Standalone Kotlin/Gradle plugin in `/packages/jetbrains-plugin/`.
+  - **Private Monorepo Remote (`origin`):** `https://github.com/vinittailor/vibeshield.git` (Private: Full repository backed up).
+  - **Public Flutter SDK Remote (`flutter-public`):** `https://github.com/vinittailor/vibeshield_flutter.git` (Public: Isolated subtree push for pub.dev).
 
 - **Canonical Rules Definition (`/rules/`):**
   - `rules.schema.json`: JSON Schema for secret detection rules.

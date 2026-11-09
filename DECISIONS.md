@@ -210,6 +210,17 @@
 - **Decision:** Prepare `packages/flutter-sdk/` for publication to pub.dev by authoring a comprehensive, production-grade `README.md` with visual badges and feature guides, establishing an MIT `LICENSE` file, creating a Keep-a-Changelog compliant `CHANGELOG.md` for `v0.1.0`, updating `pubspec.yaml` with valid homepage/repository/topics metadata, removing `publish_to: 'none'`, and validating the package archive with `dart pub publish --dry-run`.
 - **Rationale:** pub.dev mandates standard root documentation (`README.md`, `LICENSE`, `CHANGELOG.md`) and package metadata for maximum pub score and developer trust. Validating with `dart pub publish --dry-run` ensures zero package errors and guarantees successful publishing upon user command.
 
+---
+
+## 2026-11-09 — Dual-Repository Architecture for Open-Source Flutter SDK & Private Core
+
+- **Status:** Accepted
+- **Decision:** Split GitHub distribution into two remotes:
+  1. `origin` (`https://github.com/vinittailor/vibeshield.git` — Private): Hosts the entire monorepo containing proprietary IDE extensions (VS Code, JetBrains), internal console, build scripts, and full workspace.
+  2. `flutter-public` (`https://github.com/vinittailor/vibeshield_flutter.git` — Public): Clean standalone repository populated via `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
+- **Rationale:** Protects proprietary IDE extensions and backend tooling from public exposure while allowing the Flutter SDK to be fully open-source with its own public GitHub issue tracker, README, and 160/160 pub.dev score.
+
+
 
 
 
