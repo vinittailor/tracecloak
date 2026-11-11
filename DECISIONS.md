@@ -220,6 +220,15 @@
   2. `flutter-public` (`https://github.com/vinittailor/vibeshield_flutter.git` — Public): Clean standalone repository populated via `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
 - **Rationale:** Protects proprietary IDE extensions and backend tooling from public exposure while allowing the Flutter SDK to be fully open-source with its own public GitHub issue tracker, README, and 160/160 pub.dev score.
 
+---
+
+## 2026-11-09 — Pure Dart Multiplatform Architecture & Documentation Refinement
+
+- **Status:** Accepted
+- **Decision:** Maintain `vibeshield_flutter` as 100% pure Dart with zero native Android (`Java`/`Kotlin`) or iOS (`Swift`/`Obj-C`) platform channel dependencies, keeping the published package size at ~25 KB with 0 KB / 0% CPU footprint in release builds. Remove confusing "backward compatibility" mentions of pre-release internal working names (`SecureLog`) from public documentation while retaining `typedef SecureLog = VibeShield` in code as a silent convenience alias. Document complete parameter tables, multiplatform support, and real-world scenarios across auth responses, Stripe SDK, and Sentry/Crashlytics.
+- **Rationale:** Mobile developers demand assurance that security and logging utilities will never cause native build breaks, Gradle plugin deprecations, CocoaPods failures, or bundle bloat. Pure Dart ensures instant portability across Android, iOS, Web, Windows, macOS, Linux, and standalone Dart CLI/server applications.
+
+
 
 
 

@@ -1,6 +1,6 @@
 # Project Context & Current State
 
-*Last updated: 2026-11-08 (All Phases 1 through 6 Complete)*
+*Last updated: 2026-11-09 (All Phases 1 through 6 Complete; Dual-Repo Deployment Live; pub.dev 0.1.0 Ready)*
 
 ---
 
@@ -115,6 +115,64 @@
 - `vibeshield` (VS Code extension): 15 unit/integration tests (All passing)
 - `vibeshield_flutter`: 18 Dart unit tests (All passing)
 - **Grand Total: 82 tests across the repository, 100% green.**
+
+---
+
+## 4. Deployment & Distribution Infrastructure
+
+- **Dual-Repository Architecture:**
+  - **Private Monorepo (`origin`):** `https://github.com/vinittailor/vibeshield.git`
+    - Contains full monorepo: core TypeScript engine, VS Code extension, JetBrains plugin, local console dashboard, scripts, and internal CI tools.
+    - Remote branch: `main`. Sync command: `git push origin main`.
+  - **Public Flutter SDK (`flutter-public`):** `https://github.com/vinittailor/vibeshield_flutter.git`
+    - Contains clean isolated Flutter SDK at its root (zero monorepo leakage).
+    - Populated via: `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
+    - Serves as the public home, README, and open issue tracker for pub.dev.
+
+- **pub.dev Publication Status:**
+  - Package Name: `vibeshield_flutter`
+  - Version: `0.1.0`
+  - Package Size: **~25 KB** compressed archive.
+  - Dependencies: **100% Pure Dart** (`dio: ^5.11.1`). Zero native Android or iOS code.
+  - Verification: `dart pub publish --dry-run` passed with **0 warnings and 0 errors**.
+  - Static Analysis: `dart analyze` reports **0 issues**.
+  - Ready to publish via: `cd packages/flutter-sdk && dart pub publish`.
+
+---
+
+## 5. Marketing & Launch Strategy
+
+- **Social Announcement Timing:**
+  - Hold LinkedIn / Twitter / Reddit public announcements until after the Diwali holiday period.
+  - Optimal window: **Mid-next week (Tuesday or Wednesday, 9:00 AM – 11:00 AM IST)** when developers return to work and engagement peaks.
+- **Key Positioning & Value Hooks:**
+  1. *The AI Era ("Vibe Coding"):* IDE AI tools (Cursor, Copilot, Claude Code) read debug consoles and `.env` files, uploading raw keys to LLMs. VibeShield stops this at the source.
+  2. *Zero Production Overhead:* `enableInRelease: false` and Dart AOT tree-shaking guarantee 0 KB memory and 0% CPU overhead in release APKs and AABs.
+  3. *Zero Native Code:* 100% Pure Dart means zero CocoaPods breaks, zero Android Gradle version incompatibilities, and instant multiplatform support (Android, iOS, Web, macOS, Windows, Linux).
+  4. *Network Wire Safety:* Dio interceptor scrubs console logs without corrupting live `Authorization` headers sent to Stripe or backend APIs.
+
+---
+
+## 6. Future Release Workflow Cheat Sheet
+
+Whenever updating `vibeshield_flutter` in the future:
+1. Make code changes in `packages/flutter-sdk/lib/`.
+2. Bump version in `packages/flutter-sdk/pubspec.yaml` (e.g. `0.1.1`).
+3. Add entry in `packages/flutter-sdk/CHANGELOG.md`.
+4. Run tests: `cd packages/flutter-sdk && dart test && dart analyze`.
+5. Commit and sync both repositories:
+   ```bash
+   git add .
+   git commit -m "feat(flutter-sdk): ..."
+   git push origin main
+   git subtree push --prefix=packages/flutter-sdk flutter-public main
+   ```
+6. Publish to pub.dev:
+   ```bash
+   cd packages/flutter-sdk
+   dart pub publish
+   ```
+
 
 
 
