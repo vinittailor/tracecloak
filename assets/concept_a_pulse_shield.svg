@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="titleA">
+  <title id="titleA">VibeShield - Concept A (Pulse Shield)</title>
+  <defs>
+    <linearGradient id="shieldGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F2FE" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <linearGradient id="innerDarkA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#030712" />
+    </linearGradient>
+    <linearGradient id="pulseGradA" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F2FE" />
+      <stop offset="50%" stop-color="#38EF7D" />
+      <stop offset="100%" stop-color="#00F2FE" />
+    </linearGradient>
+    <filter id="neonGlowA" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background base rounded card for icon preview -->
+  <rect width="256" height="256" rx="48" fill="#0A0D14" />
+
+  <!-- Outer Shield Outline with Gradient -->
+  <path d="M128 32 L208 52 C208 140 176 196 128 224 C80 196 48 140 48 52 Z" 
+        fill="url(#innerDarkA)" 
+        stroke="url(#shieldGradA)" 
+        stroke-width="8" 
+        stroke-linejoin="round" />
+
+  <!-- Inner Bevel Crest -->
+  <path d="M128 46 L192 62 C192 134 166 182 128 206 C90 182 64 134 64 62 Z" 
+        fill="#0D1520" 
+        stroke="rgba(0, 242, 254, 0.25)" 
+        stroke-width="2" />
+
+  <!-- Right Half Subtle Highlight for 3D Chisel Effect -->
+  <path d="M128 46 L192 62 C192 134 166 182 128 206 Z" 
+        fill="rgba(0, 242, 254, 0.05)" />
+
+  <!-- Glowing Waveform / Pulse Line (The "Vibe") -->
+  <path d="M48 128 L84 128 L96 156 L112 84 L128 172 L144 84 L160 156 L172 128 L208 128" 
+        fill="none" 
+        stroke="url(#pulseGradA)" 
+        stroke-width="6" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        filter="url(#neonGlowA)" />
+
+  <!-- Central Keyhole / Protection Core -->
+  <circle cx="128" cy="116" r="8" fill="#00F2FE" />
+  <path d="M124 120 L132 120 L134 136 L122 136 Z" fill="#00F2FE" />
+</svg>
