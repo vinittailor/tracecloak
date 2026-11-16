@@ -222,11 +222,15 @@
 
 ---
 
-## 2026-11-09 — Pure Dart Multiplatform Architecture & Documentation Refinement
+## 2026-11-16 — Stack Trace, Error & Framework-Level Redaction with Zero-Parsing Print Performance
 
 - **Status:** Accepted
-- **Decision:** Maintain `vibeshield_flutter` as 100% pure Dart with zero native Android (`Java`/`Kotlin`) or iOS (`Swift`/`Obj-C`) platform channel dependencies, keeping the published package size at ~25 KB with 0 KB / 0% CPU footprint in release builds. Remove confusing "backward compatibility" mentions of pre-release internal working names (`SecureLog`) from public documentation while retaining `typedef SecureLog = VibeShield` in code as a silent convenience alias. Document complete parameter tables, multiplatform support, and real-world scenarios across auth responses, Stripe SDK, and Sentry/Crashlytics.
-- **Rationale:** Mobile developers demand assurance that security and logging utilities will never cause native build breaks, Gradle plugin deprecations, CocoaPods failures, or bundle bloat. Pure Dart ensures instant portability across Android, iOS, Web, Windows, macOS, Linux, and standalone Dart CLI/server applications.
+- **Decision:** Implement three defensive enhancements in `vibeshield_flutter`:
+  1. **Stack Trace & Error Redaction:** In `VibeShield.run()`, add `onError: (error, stackTrace)` hook and `ZoneSpecification.handleUncaughtError` sanitization. In `VibeShield.print()`, `VibeShield.error()`, and `VibeShieldDioInterceptor.onError()`, route all exception strings, URIs, and stack traces through `redact()` and `sanitizeStackTrace()`, preventing credential and query parameter leaks in crash dumps.
+  2. **Framework & debugPrint Hooks:** Provide `VibeShield.wrapDebugPrint()` allowing developers to wrap Flutter's `debugPrint` callback to ensure internal framework logs and third-party throttled logs bypassing standard Dart zones are redacted.
+  3. **High-Frequency Console Performance:** Treat all incoming print lines purely as strings with compiled regexes. Skip costly recursive `jsonDecode()` tree walks inside the active print loop. Implement a short-string fast-path (< 16 chars) to bypass pattern and Shannon entropy scanning during rapid state emissions (Bloc, Riverpod) and continuous polling.
+- **Rationale:** App crashes, failed HTTP handshakes, and unauthenticated exceptions frequently dump stack frames and full request URLs with sensitive query parameters into debug consoles. Addressing stack traces, framework debug sinks, and crash handlers guarantees complete end-to-end coverage, while avoiding JSON parsing inside `print` ensures zero performance degradation during high-throughput logging.
+
 
 
 
