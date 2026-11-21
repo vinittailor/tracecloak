@@ -241,3 +241,30 @@
 
 
 
+
+---
+
+## 2026-11-21 — vibeshield_flutter 0.2.0 Security Audit: Span-Based Redaction & Key-Aware Sanitisation
+
+- **Status:** Accepted
+- **Decision:** Following the audit in `packages/flutter-sdk/AUDIT.md` (every finding reproduced by a failing test before being fixed):
+  1. **Span-based redaction:** `redact()` locates exact matches, rule matches and entropy tokens on the original text, merges overlapping spans, and masks each span once. Entropy runs on a copy with earlier spans blanked so longer tokens (`apiKey=sk_live_…`) cannot swallow rule hits. Removed the 16-character fast path.
+  2. **Key-aware `sanitize()` / `sanitizeHeaders()`:** values under sensitive names (password, token, secret, apiKey, authorization, cookie, session, …) are always masked regardless of length; unknown objects are redacted via `toString()`; cycles and depth > 32 are guarded.
+  3. **Rule confidence:** `DartSecretRule.confidence` separates provider rules (`confirmed`, used by the CLI) from log-only heuristics (`heuristic`: keyword assignments, URL credentials, query parameters, Bearer/Basic). Provider rules adapted from gitleaks (MIT).
+  4. **Mask strength:** partial mask reveals at most a third of a secret without a known prefix; full mask replaces symbols and non-ASCII letters with `*`, keeping only listed separators.
+  5. **Release builds:** configuration (`exactSecrets`, mode, listener) is applied in every build mode; only the Zone and structured log output stay gated by `kDebugMode || enableInRelease`.
+  6. **Errors:** uncaught errors are passed as `RedactedError` (redacted text + `original`) instead of `String`.
+  7. **No new package split:** the `dio` dependency stays in `vibeshield_flutter` for now; splitting into `vibeshield_dio` is recorded as an open question because it is breaking and hard to undo once published.
+- **Rationale:** A redactor that silently leaks is worse than none. Shape-only detection missed short credentials (`Bearer hunter2`, `password=hunter2`) and any secret inside an object's `toString()`; sequential replacement caused overlapping-secret leaks and double masking (which can undo the full-mask zero-overlap guarantee). Separating heuristic rules keeps log redaction aggressive without making the CI scanner fail on `password = controller.text`. Release-mode behaviour is verified by AOT-compiling a fixture, since `kDebugMode` is a compile-time constant that `dart test` cannot flip.
+
+---
+
+## 2026-11-21 — vibeshield_flutter First Release Is 0.1.0; Dio Stays In-Package
+
+- **Status:** Accepted (supersedes the "0.2.0" versioning and the open Dio question in the previous entry)
+- **Decision:**
+  1. `vibeshield_flutter` was never published (pub.dev API returns 404), so the audited code ships as the first public release **0.1.0**, with a single "Initial release" CHANGELOG entry instead of a 0.1.0 → 0.2.0 history.
+  2. The Dio interceptor stays inside `vibeshield_flutter`; no separate `vibeshield_dio` package (maintainer decision).
+  3. Release hygiene: `analysis_options.yaml` includes `package:lints/recommended.yaml` (lints ^6.1.0), all code is `dart format`ted, library directives are unnamed, and `false_secrets: [/test/**]` lets pub's secret scanner accept intentional test fixtures.
+  4. `AiShield` file access moved behind a conditional import (`ai_shield_io.dart` / `ai_shield_stub.dart`) so the main library no longer imports `dart:io`; pub.dev platform detection can list Web, and `protectFromAi()` throws a clear `UnsupportedError` on the web.
+- **Rationale:** A changelog describing fixes to a version nobody installed is misleading. Keeping Dio in one package keeps setup to a single dependency. pub's secret scanner blocked the upload on a fake test key, which the earlier in-repo dry run hid behind the uncommitted-files error. The conditional import aligns pub.dev's platform tags with the README's Web claim; verified by compiling to JS (run in Node) and WASM.

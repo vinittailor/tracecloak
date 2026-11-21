@@ -1,6 +1,6 @@
 # Project Context & Current State
 
-*Last updated: 2026-11-16 (Brand Assets Live; Dual-Repo Synchronized; pub.dev 0.1.0 Ready)*
+*Last updated: 2026-11-21 (vibeshield_flutter security audit + 0.1.0 release prep: AUDIT.md, 66 tests, not yet published)*
 
 ---
 
@@ -67,20 +67,22 @@
     - 6 unit tests passing.
   - **Flutter & Dart SDK (`/packages/flutter-sdk` — `vibeshield_flutter`):**
     - Unified `VibeShield` API with 3 distinct modes: `MaskMode.off`, `MaskMode.partial` (half), and `MaskMode.full` (shape-preserving with 0% character overlap guarantee) and `VibeShield.cycleMode()`.
-    - `enableInRelease: false` (default): In production release builds (`--release` APK or AAB), `VibeShield.run()` immediately runs `body()` directly with zero Zone interception and zero overhead, guaranteeing 100% safety in production binaries.
-    - `VibeShieldDioInterceptor`: Direct plug-and-play Dio interceptor auto-sanitizing logged headers (Authorization, X-Api-Key), query parameters, and JSON payloads while preserving raw authorization over the wire.
+    - `enableInRelease: false` (default): in release builds `VibeShield.run()` runs `body()` directly with no Zone and structured logs are silent. `mode`/`exactSecrets`/`onRedactionEvent` are still applied so explicit `redact()`/`aiSafe()` keep masking in production.
+    - `VibeShieldDioInterceptor`: logs a sanitised copy (credential headers always masked by name, query params, bodies) once, honouring `overrideMode` and `enableInRelease`; the real request is untouched.
     - `bin/vibeshield.dart`: Standalone Dart CLI security scanner (`dart run vibeshield`) that audits Flutter projects, reporting file, line, column, variable name, and masked preview with exit code enforcement for CI/CD.
-    - `VibeShield.run(() => ...)`: Global zero-code Dart Zone interceptor capturing all standard `print()` statements across the app and third-party libraries.
+    - `VibeShield.run(() => ...)`: Zone interceptor for every `print()` executed inside the zone (incl. async/timers). Not covered: `stdout.write`, `dart:developer` `log()`, other isolates, errors before `run()`. Uncaught errors are passed on as `RedactedError` (redacted text + `original`). `install()` only stores config.
     - Native String extensions (`token.halfMasked`, `token.fullMasked`, `text.redacted`).
     - Fluent structured logger (`VibeShield.log().tag().data().send()`) with automatic recursive metadata sanitization.
     - `lib/src/entropy.dart`: Native Dart Shannon entropy calculation with Base64/Hex classification for unknown token redaction.
     - `VibeShield.onRedacted`: Non-custodial hook fired when secrets are redacted.
-    - Zero production footprint: Gated by Dart's `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`). Tree-shaken out of release AOT compilations.
+    - Release gating: `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`); release behaviour verified by AOT-compiling a fixture in `test/release_mode_test.dart`.
+    - Redaction core: exact matches, rules and entropy are located on the original text, overlapping spans merged and masked once. Key-aware `sanitize()` (sensitive names always masked, objects redacted via `toString()`, cycle/depth guarded). Heuristic rules (keyword assignment, URL creds, query params, Bearer) are log-only (`confidence: heuristic`); the CLI reports only confirmed provider rules.
     - `SecureKey`: AI-proof wrapper whose `toString()` and `toJson()` only return masked strings (`sk_live_****7890`), preventing leaks to AI assistants or context scrapers while keeping `.exposeRaw()` for explicit HTTPS handshakes.
     - `VibeShield.aiSafe(payload)` & `String.aiSafe`: Prompt & context sanitizers that replace credentials with shape-preserving zero-overlap masks before passing to LLMs (OpenAI, Gemini, Anthropic).
-    - `dart run vibeshield --shield-ai` & `VibeShield.protectFromAi()`: Auto-generates `.cursorignore`, `.copilotignore`, `.claudeignore`, and `.aiexclude` in Flutter project root.
-    - **pub.dev Ready:** Fully documented `README.md`, standard MIT `LICENSE`, `CHANGELOG.md` (v0.1.0), and updated `pubspec.yaml` with homepage/repository/topics. Validated via `dart pub publish --dry-run` with 0 errors.
-    - 18 Dart unit tests passing. Run with `dart test` or `dart run example/main.dart`.
+    - `dart run vibeshield --shield-ai` & `VibeShield.protectFromAi()`: creates or refreshes a managed block in `.aiignore`, `.aiexclude`, `.cursorignore`, `.copilotignore`, `.claudeignore`.
+    - `AUDIT.md`: 2026-11-21 security audit (findings, repro, status, test names).
+    - **pub.dev:** `README.md` (every snippet mirrored in `test/readme_examples_test.dart`), MIT `LICENSE`, `CHANGELOG.md` (single 0.1.0 initial-release entry; package never published before), and updated `pubspec.yaml` with homepage/repository/topics. Validated 2026-11-21: `dart pub publish --dry-run` 0 warnings (clean copy), `package:lints/recommended` 0 issues, `dart format` clean, JS + WASM builds. pana cannot run on Windows (sandbox rejects `:` in paths).
+    - 66 Dart unit/integration tests passing (incl. CLI process tests and an AOT release-mode test). Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
     - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
     - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.
@@ -113,8 +115,8 @@
 - `@vibeshield/console`: 10 unit/integration tests (All passing)
 - `@vibeshield/node-sdk`: 6 unit tests (All passing)
 - `vibeshield` (VS Code extension): 15 unit/integration tests (All passing)
-- `vibeshield_flutter`: 18 Dart unit tests (All passing)
-- **Grand Total: 82 tests across the repository, 100% green.**
+- `vibeshield_flutter`: 66 Dart unit/integration tests (All passing)
+- **Grand Total: 130 tests across the repository, 100% green.**
 
 ---
 
@@ -132,11 +134,23 @@
 - **pub.dev Publication Status:**
   - Package Name: `vibeshield_flutter`
   - Version: `0.1.0`
-  - Package Size: **~25 KB** compressed archive.
+  - Package Size: **~46 KB** compressed archive.
   - Dependencies: **100% Pure Dart** (`dio: ^5.11.1`). Zero native Android or iOS code.
   - Verification: `dart pub publish --dry-run` passed with **0 warnings and 0 errors**.
   - Static Analysis: `dart analyze` reports **0 issues**.
   - Ready to publish via: `cd packages/flutter-sdk && dart pub publish`.
+  - **Release prep (2026-11-21):** pub.dev returns 404 for `vibeshield_flutter`, so the first public release is **0.1.0** (audit fixes included; see `packages/flutter-sdk/AUDIT.md`). Ready to publish once committed and subtree-pushed. `false_secrets: [/test/**]` in pubspec lets pub accept the fake keys in tests.
+
+- **Verified research notes (2026-11-21, flutter-sdk audit):**
+  - gitleaks `config/gitleaks.toml` — MIT licence (© Zachary Rice). Patterns used as the basis for Dart rules: `gcp-api-key` `AIza[\w-]{35}`, `anthropic-api-key` `sk-ant-api03-[a-zA-Z0-9_\-]{93}AA`, `openai-api-key` (`sk-proj-`/`svcacct-`/`admin-` with `T3BlbkFJ` marker; widened in Dart for redaction recall), `stripe-access-token` `(?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99}`, `github-pat`/`github-oauth`/`github-app-token` `gh[pousr]_[0-9a-zA-Z]{36}`, `github-fine-grained-pat` `github_pat_\w{82}`, Slack `xox[pe]`/`xoxb`/`xox[os]`, `private-key` `-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY…`, `aws-access-token` `(?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}`.
+  - AI-ignore files: JetBrains AI Assistant officially supports `.aiignore` (gitignore syntax). `.aiexclude` is Gemini in Android Studio. No official vendor documentation found for `.claudeignore` (Claude Code uses permission deny rules in settings) or `.copilotignore` (Copilot content exclusion is configured in GitHub settings). The VS Code extension's `aiIgnore.ts` still omits `.aiignore` — follow-up.
+  - `dart compile js` of a program importing `vibeshield_flutter` succeeds despite `dart:io` (stubbed); only `protectFromAi()` is unusable on web.
+  - `String.fromEnvironment` is only reliable with a const key on AOT/web, so `MaskMode.fromEnvironment` supports only `VIBESHIELD_MODE`.
+
+- **Open questions:**
+  - ~~Separate `vibeshield_dio` package?~~ Decided 2026-11-21: no — the Dio interceptor stays in `vibeshield_flutter`.
+  - `vibeshield-ignore` matches anywhere on a line (also inside strings/URLs) and has no next-line form. Tightening it to comments only is pending the maintainer's decision.
+  - Port the flutter-sdk audit fixes (key-aware sanitisation, span merging, short-secret partial mask, symbol-safe full mask, new rules) to `@vibeshield/core` and the canonical `/rules/default-rules.json`?
 
 ---
 
