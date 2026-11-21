@@ -1,6 +1,6 @@
 # Project Context & Current State
 
-*Last updated: 2026-11-21 (vibeshield_flutter security audit + 0.1.0 release prep: AUDIT.md, 66 tests, not yet published)*
+*Last updated: 2026-11-21 (vibeshield_flutter 0.1.0 published to pub.dev; security audit in AUDIT.md, 66 tests)*
 
 ---
 
@@ -139,7 +139,7 @@
   - Verification: `dart pub publish --dry-run` passed with **0 warnings and 0 errors**.
   - Static Analysis: `dart analyze` reports **0 issues**.
   - Ready to publish via: `cd packages/flutter-sdk && dart pub publish`.
-  - **Release prep (2026-11-21):** pub.dev returns 404 for `vibeshield_flutter`, so the first public release is **0.1.0** (audit fixes included; see `packages/flutter-sdk/AUDIT.md`). Ready to publish once committed and subtree-pushed. `false_secrets: [/test/**]` in pubspec lets pub accept the fake keys in tests.
+  - **Release prep (2026-11-21):** pub.dev returns 404 for `vibeshield_flutter`, so the first public release is **0.1.0** (audit fixes included; see `packages/flutter-sdk/AUDIT.md`). **Published 2026-11-21** (https://pub.dev/packages/vibeshield_flutter); monorepo commit `d5490d2`, public repo `56da63e` (GitHub push protection: Stripe sample test key in tests allowed as "used in tests"). `false_secrets: [/test/**]` in pubspec lets pub accept the fake keys in tests.
 
 - **Verified research notes (2026-11-21, flutter-sdk audit):**
   - gitleaks `config/gitleaks.toml` — MIT licence (© Zachary Rice). Patterns used as the basis for Dart rules: `gcp-api-key` `AIza[\w-]{35}`, `anthropic-api-key` `sk-ant-api03-[a-zA-Z0-9_\-]{93}AA`, `openai-api-key` (`sk-proj-`/`svcacct-`/`admin-` with `T3BlbkFJ` marker; widened in Dart for redaction recall), `stripe-access-token` `(?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99}`, `github-pat`/`github-oauth`/`github-app-token` `gh[pousr]_[0-9a-zA-Z]{36}`, `github-fine-grained-pat` `github_pat_\w{82}`, Slack `xox[pe]`/`xoxb`/`xox[os]`, `private-key` `-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY…`, `aws-access-token` `(?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}`.
