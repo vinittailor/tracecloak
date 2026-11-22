@@ -1,6 +1,6 @@
 # Project Context & Current State
 
-*Last updated: 2026-11-22 (Project renamed VibeShield → TraceCloak; `tracecloak` 0.1.0 ready to publish; old `vibeshield_flutter` 0.1.0 is live and to be discontinued)*
+*Last updated: 2026-11-22 (Project renamed VibeShield → TraceCloak; `tracecloak` 0.1.0 published to pub.dev; old `vibeshield_flutter` to be discontinued)*
 
 ---
 
@@ -131,11 +131,11 @@
     - Populated via: `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
     - Serves as the public home, README, and open issue tracker for pub.dev.
 
-- **Rename (2026-11-22):** GitHub repos are to be renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes must be updated afterwards. The local folder `c:\Vicky\VibeShield` keeps its name.
+- **Rename (2026-11-22):** GitHub repos renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes updated. The local folder `c:\Vicky\VibeShield` keeps its name.
 
 - **pub.dev Publication Status:**
   - **Old package `vibeshield_flutter` 0.1.0:** published 2026-11-21 (monorepo commit `d5490d2`, public repo `56da63e`). To be marked Discontinued with `tracecloak` as replacement; retraction possible until ~2026-11-28.
-  - Package Name: `tracecloak` (new, not yet published)
+  - Package Name: `tracecloak` — **published 2026-11-22** (https://pub.dev/packages/tracecloak; monorepo `7a4d2c0`, public repo `557286a`)
   - Version: `0.1.0`
   - Package Size: **~46 KB** compressed archive.
   - Dependencies: **100% Pure Dart** (`dio: ^5.11.1`). Zero native Android or iOS code.
