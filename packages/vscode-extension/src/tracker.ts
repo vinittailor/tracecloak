@@ -1,7 +1,7 @@
 import type * as vscode from 'vscode';
-import { RedactionEngine } from '@vibeshield/core';
+import { RedactionEngine } from '@tracecloak/core';
 
-export class VibeShieldDebugTracker implements vscode.DebugAdapterTracker {
+export class TraceCloakDebugTracker implements vscode.DebugAdapterTracker {
   constructor(
     private session: vscode.DebugSession,
     private engine: RedactionEngine
@@ -26,11 +26,11 @@ export class VibeShieldDebugTracker implements vscode.DebugAdapterTracker {
   }
 }
 
-export class VibeShieldDebugTrackerFactory implements vscode.DebugAdapterTrackerFactory {
+export class TraceCloakDebugTrackerFactory implements vscode.DebugAdapterTrackerFactory {
   constructor(private engine: RedactionEngine) {}
 
   public createDebugAdapterTracker(session: vscode.DebugSession): vscode.DebugAdapterTracker {
-    return new VibeShieldDebugTracker(session, this.engine);
+    return new TraceCloakDebugTracker(session, this.engine);
   }
 }
 

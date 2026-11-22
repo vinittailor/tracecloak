@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.intellij") version "1.17.2"
 }
 
-group = "com.vibeshield"
+group = "com.tracecloak"
 version = "0.1.0"
 
 repositories {

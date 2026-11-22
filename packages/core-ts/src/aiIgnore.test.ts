@@ -6,11 +6,11 @@ describe('AI Ignore File Auto-Management Unit Tests', () => {
   test('creates new managed block when file is initially empty', () => {
     const updated = updateIgnoreContent('', DEFAULT_SECRET_PATTERNS);
 
-    assert.ok(updated.includes('# --- VibeShield Managed AI-Ignore Rules (Auto-Generated) ---'));
+    assert.ok(updated.includes('# --- TraceCloak Managed AI-Ignore Rules (Auto-Generated) ---'));
     assert.ok(updated.includes('.env'));
     assert.ok(updated.includes('local.properties'));
     assert.ok(updated.includes('*.pem'));
-    assert.ok(updated.includes('# --- End VibeShield Managed AI-Ignore Rules ---'));
+    assert.ok(updated.includes('# --- End TraceCloak Managed AI-Ignore Rules ---'));
   });
 
   test('preserves user custom rules and comments outside managed block', () => {
@@ -48,7 +48,7 @@ my-custom-file.txt
     const pass1 = updateIgnoreContent('', ['.env', 'local.properties']);
     const pass2 = updateIgnoreContent(pass1, ['.env', 'local.properties', '*.pem']);
 
-    const headerMatches = pass2.match(/# --- VibeShield Managed AI-Ignore Rules/g);
+    const headerMatches = pass2.match(/# --- TraceCloak Managed AI-Ignore Rules/g);
     assert.strictEqual(headerMatches?.length, 1, 'Header must not be duplicated');
     assert.ok(pass2.includes('*.pem'));
   });

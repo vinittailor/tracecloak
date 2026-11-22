@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { AuditDiagnostic } from '@vibeshield/core';
+import { AuditDiagnostic } from '@tracecloak/core';
 
-export class VibeShieldTreeItem extends vscode.TreeItem {
+export class TraceCloakTreeItem extends vscode.TreeItem {
   constructor(
     public readonly label: string,
     public readonly collapsibleState: vscode.TreeItemCollapsibleState,
@@ -44,10 +44,10 @@ export class VibeShieldTreeItem extends vscode.TreeItem {
   }
 }
 
-export class VibeShieldAuditTreeProvider implements vscode.TreeDataProvider<VibeShieldTreeItem> {
-  private _onDidChangeTreeData: vscode.EventEmitter<VibeShieldTreeItem | undefined | void> =
-    new vscode.EventEmitter<VibeShieldTreeItem | undefined | void>();
-  readonly onDidChangeTreeData: vscode.Event<VibeShieldTreeItem | undefined | void> =
+export class TraceCloakAuditTreeProvider implements vscode.TreeDataProvider<TraceCloakTreeItem> {
+  private _onDidChangeTreeData: vscode.EventEmitter<TraceCloakTreeItem | undefined | void> =
+    new vscode.EventEmitter<TraceCloakTreeItem | undefined | void>();
+  readonly onDidChangeTreeData: vscode.Event<TraceCloakTreeItem | undefined | void> =
     this._onDidChangeTreeData.event;
 
   private findingsByFile = new Map<string, { uri: vscode.Uri; findings: AuditDiagnostic[] }>();
@@ -71,15 +71,15 @@ export class VibeShieldAuditTreeProvider implements vscode.TreeDataProvider<Vibe
     this.refresh();
   }
 
-  public getTreeItem(element: VibeShieldTreeItem): vscode.TreeItem {
+  public getTreeItem(element: TraceCloakTreeItem): vscode.TreeItem {
     return element;
   }
 
-  public getChildren(element?: VibeShieldTreeItem): Thenable<VibeShieldTreeItem[]> {
+  public getChildren(element?: TraceCloakTreeItem): Thenable<TraceCloakTreeItem[]> {
     if (!element) {
       // Root level: return list of files containing exposed secrets
       if (this.findingsByFile.size === 0) {
-        const cleanItem = new VibeShieldTreeItem(
+        const cleanItem = new TraceCloakTreeItem(
           'No exposed secrets detected (clean)',
           vscode.TreeItemCollapsibleState.None,
           'file'
@@ -88,11 +88,11 @@ export class VibeShieldAuditTreeProvider implements vscode.TreeDataProvider<Vibe
         return Promise.resolve([cleanItem]);
       }
 
-      const fileItems: VibeShieldTreeItem[] = [];
+      const fileItems: TraceCloakTreeItem[] = [];
       for (const [fsPath, data] of this.findingsByFile.entries()) {
         const relPath = vscode.workspace.asRelativePath(fsPath);
         const count = data.findings.length;
-        const item = new VibeShieldTreeItem(
+        const item = new TraceCloakTreeItem(
           `${relPath} (${count} exposed)`,
           vscode.TreeItemCollapsibleState.Expanded,
           'file',
@@ -112,7 +112,7 @@ export class VibeShieldAuditTreeProvider implements vscode.TreeDataProvider<Vibe
 
       const items = data.findings.map((f) => {
         const label = `Variable "${f.variableName}": ${f.preview}`;
-        return new VibeShieldTreeItem(
+        return new TraceCloakTreeItem(
           label,
           vscode.TreeItemCollapsibleState.None,
           'secret',

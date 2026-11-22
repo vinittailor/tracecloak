@@ -1,4 +1,4 @@
-# --- VibeShield Managed AI-Ignore Rules (Auto-Generated) ---
+# --- TraceCloak Managed AI-Ignore Rules (Auto-Generated) ---
 # Keeps secret-bearing files out of AI coding assistant context (Cursor, Gemini, Copilot, Claude)
 .env
 .env.*
@@ -16,4 +16,4 @@ id_ed25519
 *.p12
 *.keystore
 *.jks
-# --- End VibeShield Managed AI-Ignore Rules ---
+# --- End TraceCloak Managed AI-Ignore Rules ---

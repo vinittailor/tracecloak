@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch VibeShield (Test Workspace)",
+      "name": "Launch TraceCloak (Test Workspace)",
       "type": "extensionHost",
       "request": "launch",
       "args": [
@@ -15,7 +15,7 @@
       "preLaunchTask": "build-extension"
     },
     {
-      "name": "Launch VibeShield (Current Workspace)",
+      "name": "Launch TraceCloak (Current Workspace)",
       "type": "extensionHost",
       "request": "launch",
       "args": [

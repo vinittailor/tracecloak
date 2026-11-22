@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { RedactionEngine } from '@vibeshield/core';
-import { diagnosticMetadataMap, VibeShieldDiagnosticsManager } from './diagnostics.js';
+import { RedactionEngine } from '@tracecloak/core';
+import { diagnosticMetadataMap, TraceCloakDiagnosticsManager } from './diagnostics.js';
 
-export class VibeShieldCodeActionProvider implements vscode.CodeActionProvider {
+export class TraceCloakCodeActionProvider implements vscode.CodeActionProvider {
   public static readonly providedCodeActionKinds = [vscode.CodeActionKind.QuickFix];
 
   public provideCodeActions(
@@ -15,20 +15,20 @@ export class VibeShieldCodeActionProvider implements vscode.CodeActionProvider {
     const actions: vscode.CodeAction[] = [];
 
     for (const diagnostic of context.diagnostics) {
-      if (diagnostic.source !== 'VibeShield') continue;
+      if (diagnostic.source !== 'TraceCloak') continue;
 
       const meta = diagnosticMetadataMap.get(diagnostic);
       if (!meta) continue;
 
       // Quick-Fix 1: Extract to .env
       const extractAction = new vscode.CodeAction(
-        `VibeShield: Extract to .env as ${meta.suggestedEnvKey}`,
+        `TraceCloak: Extract to .env as ${meta.suggestedEnvKey}`,
         vscode.CodeActionKind.QuickFix
       );
       extractAction.diagnostics = [diagnostic];
       extractAction.isPreferred = true;
       extractAction.command = {
-        command: 'vibeshield.executeExtractToEnv',
+        command: 'tracecloak.executeExtractToEnv',
         title: 'Extract to .env',
         arguments: [document, diagnostic.range, meta],
       };
@@ -36,12 +36,12 @@ export class VibeShieldCodeActionProvider implements vscode.CodeActionProvider {
 
       // Quick-Fix 2: Mark as not a secret (False Positive)
       const allowlistAction = new vscode.CodeAction(
-        `VibeShield: Mark as not a secret (Allowlist false positive)`,
+        `TraceCloak: Mark as not a secret (Allowlist false positive)`,
         vscode.CodeActionKind.QuickFix
       );
       allowlistAction.diagnostics = [diagnostic];
       allowlistAction.command = {
-        command: 'vibeshield.ignoreFalsePositive',
+        command: 'tracecloak.ignoreFalsePositive',
         title: 'Allowlist false positive',
         arguments: [document, meta.raw],
       };
@@ -64,11 +64,11 @@ export async function executeExtractToEnv(
   range: vscode.Range,
   meta: any,
   engine: RedactionEngine,
-  diagnosticsManager: VibeShieldDiagnosticsManager
+  diagnosticsManager: TraceCloakDiagnosticsManager
 ): Promise<void> {
   const workspaceFolder = vscode.workspace.getWorkspaceFolder(document.uri);
   if (!workspaceFolder) {
-    vscode.window.showErrorMessage('VibeShield: Cannot extract to .env outside of a workspace.');
+    vscode.window.showErrorMessage('TraceCloak: Cannot extract to .env outside of a workspace.');
     return;
   }
 
@@ -141,16 +141,16 @@ export async function executeExtractToEnv(
   diagnosticsManager.updateDiagnostics(document);
 
   vscode.window.showInformationMessage(
-    `VibeShield: Extracted to .env as ${meta.suggestedEnvKey}. Secret is now protected in the console and .env is gitignored.`
+    `TraceCloak: Extracted to .env as ${meta.suggestedEnvKey}. Secret is now protected in the console and .env is gitignored.`
   );
 }
 
 export async function ignoreFalsePositive(
   document: vscode.TextDocument,
   secretRaw: string,
-  diagnosticsManager: VibeShieldDiagnosticsManager
+  diagnosticsManager: TraceCloakDiagnosticsManager
 ): Promise<void> {
-  const config = vscode.workspace.getConfiguration('vibeshield');
+  const config = vscode.workspace.getConfiguration('tracecloak');
   const currentAllowlist = config.get<string[]>('allowlist', []);
 
   if (!currentAllowlist.includes(secretRaw)) {
@@ -159,6 +159,6 @@ export async function ignoreFalsePositive(
   }
 
   diagnosticsManager.updateDiagnostics(document, [...currentAllowlist, secretRaw]);
-  vscode.window.showInformationMessage('VibeShield: Marked as not a secret. Added to workspace allowlist.');
+  vscode.window.showInformationMessage('TraceCloak: Marked as not a secret. Added to workspace allowlist.');
 }
 

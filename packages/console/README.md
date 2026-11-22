@@ -1,6 +1,6 @@
-# @vibeshield/console
+# @tracecloak/console
 
-> **Local dashboard and read-only MCP-shaped API for VibeShield with zero custody, zero network exposure, and token authentication.**
+> **Local dashboard and read-only MCP-shaped API for TraceCloak with zero custody, zero network exposure, and token authentication.**
 
 ---
 
@@ -21,7 +21,7 @@
 ## Usage
 
 ```typescript
-import { ConsoleServer } from '@vibeshield/console';
+import { ConsoleServer } from '@tracecloak/console';
 
 const server = new ConsoleServer({ port: 4242 });
 const { url, token } = await server.start();

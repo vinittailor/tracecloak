@@ -1,12 +1,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { VibeShieldCodeActionProvider } from './codeActions.js';
+import { TraceCloakCodeActionProvider } from './codeActions.js';
 import { diagnosticMetadataMap } from './diagnostics.js';
 
-describe('VibeShield CodeActionProvider Tests', () => {
-  const provider = new VibeShieldCodeActionProvider();
+describe('TraceCloak CodeActionProvider Tests', () => {
+  const provider = new TraceCloakCodeActionProvider();
 
-  test('provides QuickFix actions for VibeShield diagnostics', () => {
+  test('provides QuickFix actions for TraceCloak diagnostics', () => {
     const mockDocument: any = {
       fileName: 'src/payment.ts',
       lineAt: () => ({ text: 'const key = "sk_live_123456789012345678901234";' }),
@@ -18,7 +18,7 @@ describe('VibeShield CodeActionProvider Tests', () => {
     };
 
     const mockDiagnostic: any = {
-      source: 'VibeShield',
+      source: 'TraceCloak',
       code: 'CWE-798',
       range: mockRange,
       message: 'Hardcoded secret',
@@ -48,16 +48,16 @@ describe('VibeShield CodeActionProvider Tests', () => {
 
     assert.strictEqual(actions.length, 2);
     // Action 1: Extract to .env
-    assert.strictEqual(actions[0].title, 'VibeShield: Extract to .env as STRIPE_SECRET_KEY');
-    assert.strictEqual(actions[0].command?.command, 'vibeshield.executeExtractToEnv');
+    assert.strictEqual(actions[0].title, 'TraceCloak: Extract to .env as STRIPE_SECRET_KEY');
+    assert.strictEqual(actions[0].command?.command, 'tracecloak.executeExtractToEnv');
     assert.strictEqual(actions[0].isPreferred, true);
 
     // Action 2: Allowlist
-    assert.strictEqual(actions[1].title, 'VibeShield: Mark as not a secret (Allowlist false positive)');
-    assert.strictEqual(actions[1].command?.command, 'vibeshield.ignoreFalsePositive');
+    assert.strictEqual(actions[1].title, 'TraceCloak: Mark as not a secret (Allowlist false positive)');
+    assert.strictEqual(actions[1].command?.command, 'tracecloak.ignoreFalsePositive');
   });
 
-  test('ignores non-VibeShield diagnostics', () => {
+  test('ignores non-TraceCloak diagnostics', () => {
     const mockDocument: any = { fileName: 'src/index.ts' };
     const mockRange: any = {};
     const foreignDiagnostic: any = {

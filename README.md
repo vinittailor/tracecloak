@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="brand/VibeShield_logo.png" alt="VibeShield Banner" width="100%" />
-</p>
-
-# VibeShield
+# TraceCloak
 
 > **IDE-native secret-redaction system that keeps API keys and secrets out of AI coding assistants' view during "vibe coding," with zero custody of real secret values and zero footprint in release builds.**
 

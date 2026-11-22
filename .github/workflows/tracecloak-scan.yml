@@ -1,4 +1,4 @@
-name: VibeShield Security Scan
+name: TraceCloak Security Scan
 
 on:
   push:
@@ -29,8 +29,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Core Engine
-        run: pnpm --filter @vibeshield/core run build
+        run: pnpm --filter @tracecloak/core run build
 
-      - name: Run VibeShield Headless Scanner
+      - name: Run TraceCloak Headless Scanner
         run: node scripts/ci-scanner.js
 

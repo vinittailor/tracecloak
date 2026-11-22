@@ -17,7 +17,7 @@ importers:
 
   packages/console:
     dependencies:
-      '@vibeshield/core':
+      '@tracecloak/core':
         specifier: workspace:*
         version: link:../core-ts
     devDependencies:
@@ -42,7 +42,7 @@ importers:
 
   packages/node-sdk:
     dependencies:
-      '@vibeshield/core':
+      '@tracecloak/core':
         specifier: workspace:*
         version: link:../core-ts
     devDependencies:
@@ -55,10 +55,10 @@ importers:
 
   packages/vscode-extension:
     dependencies:
-      '@vibeshield/console':
+      '@tracecloak/console':
         specifier: workspace:*
         version: link:../console
-      '@vibeshield/core':
+      '@tracecloak/core':
         specifier: workspace:*
         version: link:../core-ts
     devDependencies:

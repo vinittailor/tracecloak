@@ -35,11 +35,11 @@ export interface SyncAiIgnoreResult {
   skippedTargets: string[];
 }
 
-const SECTION_HEADER = '# --- VibeShield Managed AI-Ignore Rules (Auto-Generated) ---';
-const SECTION_FOOTER = '# --- End VibeShield Managed AI-Ignore Rules ---';
+const SECTION_HEADER = '# --- TraceCloak Managed AI-Ignore Rules (Auto-Generated) ---';
+const SECTION_FOOTER = '# --- End TraceCloak Managed AI-Ignore Rules ---';
 
 /**
- * Updates an ignore file content by inserting or replacing the VibeShield managed block
+ * Updates an ignore file content by inserting or replacing the TraceCloak managed block
  * while preserving user comments and manual rules.
  */
 export function updateIgnoreContent(existingContent: string, patterns: string[]): string {

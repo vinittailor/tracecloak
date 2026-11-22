@@ -1,4 +1,4 @@
-# @vibeshield/core
+# @tracecloak/core
 
 > **Language-agnostic secret detection and redaction engine with zero custody, zero network calls, and zero external runtime dependencies.**
 
@@ -13,7 +13,7 @@
   - Scans open code files for hardcoded credentials (**CWE-798**).
   - Categorizes findings by confidence: **Confirmed pattern match** (high severity) vs. **Entropy-flagged** (medium severity).
   - Generates suggested `.env` variable names (`STRIPE_SECRET_KEY`).
-  - Supports inline ignore directives (`// vibeshield-ignore`) and false-positive allowlists.
+  - Supports inline ignore directives (`// tracecloak-ignore`) and false-positive allowlists.
 - **Git History Scanner (`scanGitHistory`):**
   - Scans commit diffs across historical commits to identify deleted or old leaked secrets.
   - Returns structured, non-custodial findings (commit, author, date, file, line, rule, masked preview).
@@ -27,7 +27,7 @@
 ## Installation
 
 ```bash
-pnpm add @vibeshield/core
+pnpm add @tracecloak/core
 ```
 
 ---
@@ -35,7 +35,7 @@ pnpm add @vibeshield/core
 ## Quick Example
 
 ```typescript
-import { RedactionEngine } from '@vibeshield/core';
+import { RedactionEngine } from '@tracecloak/core';
 
 const engine = new RedactionEngine({
   defaultMode: 'partial',

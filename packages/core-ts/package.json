@@ -1,7 +1,7 @@
 {
-  "name": "@vibeshield/core",
+  "name": "@tracecloak/core",
   "version": "0.1.0",
-  "description": "Core detection and redaction engine for VibeShield",
+  "description": "Core detection and redaction engine for TraceCloak",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

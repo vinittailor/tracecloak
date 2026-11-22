@@ -1,9 +1,9 @@
 {
-  "name": "vibeshield",
-  "displayName": "VibeShield — Secret Redaction for AI Coding",
+  "name": "tracecloak",
+  "displayName": "TraceCloak — Secret Redaction for AI Coding",
   "description": "IDE-native secret redaction keeping API keys and secrets out of AI coding assistants with zero custody and zero production footprint.",
   "version": "0.1.0",
-  "publisher": "vibeshield",
+  "publisher": "tracecloak",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -18,8 +18,8 @@
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@vibeshield/core": "workspace:*",
-    "@vibeshield/console": "workspace:*"
+    "@tracecloak/core": "workspace:*",
+    "@tracecloak/console": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.12.7",
@@ -32,44 +32,44 @@
   "contributes": {
     "commands": [
       {
-        "command": "vibeshield.cycleMaskMode",
-        "title": "VibeShield: Cycle Masking Mode (Off / Partial / Full)",
-        "category": "VibeShield"
+        "command": "tracecloak.cycleMaskMode",
+        "title": "TraceCloak: Cycle Masking Mode (Off / Partial / Full)",
+        "category": "TraceCloak"
       },
       {
-        "command": "vibeshield.setMaskMode",
-        "title": "VibeShield: Set Masking Mode...",
-        "category": "VibeShield"
+        "command": "tracecloak.setMaskMode",
+        "title": "TraceCloak: Set Masking Mode...",
+        "category": "TraceCloak"
       },
       {
-        "command": "vibeshield.markAsSecret",
-        "title": "VibeShield: Always Treat Selection as Secret",
-        "category": "VibeShield"
+        "command": "tracecloak.markAsSecret",
+        "title": "TraceCloak: Always Treat Selection as Secret",
+        "category": "TraceCloak"
       },
       {
-        "command": "vibeshield.scanGitHistory",
-        "title": "VibeShield: Scan Git History for Leaked Secrets",
-        "category": "VibeShield"
+        "command": "tracecloak.scanGitHistory",
+        "title": "TraceCloak: Scan Git History for Leaked Secrets",
+        "category": "TraceCloak"
       },
       {
-        "command": "vibeshield.scanWorkspace",
-        "title": "VibeShield: Scan Workspace Files for Hardcoded Secrets",
-        "category": "VibeShield"
+        "command": "tracecloak.scanWorkspace",
+        "title": "TraceCloak: Scan Workspace Files for Hardcoded Secrets",
+        "category": "TraceCloak"
       },
       {
-        "command": "vibeshield.openConsole",
-        "title": "VibeShield: Open Local Dashboard & MCP Console",
-        "category": "VibeShield"
+        "command": "tracecloak.openConsole",
+        "title": "TraceCloak: Open Local Dashboard & MCP Console",
+        "category": "TraceCloak"
       },
       {
-        "command": "vibeshield.syncAiIgnoreFiles",
-        "title": "VibeShield: Sync AI-Ignore Files (.cursorignore, .aiexclude, etc.)",
-        "category": "VibeShield"
+        "command": "tracecloak.syncAiIgnoreFiles",
+        "title": "TraceCloak: Sync AI-Ignore Files (.cursorignore, .aiexclude, etc.)",
+        "category": "TraceCloak"
       }
     ],
     "keybindings": [
       {
-        "command": "vibeshield.cycleMaskMode",
+        "command": "tracecloak.cycleMaskMode",
         "key": "ctrl+alt+s",
         "mac": "cmd+alt+s"
       }
@@ -77,16 +77,16 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "vibeshield-sidebar",
-          "title": "VibeShield Security",
+          "id": "tracecloak-sidebar",
+          "title": "TraceCloak Security",
           "icon": "media/shield.svg"
         }
       ]
     },
     "views": {
-      "vibeshield-sidebar": [
+      "tracecloak-sidebar": [
         {
-          "id": "vibeshield.exposedSecretsView",
+          "id": "tracecloak.exposedSecretsView",
           "name": "Exposed Secrets & Variables (CWE-798)"
         }
       ]
@@ -94,45 +94,45 @@
     "menus": {
       "view/title": [
         {
-          "command": "vibeshield.scanWorkspace",
-          "when": "view == vibeshield.exposedSecretsView",
+          "command": "tracecloak.scanWorkspace",
+          "when": "view == tracecloak.exposedSecretsView",
           "group": "navigation@1"
         },
         {
-          "command": "vibeshield.openConsole",
-          "when": "view == vibeshield.exposedSecretsView",
+          "command": "tracecloak.openConsole",
+          "when": "view == tracecloak.exposedSecretsView",
           "group": "navigation@2"
         }
       ],
       "editor/context": [
         {
-          "command": "vibeshield.markAsSecret",
+          "command": "tracecloak.markAsSecret",
           "when": "editorHasSelection",
           "group": "9_cutcopypaste@9"
         }
       ]
     },
     "configuration": {
-      "title": "VibeShield",
+      "title": "TraceCloak",
       "properties": {
-        "vibeshield.mode": {
+        "tracecloak.mode": {
           "type": "string",
           "enum": ["off", "partial", "full"],
           "default": "partial",
           "description": "Secret masking mode for debug output."
         },
-        "vibeshield.exactSecrets": {
+        "tracecloak.exactSecrets": {
           "type": "array",
           "items": { "type": "string" },
           "default": [],
           "description": "Workspace-specific secrets marked by the user to always redact (stored in settings only)."
         },
-        "vibeshield.autoDetectEnvFiles": {
+        "tracecloak.autoDetectEnvFiles": {
           "type": "boolean",
           "default": true,
           "description": "Automatically detect and ingest secrets from .env, local.properties, and config files in workspace root."
         },
-        "vibeshield.allowlist": {
+        "tracecloak.allowlist": {
           "type": "array",
           "items": { "type": "string" },
           "default": [],

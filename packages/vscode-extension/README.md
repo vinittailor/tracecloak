@@ -1,4 +1,4 @@
-# VibeShield for Visual Studio Code
+# TraceCloak for Visual Studio Code
 
 > **IDE-native secret redaction keeping API keys and secrets out of AI coding assistants during "vibe coding," with zero custody of real secret values and zero footprint in release builds.**
 
@@ -6,10 +6,10 @@
 
 ## How It Works
 
-VibeShield integrates directly into VS Code's **Debug Adapter Protocol (DAP)** using `vscode.debug.registerDebugAdapterTrackerFactory('*', ...)`:
+TraceCloak integrates directly into VS Code's **Debug Adapter Protocol (DAP)** using `vscode.debug.registerDebugAdapterTrackerFactory('*', ...)`:
 
 1. **DAP Interception:** Whenever a debuggee process emits a log via `stdout`, `stderr`, or `console`, the DAP `OutputEvent` stream is intercepted in memory before it ever reaches the native VS Code Debug Console panel.
-2. **Instant Redaction:** Matches against the canonical rule engine (`@vibeshield/core`), Shannon entropy detectors, and exact secrets parsed from workspace environment files.
+2. **Instant Redaction:** Matches against the canonical rule engine (`@tracecloak/core`), Shannon entropy detectors, and exact secrets parsed from workspace environment files.
 3. **In-Place Mutation:** Replaces sensitive tokens directly within the protocol message. AI coding assistants (e.g. Cursor, Copilot, Cline, Continue) inspecting the editor or debug logs see only redacted values.
 4. **Zero Code Injection:** No packages or dependencies are injected into your user application.
 
@@ -23,20 +23,20 @@ VibeShield integrates directly into VS Code's **Debug Adapter Protocol (DAP)** u
 - **Off:** Passes raw console output without redaction.
 
 ### 2. Status Bar Item & Shortcuts
-- Status bar indicator on the right: `$(shield) VibeShield: Partial`
+- Status bar indicator on the right: `$(shield) TraceCloak: Partial`
 - Click the status bar item or press **`Ctrl+Alt+S`** (`Cmd+Alt+S` on macOS) to instantly cycle modes:
   $$\text{Off} \longrightarrow \text{Partial} \longrightarrow \text{Full} \longrightarrow \text{Off}$$
 
 ### 3. Right-Click: "Always Treat Selection as Secret"
-- Highlight any sensitive string in the editor, right-click, and select **"VibeShield: Always Treat Selection as Secret"**.
-- Saves the token to your workspace settings (`vibeshield.exactSecrets`), instantly redacting it from all debug console streams without modifying any source code files.
+- Highlight any sensitive string in the editor, right-click, and select **"TraceCloak: Always Treat Selection as Secret"**.
+- Saves the token to your workspace settings (`tracecloak.exactSecrets`), instantly redacting it from all debug console streams without modifying any source code files.
 
 ### 4. Real-Time Inline Diagnostics (CWE-798)
 - Real-time inline warnings/errors on hardcoded credentials in open source files.
 - Two distinct severity tiers:
   - **Confirmed Pattern Match (Error):** High confidence (e.g. `sk_live_`, `ghp_`, `AKIA...`).
   - **Entropy-Flagged (Warning):** High-entropy random tokens, easily dismissed.
-- Supports inline exclusion with `// vibeshield-ignore` or `# vibeshield-ignore`.
+- Supports inline exclusion with `// tracecloak-ignore` or `# tracecloak-ignore`.
 
 ### 5. One-Click Quick-Fix: "Extract to .env"
 When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd+.`):
@@ -47,11 +47,11 @@ When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd
   4. Ingests the new secret into the live redaction engine immediately, keeping console streams clean.
 
 ### 6. Full Git History & Workspace Audit Commands
-- `VibeShield: Scan Git History for Leaked Secrets`: Scans all past commits via `git log -p` for secrets committed in old revisions (even if deleted in HEAD). Displays full report with commit hashes and authors.
-- `VibeShield: Scan Workspace Files for Hardcoded Secrets`: Runs a static scan across all project files on demand.
+- `TraceCloak: Scan Git History for Leaked Secrets`: Scans all past commits via `git log -p` for secrets committed in old revisions (even if deleted in HEAD). Displays full report with commit hashes and authors.
+- `TraceCloak: Scan Workspace Files for Hardcoded Secrets`: Runs a static scan across all project files on demand.
 
 ### 7. False-Positive Allowlist
-- Quick-fix action **"Mark as not a secret (Allowlist false positive)"** records the token in workspace settings (`vibeshield.allowlist`) and removes the warning immediately.
+- Quick-fix action **"Mark as not a secret (Allowlist false positive)"** records the token in workspace settings (`tracecloak.allowlist`) and removes the warning immediately.
 
 ### 8. Zero-Config Environment Ingestion
 - Automatically scans for `.env`, `.env.*`, `local.properties`, `Info.plist`, `google-services.json`, and `GoogleService-Info.plist` in the workspace root.
@@ -61,9 +61,9 @@ When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd
 
 ## Configuration Settings
 
-- `vibeshield.mode`: Default masking mode (`"partial"`, `"full"`, or `"off"`).
-- `vibeshield.exactSecrets`: List of exact strings to treat as secrets.
-- `vibeshield.autoDetectEnvFiles`: Automatically ingest secrets from root `.env` / configuration files (default: `true`).
+- `tracecloak.mode`: Default masking mode (`"partial"`, `"full"`, or `"off"`).
+- `tracecloak.exactSecrets`: List of exact strings to treat as secrets.
+- `tracecloak.autoDetectEnvFiles`: Automatically ingest secrets from root `.env` / configuration files (default: `true`).
 
 ---
 

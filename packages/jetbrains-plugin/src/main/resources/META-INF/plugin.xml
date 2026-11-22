@@ -1,7 +1,7 @@
 <idea-plugin>
-    <id>com.vibeshield.jetbrains</id>
-    <name>VibeShield — Secret Redaction</name>
-    <vendor email="security@vibeshield.io" url="https://github.com/vibeshield/vibeshield">VibeShield</vendor>
+    <id>com.tracecloak.jetbrains</id>
+    <name>TraceCloak — Secret Redaction</name>
+    <vendor url="https://github.com/vinittailor/tracecloak_flutter">TraceCloak</vendor>
     <description><![CDATA[
     IDE-native secret redaction system that keeps API keys and secrets out of AI coding assistants' view with zero custody and zero production footprint.
     Interprets and redacts credentials before they are printed to the Run and Debug console.
@@ -10,7 +10,7 @@
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <consoleInputFilterProvider implementation="com.vibeshield.jetbrains.VibeShieldInputFilterProvider"/>
+        <consoleInputFilterProvider implementation="com.tracecloak.jetbrains.TraceCloakInputFilterProvider"/>
     </extensions>
 </idea-plugin>
 

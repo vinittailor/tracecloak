@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * VibeShield Pre-Commit Hook
+ * TraceCloak Pre-Commit Hook
  * Intercepts staged git changes and blocks commits containing confirmed credentials (CWE-798).
  */
 
@@ -9,7 +9,7 @@ import { execSync } from 'node:child_process';
 import { scanTextForSecrets } from '../packages/core-ts/dist/index.js';
 
 function runPreCommit() {
-  console.log('[VibeShield] Scanning staged files for credentials...');
+  console.log('[TraceCloak] Scanning staged files for credentials...');
 
   let diffOutput = '';
   try {
@@ -20,7 +20,7 @@ function runPreCommit() {
   }
 
   if (!diffOutput.trim()) {
-    console.log('[VibeShield] No staged changes detected.');
+    console.log('[TraceCloak] No staged changes detected.');
     return;
   }
 
@@ -83,7 +83,7 @@ function runPreCommit() {
   }
 
   if (entropyIssues.length > 0) {
-    console.warn('\n[VibeShield] Warning: Potential high-entropy secrets detected:');
+    console.warn('\n[TraceCloak] Warning: Potential high-entropy secrets detected:');
     for (const issue of entropyIssues) {
       console.warn(`  - ${issue.file}:${issue.line} [${issue.cwe}] ${issue.rule} (${issue.preview})`);
     }
@@ -91,18 +91,18 @@ function runPreCommit() {
 
   if (confirmedIssues.length > 0) {
     console.error('\n================================================================');
-    console.error('      VibeShield Pre-Commit Blocked: Leaked Credentials Found   ');
+    console.error('      TraceCloak Pre-Commit Blocked: Leaked Credentials Found   ');
     console.error('================================================================');
     for (const issue of confirmedIssues) {
       console.error(`  ERROR: ${issue.file}:${issue.line} - ${issue.rule} [${issue.cwe}]`);
       console.error(`         Masked Preview: ${issue.preview}`);
     }
-    console.error('\nPlease move credentials to a gitignored .env file or add // vibeshield-ignore if intentional.');
+    console.error('\nPlease move credentials to a gitignored .env file or add // tracecloak-ignore if intentional.');
     console.error('Commit aborted to protect repository security.\n');
     process.exit(1);
   }
 
-  console.log('[VibeShield] All staged files clean. Commit approved.');
+  console.log('[TraceCloak] All staged files clean. Commit approved.');
 }
 
 runPreCommit();

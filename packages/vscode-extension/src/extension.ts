@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
-import { RedactionEngine, MaskMode, scanTextForSecrets, syncAiIgnoreFiles } from '@vibeshield/core';
-import { ConsoleServer } from '@vibeshield/console';
-import { VibeShieldDebugTrackerFactory } from './tracker.js';
-import { VibeShieldStatusBar } from './statusBar.js';
+import { RedactionEngine, MaskMode, scanTextForSecrets, syncAiIgnoreFiles } from '@tracecloak/core';
+import { ConsoleServer } from '@tracecloak/console';
+import { TraceCloakDebugTrackerFactory } from './tracker.js';
+import { TraceCloakStatusBar } from './statusBar.js';
 import { scanWorkspaceEnvFiles } from './envScanner.js';
-import { VibeShieldDiagnosticsManager } from './diagnostics.js';
-import { VibeShieldAuditTreeProvider } from './treeView.js';
+import { TraceCloakDiagnosticsManager } from './diagnostics.js';
+import { TraceCloakAuditTreeProvider } from './treeView.js';
 import {
-  VibeShieldCodeActionProvider,
+  TraceCloakCodeActionProvider,
   executeExtractToEnv,
   ignoreFalsePositive,
 } from './codeActions.js';
@@ -15,20 +15,20 @@ import { runGitHistoryScan } from './gitAudit.js';
 import { ScreenShareMonitor } from './screenShareDetector.js';
 
 let engine: RedactionEngine;
-let statusBar: VibeShieldStatusBar;
-let diagnosticsManager: VibeShieldDiagnosticsManager;
+let statusBar: TraceCloakStatusBar;
+let diagnosticsManager: TraceCloakDiagnosticsManager;
 let outputChannel: vscode.OutputChannel;
 let consoleServer: ConsoleServer | null = null;
 let screenShareMonitor: ScreenShareMonitor | null = null;
 let sessionRedactedCount = 0;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  const config = vscode.workspace.getConfiguration('vibeshield');
+  const config = vscode.workspace.getConfiguration('tracecloak');
   const initialMode = config.get<MaskMode>('mode', 'partial');
   const initialExactSecrets = config.get<string[]>('exactSecrets', []);
   const initialAllowlist = config.get<string[]>('allowlist', []);
 
-  outputChannel = vscode.window.createOutputChannel('VibeShield Audit Report');
+  outputChannel = vscode.window.createOutputChannel('TraceCloak Audit Report');
   context.subscriptions.push(outputChannel);
 
   // 1. Initialize core redaction engine
@@ -55,30 +55,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
 
   // 2. Initialize and display status bar item
-  statusBar = new VibeShieldStatusBar();
+  statusBar = new TraceCloakStatusBar();
   statusBar.update(engine.getMode(), sessionRedactedCount);
   context.subscriptions.push(statusBar);
 
   // 3. Register DAP tracker factory for all debug sessions
-  const trackerFactory = new VibeShieldDebugTrackerFactory(engine);
+  const trackerFactory = new TraceCloakDebugTrackerFactory(engine);
   context.subscriptions.push(
     vscode.debug.registerDebugAdapterTrackerFactory('*', trackerFactory)
   );
 
   // 4. Initialize Diagnostics Manager and Tree Provider for Exposed Secrets Tab
-  const treeProvider = new VibeShieldAuditTreeProvider();
+  const treeProvider = new TraceCloakAuditTreeProvider();
   context.subscriptions.push(
-    vscode.window.registerTreeDataProvider('vibeshield.exposedSecretsView', treeProvider)
+    vscode.window.registerTreeDataProvider('tracecloak.exposedSecretsView', treeProvider)
   );
 
-  diagnosticsManager = new VibeShieldDiagnosticsManager((uri, rawDiags) => {
+  diagnosticsManager = new TraceCloakDiagnosticsManager((uri, rawDiags) => {
     treeProvider.updateFileFindings(uri, rawDiags);
   });
   context.subscriptions.push(diagnosticsManager);
 
   // Audit open text documents in real time
   const runDocAudit = (doc: vscode.TextDocument) => {
-    const allowlist = vscode.workspace.getConfiguration('vibeshield').get<string[]>('allowlist', []);
+    const allowlist = vscode.workspace.getConfiguration('tracecloak').get<string[]>('allowlist', []);
     diagnosticsManager.updateDiagnostics(doc, allowlist);
   };
 
@@ -110,21 +110,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // 5. Register Code Actions Provider (Quick Fixes)
   context.subscriptions.push(
-    vscode.languages.registerCodeActionsProvider('*', new VibeShieldCodeActionProvider(), {
-      providedCodeActionKinds: VibeShieldCodeActionProvider.providedCodeActionKinds,
+    vscode.languages.registerCodeActionsProvider('*', new TraceCloakCodeActionProvider(), {
+      providedCodeActionKinds: TraceCloakCodeActionProvider.providedCodeActionKinds,
     })
   );
 
   // 6. Register Quick-Fix Execution Commands
   context.subscriptions.push(
     vscode.commands.registerCommand(
-      'vibeshield.executeExtractToEnv',
+      'tracecloak.executeExtractToEnv',
       async (document: vscode.TextDocument, range: vscode.Range, meta: any) => {
         await executeExtractToEnv(document, range, meta, engine, diagnosticsManager);
       }
     ),
     vscode.commands.registerCommand(
-      'vibeshield.ignoreFalsePositive',
+      'tracecloak.ignoreFalsePositive',
       async (document: vscode.TextDocument, secretRaw: string) => {
         await ignoreFalsePositive(document, secretRaw, diagnosticsManager);
       }
@@ -158,12 +158,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // 8. Register command: Cycle Mask Mode
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.cycleMaskMode', async () => {
+    vscode.commands.registerCommand('tracecloak.cycleMaskMode', async () => {
       const nextMode = engine.cycleMode();
       await config.update('mode', nextMode, vscode.ConfigurationTarget.Global);
       statusBar.update(nextMode, sessionRedactedCount);
       vscode.window.setStatusBarMessage(
-        `VibeShield: Masking mode switched to ${nextMode.toUpperCase()}`,
+        `TraceCloak: Masking mode switched to ${nextMode.toUpperCase()}`,
         2500
       );
     })
@@ -171,14 +171,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // 9. Register command: Set Mask Mode Explicitly
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.setMaskMode', async () => {
+    vscode.commands.registerCommand('tracecloak.setMaskMode', async () => {
       const selection = await vscode.window.showQuickPick(
         [
           { label: 'partial', description: 'Partial Preview (sk_live_****9fQ2) [Recommended for Debugging]' },
           { label: 'full', description: 'Full Shape-Preserving (aa_aaaa_00aa00aa) [Airtight zero character overlap]' },
           { label: 'off', description: 'Off (Raw secret output unredacted)' },
         ],
-        { placeHolder: 'Select VibeShield Secret Masking Mode' }
+        { placeHolder: 'Select TraceCloak Secret Masking Mode' }
       );
 
       if (selection) {
@@ -192,10 +192,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // 10. Register command: Always Treat as Secret (Right-click action)
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.markAsSecret', async () => {
+    vscode.commands.registerCommand('tracecloak.markAsSecret', async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) {
-        vscode.window.showWarningMessage('VibeShield: No active editor found.');
+        vscode.window.showWarningMessage('TraceCloak: No active editor found.');
         return;
       }
 
@@ -204,7 +204,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
       if (!selectedText || selectedText.length < 4) {
         vscode.window.showWarningMessage(
-          'VibeShield: Selected text is too short to mark as a secret (minimum 4 characters).'
+          'TraceCloak: Selected text is too short to mark as a secret (minimum 4 characters).'
         );
         return;
       }
@@ -215,24 +215,24 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await config.update('exactSecrets', updatedList, vscode.ConfigurationTarget.Workspace);
         engine.addExactMatches([selectedText]);
         vscode.window.showInformationMessage(
-          'VibeShield: Selection registered as a secret. It will be redacted from all debug console streams.'
+          'TraceCloak: Selection registered as a secret. It will be redacted from all debug console streams.'
         );
       } else {
-        vscode.window.showInformationMessage('VibeShield: Selection is already registered in workspace secret rules.');
+        vscode.window.showInformationMessage('TraceCloak: Selection is already registered in workspace secret rules.');
       }
     })
   );
 
   // 11. Register command: Scan Git History (Phase 2)
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.scanGitHistory', async () => {
+    vscode.commands.registerCommand('tracecloak.scanGitHistory', async () => {
       await runGitHistoryScan(outputChannel);
     })
   );
 
   // 12. Register command: Scan Workspace Files (Phase 2)
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.scanWorkspace', async () => {
+    vscode.commands.registerCommand('tracecloak.scanWorkspace', async () => {
       const files = await vscode.workspace.findFiles('**/*', '**/{node_modules,.git,dist,out}/**');
       let totalFindings = 0;
       const allowlist = config.get<string[]>('allowlist', []);
@@ -251,13 +251,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
 
       vscode.window.showInformationMessage(
-        `VibeShield: Workspace scan complete. Found ${totalFindings} secret issue(s) across ${files.length} files.`
+        `TraceCloak: Workspace scan complete. Found ${totalFindings} secret issue(s) across ${files.length} files.`
       );
     })
   );
   // 13. Register command: Open Local Console Dashboard & MCP Server (Phase 3)
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.openConsole', async () => {
+    vscode.commands.registerCommand('tracecloak.openConsole', async () => {
       if (!consoleServer) {
         consoleServer = new ConsoleServer();
       }
@@ -265,10 +265,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         const info = await consoleServer.start();
         await vscode.env.openExternal(vscode.Uri.parse(info.url));
         vscode.window.showInformationMessage(
-          `VibeShield: Local Console active at http://${info.host}:${info.port} (MCP endpoint: /mcp)`
+          `TraceCloak: Local Console active at http://${info.host}:${info.port} (MCP endpoint: /mcp)`
         );
       } catch (err: any) {
-        vscode.window.showErrorMessage(`Failed to start VibeShield Console: ${err.message}`);
+        vscode.window.showErrorMessage(`Failed to start TraceCloak Console: ${err.message}`);
       }
     })
   );
@@ -285,15 +285,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   runAiIgnoreSync().catch(() => {});
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('vibeshield.syncAiIgnoreFiles', async () => {
+    vscode.commands.registerCommand('tracecloak.syncAiIgnoreFiles', async () => {
       if (!vscode.workspace.workspaceFolders) {
-        vscode.window.showErrorMessage('VibeShield: No open workspace folder.');
+        vscode.window.showErrorMessage('TraceCloak: No open workspace folder.');
         return;
       }
       for (const folder of vscode.workspace.workspaceFolders) {
         const res = await syncAiIgnoreFiles(folder.uri.fsPath);
         vscode.window.showInformationMessage(
-          `VibeShield: Synchronized AI-ignore files (.cursorignore, .aiexclude, .copilotignore, .claudeignore). Updated: ${res.updatedTargets.length} file(s).`
+          `TraceCloak: Synchronized AI-ignore files (.cursorignore, .aiexclude, .copilotignore, .claudeignore). Updated: ${res.updatedTargets.length} file(s).`
         );
       }
     })
@@ -302,12 +302,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   screenShareMonitor = new ScreenShareMonitor(engine, statusBar, {
     onEscalate: (app) => {
       vscode.window.showInformationMessage(
-        `VibeShield: Screen-sharing software detected (${app}). Auto-escalated to FULL shape-masking.`
+        `TraceCloak: Screen-sharing software detected (${app}). Auto-escalated to FULL shape-masking.`
       );
     },
     onDeescalate: (mode) => {
       vscode.window.showInformationMessage(
-        `VibeShield: Screen-sharing ended. Restored masking mode to ${mode.toUpperCase()}.`
+        `TraceCloak: Screen-sharing ended. Restored masking mode to ${mode.toUpperCase()}.`
       );
     },
   });

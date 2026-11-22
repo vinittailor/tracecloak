@@ -1,4 +1,4 @@
-import { RedactionEngine, MaskMode, partialMask, fullMask } from '@vibeshield/core';
+import { RedactionEngine, MaskMode, partialMask, fullMask } from '@tracecloak/core';
 
 export type LogSink = (...args: any[]) => void;
 

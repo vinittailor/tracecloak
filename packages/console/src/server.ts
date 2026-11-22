@@ -16,7 +16,7 @@ export class ConsoleServer {
 
   constructor(options: ConsoleServerOptions = {}) {
     if (options.host && options.host !== '127.0.0.1') {
-      throw new Error(`Security violation: VibeShield Console must bind strictly to 127.0.0.1, got: ${options.host}`);
+      throw new Error(`Security violation: TraceCloak Console must bind strictly to 127.0.0.1, got: ${options.host}`);
     }
 
     this.port = options.port ?? 0; // 0 chooses an available ephemeral port
@@ -98,7 +98,7 @@ export class ConsoleServer {
       res.end(
         JSON.stringify({
           error: 'Unauthorized',
-          message: 'Valid per-session VibeShield authentication token required.',
+          message: 'Valid per-session TraceCloak authentication token required.',
         })
       );
       return;

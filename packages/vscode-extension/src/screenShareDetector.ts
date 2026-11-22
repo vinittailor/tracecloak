@@ -1,6 +1,6 @@
 import { exec } from 'node:child_process';
-import { RedactionEngine, MaskMode } from '@vibeshield/core';
-import { VibeShieldStatusBar } from './statusBar.js';
+import { RedactionEngine, MaskMode } from '@tracecloak/core';
+import { TraceCloakStatusBar } from './statusBar.js';
 
 export const SCREEN_SHARE_PROCESSES: Record<string, string> = {
   'zoom.exe': 'Zoom',
@@ -68,7 +68,7 @@ export class ScreenShareMonitor {
 
   constructor(
     private engine: RedactionEngine,
-    private statusBar: VibeShieldStatusBar,
+    private statusBar: TraceCloakStatusBar,
     options: {
       onEscalate?: (appName: string) => void;
       onDeescalate?: (restoredMode: MaskMode) => void;

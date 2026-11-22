@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { RedactionEngine } from '@vibeshield/core';
+import { RedactionEngine } from '@tracecloak/core';
 import {
   checkScreenShareRunning,
   ScreenShareMonitor,

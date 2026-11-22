@@ -91,8 +91,8 @@ export function scanTextForSecrets(
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
     const line = lines[lineIdx];
 
-    // Inline ignore comment check: // vibeshield-ignore or # vibeshield-ignore
-    if (/vibeshield-ignore/i.test(line)) {
+    // Inline ignore comment check: // tracecloak-ignore or # tracecloak-ignore
+    if (/tracecloak-ignore/i.test(line)) {
       continue;
     }
 

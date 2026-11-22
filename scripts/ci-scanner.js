@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * VibeShield CI Headless Scanner
+ * TraceCloak CI Headless Scanner
  * Grounded in CWE-798 & CWE-532.
  * - Confirmed pattern match: fails build (exit code 1)
  * - Entropy-only matches: annotates GitHub Action without failing build
@@ -55,7 +55,7 @@ function scanDirectory(dir, fileList = []) {
 
 function runCiScan() {
   const rootDir = process.cwd();
-  console.log(`[VibeShield CI] Scanning repository at: ${rootDir}`);
+  console.log(`[TraceCloak CI] Scanning repository at: ${rootDir}`);
 
   const files = scanDirectory(rootDir);
   let confirmedCount = 0;
@@ -75,13 +75,13 @@ function runCiScan() {
           confirmedCount++;
           // GitHub Actions Error Annotation
           console.error(
-            `::error file=${relPath},line=${line},col=${col}::[VibeShield ${d.cwe}] ${d.ruleName}: ${d.preview}`
+            `::error file=${relPath},line=${line},col=${col}::[TraceCloak ${d.cwe}] ${d.ruleName}: ${d.preview}`
           );
         } else {
           entropyCount++;
           // GitHub Actions Warning Annotation (does not fail build)
           console.warn(
-            `::warning file=${relPath},line=${line},col=${col}::[VibeShield ${d.cwe}] ${d.ruleName} (Entropy): ${d.preview}`
+            `::warning file=${relPath},line=${line},col=${col}::[TraceCloak ${d.cwe}] ${d.ruleName} (Entropy): ${d.preview}`
           );
         }
       }
@@ -90,17 +90,17 @@ function runCiScan() {
     }
   }
 
-  console.log('\n--- VibeShield CI Scan Summary ---');
+  console.log('\n--- TraceCloak CI Scan Summary ---');
   console.log(`Files Scanned:              ${files.length}`);
   console.log(`Confirmed Leaks (Errors):   ${confirmedCount}`);
   console.log(`Entropy Flags (Warnings):   ${entropyCount}`);
 
   if (confirmedCount > 0) {
-    console.error(`\n[VibeShield CI] FAILED: ${confirmedCount} confirmed hardcoded credential(s) detected.`);
+    console.error(`\n[TraceCloak CI] FAILED: ${confirmedCount} confirmed hardcoded credential(s) detected.`);
     process.exit(1);
   }
 
-  console.log('\n[VibeShield CI] PASSED: No confirmed credentials found.');
+  console.log('\n[TraceCloak CI] PASSED: No confirmed credentials found.');
   process.exit(0);
 }
 

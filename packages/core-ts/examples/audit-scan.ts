@@ -5,7 +5,7 @@ const sampleCode = `
 import axios from 'axios';
 
 // Sensitive payment credentials (sample for audit demonstration)
-const STRIPE_SECRET = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // vibeshield-ignore
+const STRIPE_SECRET = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
 
 export async function createCharge() {
   return axios.post('https://api.stripe.com/v1/charges', {}, {
@@ -17,7 +17,7 @@ export async function createCharge() {
 // Run static audit scan
 const diagnostics = scanTextForSecrets(sampleCode, 'src/api/payment.ts');
 
-console.log('--- VibeShield Static Audit Scan ---');
+console.log('--- TraceCloak Static Audit Scan ---');
 console.log(`Found ${diagnostics.length} hardcoded secret(s):`);
 
 for (const d of diagnostics) {

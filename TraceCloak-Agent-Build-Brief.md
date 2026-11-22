@@ -1,4 +1,4 @@
-# VibeShield — Agent Build Brief
+# TraceCloak — Agent Build Brief
 
 
 ## What this is
@@ -111,9 +111,9 @@ For every feature, a concrete check before it counts as "done":
 
 ## What makes v1 different
 
-- Existing MCP-secrets servers (AgentSecrets, secrets-mcp-server, Wundervault) solve "the AI never sees the value," but require migrating secrets into their vault/keychain first. VibeShield doesn't — zero migration, works on whatever `.env`/config setup already exists.
-- Existing redaction libraries (redactenv, live_log_care) are single-language, code-level only. VibeShield covers the IDE/debug-console layer too — catching console/print output with zero code changes — plus the audit layer they don't have at all.
-- Existing `.env`-blur extensions (env-shield) only blur files at rest. VibeShield covers live debug output, hardcoded-in-source detection, git history, and AI-ignore-file management — none of which they touch.
+- Existing MCP-secrets servers (AgentSecrets, secrets-mcp-server, Wundervault) solve "the AI never sees the value," but require migrating secrets into their vault/keychain first. TraceCloak doesn't — zero migration, works on whatever `.env`/config setup already exists.
+- Existing redaction libraries (redactenv, live_log_care) are single-language, code-level only. TraceCloak covers the IDE/debug-console layer too — catching console/print output with zero code changes — plus the audit layer they don't have at all.
+- Existing `.env`-blur extensions (env-shield) only blur files at rest. TraceCloak covers live debug output, hardcoded-in-source detection, git history, and AI-ignore-file management — none of which they touch.
 - No tool found in the current landscape combines live debug-console redaction + static hardcoded-secret audit + AI-ignore-file auto-management + a local, zero-custody console in one install. That combination, not any single feature alone, is the actual differentiator.
 
 ## Project structure (monorepo)

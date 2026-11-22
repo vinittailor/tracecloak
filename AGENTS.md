@@ -1,4 +1,4 @@
-# Instructions for AI Agents Working on VibeShield
+# Instructions for AI Agents Working on TraceCloak
 
 Welcome. This document contains standing, non-negotiable operational rules for every AI assistant working on this repository.
 
@@ -6,7 +6,7 @@ Welcome. This document contains standing, non-negotiable operational rules for e
 
 ## 1. Start of Every Session
 - **Read `CONTEXT.md` first:** Familiarize yourself with the current state of the codebase, recent additions, key architectural decisions, and open questions before making any assumptions or running commands.
-- **Review `VibeShield-Agent-Build-Brief.md`:** Ensure all proposed actions align with the four core principles:
+- **Review `TraceCloak-Agent-Build-Brief.md`:** Ensure all proposed actions align with the four core principles:
   1. *Zero custody*
   2. *Zero production footprint*
   3. *Local-first*
@@ -23,7 +23,7 @@ Welcome. This document contains standing, non-negotiable operational rules for e
 
 ## 3. Mandatory Research & Grounding
 - **Do not invent patterns, APIs, or requirements from memory.**
-- Before implementing any rule, engine feature, or IDE adapter, consult the **Research & grounding** section of `VibeShield-Agent-Build-Brief.md`:
+- Before implementing any rule, engine feature, or IDE adapter, consult the **Research & grounding** section of `TraceCloak-Agent-Build-Brief.md`:
   - Check actual pattern rulesets (Gitleaks, detect-secrets, TruffleHog) and verify their licenses.
   - Map audit findings to formal security standards (CWE-798, CWE-532, OWASP).
   - Verify live platform APIs (VS Code DAP `OutputEvent` / `DebugAdapterTracker`, JetBrains `ConsoleFilterProvider`, Dart VM Service).

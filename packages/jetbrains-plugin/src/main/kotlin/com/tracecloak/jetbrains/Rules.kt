@@ -1,4 +1,4 @@
-package com.vibeshield.jetbrains
+package com.tracecloak.jetbrains
 
 data class SecretRule(
     val id: String,

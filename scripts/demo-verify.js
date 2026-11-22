@@ -2,13 +2,13 @@ import { RedactionEngine, fullMask, partialMask, scanTextForSecrets, verifyZeroC
 import { ConsoleServer } from '../packages/console/dist/server.js';
 
 console.log('====================================================');
-console.log('   🛡️  VIBESHIELD LIVE VERIFICATION DEMO  🛡️');
+console.log('   🛡️  TRACECLOAK LIVE VERIFICATION DEMO  🛡️');
 console.log('====================================================\n');
 
 // 1. Redaction Engine & Pattern Matching
 console.log('--- 1. Real-Time Redaction Engine ---');
 const engine = new RedactionEngine();
-const sampleLog = 'Connecting to Stripe: sk_live_51OzTestApiKey000000000000009fQ2 and GitHub: ghp_1234567890abcdefghijklmnopqrstuvwx'; // vibeshield-ignore
+const sampleLog = 'Connecting to Stripe: sk_live_51OzTestApiKey000000000000009fQ2 and GitHub: ghp_1234567890abcdefghijklmnopqrstuvwx'; // tracecloak-ignore
 console.log('[Original Log]:\n ', sampleLog);
 
 engine.setMode('partial');
@@ -19,7 +19,7 @@ const fullRedacted = engine.redact(sampleLog).text;
 console.log('\n[Full Shape-Preserving Mask Redacted]:\n ', fullRedacted);
 
 // Zero Overlap Check
-const rawStripe = 'sk_live_51OzTestApiKey000000000000009fQ2'; // vibeshield-ignore
+const rawStripe = 'sk_live_51OzTestApiKey000000000000009fQ2'; // tracecloak-ignore
 const maskedStripe = fullMask(rawStripe);
 const zeroOverlap = verifyZeroCharacterOverlap(rawStripe, maskedStripe);
 console.log(`\n[Zero-Overlap Check]: Raw: ${rawStripe} -> Masked: ${maskedStripe}`);
@@ -28,8 +28,8 @@ console.log(`Payload character overlap verification: ${zeroOverlap ? '✅ PASSED
 // 2. Static Code Audit & CWE-798
 console.log('\n--- 2. Static Audit & CWE-798 Detection ---');
 const sampleCode = `
-const stripeSecret = "sk_live_51OzTestApiKey000000000000009fQ2"; // vibeshield-ignore
-const config = { token: "ghp_1234567890abcdefghijklmnopqrstuvwx" }; // vibeshield-ignore
+const stripeSecret = "sk_live_51OzTestApiKey000000000000009fQ2"; // tracecloak-ignore
+const config = { token: "ghp_1234567890abcdefghijklmnopqrstuvwx" }; // tracecloak-ignore
 `;
 const findings = scanTextForSecrets(sampleCode, 'demo.ts');
 console.log(`Found ${findings.length} hardcoded credential(s):`);
@@ -50,5 +50,5 @@ await consoleServer.stop();
 console.log('Console Server stopped cleanly.');
 
 console.log('\n====================================================');
-console.log('   ✅ All VibeShield capabilities verified successfully!');
+console.log('   ✅ All TraceCloak capabilities verified successfully!');
 console.log('====================================================\n');

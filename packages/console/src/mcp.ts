@@ -36,7 +36,7 @@ export class McpHandler {
               resources: {},
             },
             serverInfo: {
-              name: 'vibeshield-local-console',
+              name: 'tracecloak-local-console',
               version: '0.1.0',
             },
           },
@@ -149,7 +149,7 @@ export class McpHandler {
           result: {
             resources: [
               {
-                uri: 'vibeshield://logs/recent',
+                uri: 'tracecloak://logs/recent',
                 name: 'Recent Redacted Logs',
                 mimeType: 'application/json',
                 description: 'Stream of recent sanitized logs with zero custody of raw secrets.',
@@ -160,7 +160,7 @@ export class McpHandler {
 
       case 'resources/read': {
         const uri = req.params?.uri;
-        if (uri === 'vibeshield://logs/recent') {
+        if (uri === 'tracecloak://logs/recent') {
           const logs = this.buffer.query({ limit: 100 });
           return {
             jsonrpc: '2.0',

@@ -130,7 +130,7 @@ describe('Local Console & MCP API Server Tests', () => {
     test('renders dashboard HTML when authenticated', async () => {
       const res = await makeRequest(`/?token=${serverInfo.token}`);
       assert.strictEqual(res.statusCode, 200);
-      assert.ok(res.data.includes('VibeShield Local Console'));
+      assert.ok(res.data.includes('TraceCloak Local Console'));
       assert.ok(res.data.includes('127.0.0.1'));
     });
   });
@@ -148,7 +148,7 @@ describe('Local Console & MCP API Server Tests', () => {
       });
 
       assert.strictEqual(res.statusCode, 200);
-      assert.strictEqual(res.data.result.serverInfo.name, 'vibeshield-local-console');
+      assert.strictEqual(res.data.result.serverInfo.name, 'tracecloak-local-console');
     });
 
     test('handles MCP tools/list', async () => {
@@ -200,7 +200,7 @@ describe('Local Console & MCP API Server Tests', () => {
         token: serverInfo.token,
         body: { jsonrpc: '2.0', id: 4, method: 'resources/list' },
       });
-      assert.strictEqual(listRes.data.result.resources[0].uri, 'vibeshield://logs/recent');
+      assert.strictEqual(listRes.data.result.resources[0].uri, 'tracecloak://logs/recent');
 
       const readRes = await makeRequest('/mcp', {
         method: 'POST',
@@ -209,7 +209,7 @@ describe('Local Console & MCP API Server Tests', () => {
           jsonrpc: '2.0',
           id: 5,
           method: 'resources/read',
-          params: { uri: 'vibeshield://logs/recent' },
+          params: { uri: 'tracecloak://logs/recent' },
         },
       });
       assert.strictEqual(readRes.statusCode, 200);

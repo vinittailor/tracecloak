@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
-import { scanTextForSecrets, AuditDiagnostic } from '@vibeshield/core';
+import { scanTextForSecrets, AuditDiagnostic } from '@tracecloak/core';
 
 // Maps VS Code Diagnostic to AuditDiagnostic metadata for QuickFixes
 export const diagnosticMetadataMap = new WeakMap<vscode.Diagnostic, AuditDiagnostic>();
 
-export class VibeShieldDiagnosticsManager {
+export class TraceCloakDiagnosticsManager {
   private diagnosticCollection: vscode.DiagnosticCollection;
   private onDidUpdateDiagnostics?: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void;
 
   constructor(onDidUpdateDiagnostics?: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void) {
-    this.diagnosticCollection = vscode.languages.createDiagnosticCollection('vibeshield');
+    this.diagnosticCollection = vscode.languages.createDiagnosticCollection('tracecloak');
     this.onDidUpdateDiagnostics = onDidUpdateDiagnostics;
   }
 
@@ -42,11 +42,11 @@ export class VibeShieldDiagnosticsManager {
           ? vscode.DiagnosticSeverity.Error
           : vscode.DiagnosticSeverity.Warning;
 
-      const message = `VibeShield [${d.cwe}]: ${d.ruleName} (${d.confidence === 'confirmed' ? 'Confirmed match' : 'Entropy flagged'}) — ${d.preview}`;
+      const message = `TraceCloak [${d.cwe}]: ${d.ruleName} (${d.confidence === 'confirmed' ? 'Confirmed match' : 'Entropy flagged'}) — ${d.preview}`;
 
       const vsDiag = new vscode.Diagnostic(range, message, severity);
       vsDiag.code = d.cwe;
-      vsDiag.source = 'VibeShield';
+      vsDiag.source = 'TraceCloak';
 
       diagnosticMetadataMap.set(vsDiag, d);
       vscodeDiags.push(vsDiag);

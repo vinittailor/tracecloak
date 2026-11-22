@@ -4,7 +4,7 @@ export function renderDashboardHtml(token: string, port: number): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VibeShield — Local Redacted Audit Console</title>
+  <title>TraceCloak — Local Redacted Audit Console</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -145,7 +145,7 @@ export function renderDashboardHtml(token: string, port: number): string {
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
       </svg>
-      <h1>VibeShield Local Console</h1>
+      <h1>TraceCloak Local Console</h1>
       <span class="badge success">127.0.0.1:${port}</span>
       <span class="badge">Session Token Protected</span>
     </div>

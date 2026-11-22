@@ -1,9 +1,9 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { RedactionEngine } from '@vibeshield/core';
-import { VibeShieldDebugTracker } from './tracker.js';
+import { RedactionEngine } from '@tracecloak/core';
+import { TraceCloakDebugTracker } from './tracker.js';
 
-describe('VibeShieldDebugTracker DAP Output Interception Tests', () => {
+describe('TraceCloakDebugTracker DAP Output Interception Tests', () => {
   const mockSession: any = {
     id: 'mock-session-id',
     name: 'Node Debug',
@@ -12,7 +12,7 @@ describe('VibeShieldDebugTracker DAP Output Interception Tests', () => {
 
   test('intercepts DAP OutputEvent and mutates output string in-place (partial mode)', () => {
     const engine = new RedactionEngine({ defaultMode: 'partial' });
-    const tracker = new VibeShieldDebugTracker(mockSession, engine);
+    const tracker = new TraceCloakDebugTracker(mockSession, engine);
 
     const dapMessage = {
       type: 'event',
@@ -39,7 +39,7 @@ describe('VibeShieldDebugTracker DAP Output Interception Tests', () => {
 
   test('intercepts DAP OutputEvent in full shape-preserving mask mode', () => {
     const engine = new RedactionEngine({ defaultMode: 'full' });
-    const tracker = new VibeShieldDebugTracker(mockSession, engine);
+    const tracker = new TraceCloakDebugTracker(mockSession, engine);
 
     const dapMessage = {
       type: 'event',
@@ -57,7 +57,7 @@ describe('VibeShieldDebugTracker DAP Output Interception Tests', () => {
 
   test('does not modify non-output DAP events (e.g. stopped, initialized)', () => {
     const engine = new RedactionEngine({ defaultMode: 'partial' });
-    const tracker = new VibeShieldDebugTracker(mockSession, engine);
+    const tracker = new TraceCloakDebugTracker(mockSession, engine);
 
     const stoppedEvent = {
       type: 'event',
@@ -76,7 +76,7 @@ describe('VibeShieldDebugTracker DAP Output Interception Tests', () => {
 
   test('does not modify output when mode is off', () => {
     const engine = new RedactionEngine({ defaultMode: 'off' });
-    const tracker = new VibeShieldDebugTracker(mockSession, engine);
+    const tracker = new TraceCloakDebugTracker(mockSession, engine);
 
     const dapMessage = {
       type: 'event',

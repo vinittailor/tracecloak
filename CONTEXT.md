@@ -1,13 +1,13 @@
 # Project Context & Current State
 
-*Last updated: 2026-11-21 (vibeshield_flutter 0.1.0 published to pub.dev; security audit in AUDIT.md, 66 tests)*
+*Last updated: 2026-11-22 (Project renamed VibeShield → TraceCloak; `tracecloak` 0.1.0 ready to publish; old `vibeshield_flutter` 0.1.0 is live and to be discontinued)*
 
 ---
 
 ## 1. What Exists Today
 
 - **Specification & Governance:**
-  - `VibeShield-Agent-Build-Brief.md`: Complete spec and architectural requirements.
+  - `TraceCloak-Agent-Build-Brief.md`: Complete spec and architectural requirements.
   - `README.md`: Project overview, architecture, and roadmap.
   - `CONTEXT.md`: Current execution snapshot and state tracker.
   - `DECISIONS.md`: Append-only architecture and tooling decision log.
@@ -15,17 +15,17 @@
 
 - **Monorepo & Workspaces:**
   - Root `package.json`, `pnpm-workspace.yaml`, `.gitignore`.
-  - pnpm workspace linking `@vibeshield/core`, `@vibeshield/console`, `@vibeshield/node-sdk`, and `vibeshield` (VS Code extension).
+  - pnpm workspace linking `@tracecloak/core`, `@tracecloak/console`, `@tracecloak/node-sdk`, and `tracecloak` (VS Code extension).
   - Standalone Dart package in `/packages/flutter-sdk/`.
   - Standalone Kotlin/Gradle plugin in `/packages/jetbrains-plugin/`.
-  - **Private Monorepo Remote (`origin`):** `https://github.com/vinittailor/vibeshield.git` (Private: Full repository backed up).
-  - **Public Flutter SDK Remote (`flutter-public`):** `https://github.com/vinittailor/vibeshield_flutter.git` (Public: Isolated subtree push for pub.dev).
+  - **Private Monorepo Remote (`origin`):** `https://github.com/vinittailor/tracecloak.git` (Private: Full repository backed up).
+  - **Public Flutter SDK Remote (`flutter-public`):** `https://github.com/vinittailor/tracecloak_flutter.git` (Public: Isolated subtree push for pub.dev).
 
 - **Canonical Rules Definition (`/rules/`):**
   - `rules.schema.json`: JSON Schema for secret detection rules.
   - `default-rules.json`: Canonical ruleset mapping to CWE-798 and CWE-532 (Stripe keys, AWS credentials, GitHub tokens, Slack tokens, JWTs, PEM private keys, Database URIs, and generic API key assignments).
 
-- **Phase 1: Core Engine (`/packages/core-ts` — `@vibeshield/core`):**
+- **Phase 1: Core Engine (`/packages/core-ts` — `@tracecloak/core`):**
   - **Zero external runtime dependencies** for minimal attack surface.
   - `src/entropy.ts`: Shannon entropy calculation with Base64/Hex classification, isolation digest rejection (40-char SHA-1, 64-char SHA-256), and safelist.
   - `src/masker.ts`: Partial mask and airtight shape-preserving full mask.
@@ -33,23 +33,23 @@
   - `src/corpus.test.ts`: Labeled corpus precision & recall benchmark achieving 100.0% precision, 100.0% recall, 0.0% false positive rate.
   - 34 unit tests passing. Samples in `examples/basic-redaction.ts`.
 
-- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `vibeshield`):**
-  - `src/treeView.ts`: Custom Activity Bar sidebar tab ("VibeShield Security") listing all exposed files, variable names, and CWE-798 secrets with one-click editor jump.
-  - `src/tracker.ts`: DAP interception via `VibeShieldDebugTracker` mutating `OutputEvent.body.output` in place.
+- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `tracecloak`):**
+  - `src/treeView.ts`: Custom Activity Bar sidebar tab ("TraceCloak Security") listing all exposed files, variable names, and CWE-798 secrets with one-click editor jump.
+  - `src/tracker.ts`: DAP interception via `TraceCloakDebugTracker` mutating `OutputEvent.body.output` in place.
   - `src/statusBar.ts`: Status bar item with 3-state display and live redaction count.
   - `src/envScanner.ts`: Auto-ingestion of `.env`, `local.properties`, `google-services.json`, `Info.plist`.
   - `src/diagnostics.ts`: Real-time inline diagnostics in open files (Confirmed = Error, Entropy = Warning).
   - `src/codeActions.ts`: One-click Quick-Fix chain: Extracts secret to `.env` $\rightarrow$ auto-appends to `.gitignore` $\rightarrow$ auto-registers in live engine.
-  - `src/gitAudit.ts`: Command `vibeshield.scanGitHistory` with masked report OutputChannel.
+  - `src/gitAudit.ts`: Command `tracecloak.scanGitHistory` with masked report OutputChannel.
   - `src/screenShareDetector.ts`: Process monitor detecting Zoom, OBS, Loom, Camtasia and auto-escalating to full shape-masking.
-  - Commands: `vibeshield.scanWorkspace`, `vibeshield.openConsole`, `vibeshield.syncAiIgnoreFiles`, `vibeshield.scanGitHistory`, `vibeshield.cycleMaskMode`, `vibeshield.markAsSecret`.
+  - Commands: `tracecloak.scanWorkspace`, `tracecloak.openConsole`, `tracecloak.syncAiIgnoreFiles`, `tracecloak.scanGitHistory`, `tracecloak.cycleMaskMode`, `tracecloak.markAsSecret`.
   - 15 unit and integration tests passing.
 
 - **Phase 2: Audit Layer & Git Scanner:**
   - `src/audit.ts`: Static code scanner (`scanTextForSecrets`) identifying hardcoded credentials (CWE-798).
   - `src/gitScanner.ts`: Git commit history analyzer (`scanGitHistory`, `parseGitLogDiff`).
 
-- **Phase 3: Local Console & MCP API (`/packages/console` — `@vibeshield/console`):**
+- **Phase 3: Local Console & MCP API (`/packages/console` — `@tracecloak/console`):**
   - `src/server.ts`: Lightweight `node:http` server strictly bound to `127.0.0.1`.
   - Random per-session 32-byte cryptographic token authentication. Rejects unauthenticated requests with HTTP 401.
   - `src/buffer.ts`: In-memory rolling ring buffer storing only masked previews (`sk_live_****9fQ2`) and metadata. Zero raw secret persistence.
@@ -61,36 +61,36 @@
   - `src/aiIgnore.ts`: AI-ignore file manager (`syncAiIgnoreFiles`, `updateIgnoreContent`) supporting `.cursorignore`, `.aiexclude`, `.copilotignore`, `.claudeignore`.
 
 - **Phase 5: Power Packages:**
-  - **Node.js SDK (`/packages/node-sdk` — `@vibeshield/node-sdk`):**
+  - **Node.js SDK (`/packages/node-sdk` — `@tracecloak/node-sdk`):**
     - `SecureLog.print(...)`, `SecureLog.mask(...)`.
     - Zero production footprint via `process.env.NODE_ENV !== 'production'` bundler DCE.
     - 6 unit tests passing.
-  - **Flutter & Dart SDK (`/packages/flutter-sdk` — `vibeshield_flutter`):**
-    - Unified `VibeShield` API with 3 distinct modes: `MaskMode.off`, `MaskMode.partial` (half), and `MaskMode.full` (shape-preserving with 0% character overlap guarantee) and `VibeShield.cycleMode()`.
-    - `enableInRelease: false` (default): in release builds `VibeShield.run()` runs `body()` directly with no Zone and structured logs are silent. `mode`/`exactSecrets`/`onRedactionEvent` are still applied so explicit `redact()`/`aiSafe()` keep masking in production.
-    - `VibeShieldDioInterceptor`: logs a sanitised copy (credential headers always masked by name, query params, bodies) once, honouring `overrideMode` and `enableInRelease`; the real request is untouched.
-    - `bin/vibeshield.dart`: Standalone Dart CLI security scanner (`dart run vibeshield`) that audits Flutter projects, reporting file, line, column, variable name, and masked preview with exit code enforcement for CI/CD.
-    - `VibeShield.run(() => ...)`: Zone interceptor for every `print()` executed inside the zone (incl. async/timers). Not covered: `stdout.write`, `dart:developer` `log()`, other isolates, errors before `run()`. Uncaught errors are passed on as `RedactedError` (redacted text + `original`). `install()` only stores config.
+  - **Flutter & Dart SDK (`/packages/flutter-sdk` — `tracecloak`):**
+    - Unified `TraceCloak` API with 3 distinct modes: `MaskMode.off`, `MaskMode.partial` (half), and `MaskMode.full` (shape-preserving with 0% character overlap guarantee) and `TraceCloak.cycleMode()`.
+    - `enableInRelease: false` (default): in release builds `TraceCloak.run()` runs `body()` directly with no Zone and structured logs are silent. `mode`/`exactSecrets`/`onRedactionEvent` are still applied so explicit `redact()`/`aiSafe()` keep masking in production.
+    - `TraceCloakDioInterceptor`: logs a sanitised copy (credential headers always masked by name, query params, bodies) once, honouring `overrideMode` and `enableInRelease`; the real request is untouched.
+    - `bin/tracecloak.dart`: Standalone Dart CLI security scanner (`dart run tracecloak`) that audits Flutter projects, reporting file, line, column, variable name, and masked preview with exit code enforcement for CI/CD.
+    - `TraceCloak.run(() => ...)`: Zone interceptor for every `print()` executed inside the zone (incl. async/timers). Not covered: `stdout.write`, `dart:developer` `log()`, other isolates, errors before `run()`. Uncaught errors are passed on as `RedactedError` (redacted text + `original`). `install()` only stores config.
     - Native String extensions (`token.halfMasked`, `token.fullMasked`, `text.redacted`).
-    - Fluent structured logger (`VibeShield.log().tag().data().send()`) with automatic recursive metadata sanitization.
+    - Fluent structured logger (`TraceCloak.log().tag().data().send()`) with automatic recursive metadata sanitization.
     - `lib/src/entropy.dart`: Native Dart Shannon entropy calculation with Base64/Hex classification for unknown token redaction.
-    - `VibeShield.onRedacted`: Non-custodial hook fired when secrets are redacted.
+    - `TraceCloak.onRedacted`: Non-custodial hook fired when secrets are redacted.
     - Release gating: `kDebugMode` (`!bool.fromEnvironment('dart.vm.product')`); release behaviour verified by AOT-compiling a fixture in `test/release_mode_test.dart`.
     - Redaction core: exact matches, rules and entropy are located on the original text, overlapping spans merged and masked once. Key-aware `sanitize()` (sensitive names always masked, objects redacted via `toString()`, cycle/depth guarded). Heuristic rules (keyword assignment, URL creds, query params, Bearer) are log-only (`confidence: heuristic`); the CLI reports only confirmed provider rules.
     - `SecureKey`: AI-proof wrapper whose `toString()` and `toJson()` only return masked strings (`sk_live_****7890`), preventing leaks to AI assistants or context scrapers while keeping `.exposeRaw()` for explicit HTTPS handshakes.
-    - `VibeShield.aiSafe(payload)` & `String.aiSafe`: Prompt & context sanitizers that replace credentials with shape-preserving zero-overlap masks before passing to LLMs (OpenAI, Gemini, Anthropic).
-    - `dart run vibeshield --shield-ai` & `VibeShield.protectFromAi()`: creates or refreshes a managed block in `.aiignore`, `.aiexclude`, `.cursorignore`, `.copilotignore`, `.claudeignore`.
+    - `TraceCloak.aiSafe(payload)` & `String.aiSafe`: Prompt & context sanitizers that replace credentials with shape-preserving zero-overlap masks before passing to LLMs (OpenAI, Gemini, Anthropic).
+    - `dart run tracecloak --shield-ai` & `TraceCloak.protectFromAi()`: creates or refreshes a managed block in `.aiignore`, `.aiexclude`, `.cursorignore`, `.copilotignore`, `.claudeignore`.
     - `AUDIT.md`: 2026-11-21 security audit (findings, repro, status, test names).
     - **pub.dev:** `README.md` (every snippet mirrored in `test/readme_examples_test.dart`), MIT `LICENSE`, `CHANGELOG.md` (single 0.1.0 initial-release entry; package never published before), and updated `pubspec.yaml` with homepage/repository/topics. Validated 2026-11-21: `dart pub publish --dry-run` 0 warnings (clean copy), `package:lints/recommended` 0 issues, `dart format` clean, JS + WASM builds. pana cannot run on Windows (sandbox rejects `:` in paths).
     - 66 Dart unit/integration tests passing (incl. CLI process tests and an AOT release-mode test). Run with `dart test` or `dart run example/main.dart`.
   - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
-    - Native `com.intellij.consoleInputFilterProvider` implementation (`VibeShieldInputFilterProvider`).
+    - Native `com.intellij.consoleInputFilterProvider` implementation (`TraceCloakInputFilterProvider`).
     - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.
 
 - **Phase 6: Hardening & CI:**
   - `scripts/pre-commit-hook.js`: Intercepts staged git commits and blocks commits containing confirmed secrets (CWE-798).
   - `scripts/ci-scanner.js`: Headless CI scanner that fails builds on confirmed credentials and emits GitHub Actions workflow annotations for entropy warnings.
-  - `.github/workflows/vibeshield-scan.yml`: Automated GitHub Action security workflow.
+  - `.github/workflows/tracecloak-scan.yml`: Automated GitHub Action security workflow.
   - Screen-share/recording process detection in `ScreenShareMonitor` with auto full-mask escalation.
 
 ---
@@ -111,46 +111,50 @@
 
 ## 3. Total Test Count
 
-- `@vibeshield/core`: 33 unit tests (All passing)
-- `@vibeshield/console`: 10 unit/integration tests (All passing)
-- `@vibeshield/node-sdk`: 6 unit tests (All passing)
-- `vibeshield` (VS Code extension): 15 unit/integration tests (All passing)
-- `vibeshield_flutter`: 66 Dart unit/integration tests (All passing)
-- **Grand Total: 130 tests across the repository, 100% green.**
+- `@tracecloak/core`: 34 unit tests (All passing)
+- `@tracecloak/console`: 10 unit/integration tests (All passing)
+- `@tracecloak/node-sdk`: 6 unit tests (All passing)
+- `tracecloak` (VS Code extension): 15 unit/integration tests (All passing)
+- `tracecloak` (Dart/Flutter package): 66 Dart unit/integration tests (All passing)
+- **Grand Total: 131 tests across the repository, 100% green** (verified 2026-11-22 after the rename). The JetBrains plugin has no tests and was not compiled (no Java on the dev machine).
 
 ---
 
 ## 4. Deployment & Distribution Infrastructure
 
 - **Dual-Repository Architecture:**
-  - **Private Monorepo (`origin`):** `https://github.com/vinittailor/vibeshield.git`
+  - **Private Monorepo (`origin`):** `https://github.com/vinittailor/tracecloak.git`
     - Contains full monorepo: core TypeScript engine, VS Code extension, JetBrains plugin, local console dashboard, scripts, and internal CI tools.
     - Remote branch: `main`. Sync command: `git push origin main`.
-  - **Public Flutter SDK (`flutter-public`):** `https://github.com/vinittailor/vibeshield_flutter.git`
+  - **Public Flutter SDK (`flutter-public`):** `https://github.com/vinittailor/tracecloak_flutter.git`
     - Contains clean isolated Flutter SDK at its root (zero monorepo leakage).
     - Populated via: `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
     - Serves as the public home, README, and open issue tracker for pub.dev.
 
+- **Rename (2026-11-22):** GitHub repos are to be renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes must be updated afterwards. The local folder `c:\Vicky\VibeShield` keeps its name.
+
 - **pub.dev Publication Status:**
-  - Package Name: `vibeshield_flutter`
+  - **Old package `vibeshield_flutter` 0.1.0:** published 2026-11-21 (monorepo commit `d5490d2`, public repo `56da63e`). To be marked Discontinued with `tracecloak` as replacement; retraction possible until ~2026-11-28.
+  - Package Name: `tracecloak` (new, not yet published)
   - Version: `0.1.0`
   - Package Size: **~46 KB** compressed archive.
   - Dependencies: **100% Pure Dart** (`dio: ^5.11.1`). Zero native Android or iOS code.
   - Verification: `dart pub publish --dry-run` passed with **0 warnings and 0 errors**.
   - Static Analysis: `dart analyze` reports **0 issues**.
   - Ready to publish via: `cd packages/flutter-sdk && dart pub publish`.
-  - **Release prep (2026-11-21):** pub.dev returns 404 for `vibeshield_flutter`, so the first public release is **0.1.0** (audit fixes included; see `packages/flutter-sdk/AUDIT.md`). **Published 2026-11-21** (https://pub.dev/packages/vibeshield_flutter); monorepo commit `d5490d2`, public repo `56da63e` (GitHub push protection: Stripe sample test key in tests allowed as "used in tests"). `false_secrets: [/test/**]` in pubspec lets pub accept the fake keys in tests.
+  - **Release prep:** pub.dev returns 404 for `tracecloak`. GitHub push protection flagged Stripe's public sample test key in `test/audit_findings_test.dart`; it was allowed as "used in tests" on the public repo. `false_secrets: [/test/**]` in pubspec lets pub accept the fake keys in tests. `dart run tracecloak` verified from a consumer project (the old `dart run vibeshield` never worked; it needed `vibeshield_flutter:vibeshield`).
+  - **Name screening (2026-11-22):** `tracecloak` free on pub.dev, npm (`@tracecloak/*`), VS Code and JetBrains marketplaces, GitHub org, YouTube; `tracecloak.dev` free, `tracecloak.com` registered by someone. No existing product found (look-alike: TraceCloud, requirements software). Trademark and X/Instagram handles not checked automatically.
 
 - **Verified research notes (2026-11-21, flutter-sdk audit):**
   - gitleaks `config/gitleaks.toml` — MIT licence (© Zachary Rice). Patterns used as the basis for Dart rules: `gcp-api-key` `AIza[\w-]{35}`, `anthropic-api-key` `sk-ant-api03-[a-zA-Z0-9_\-]{93}AA`, `openai-api-key` (`sk-proj-`/`svcacct-`/`admin-` with `T3BlbkFJ` marker; widened in Dart for redaction recall), `stripe-access-token` `(?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99}`, `github-pat`/`github-oauth`/`github-app-token` `gh[pousr]_[0-9a-zA-Z]{36}`, `github-fine-grained-pat` `github_pat_\w{82}`, Slack `xox[pe]`/`xoxb`/`xox[os]`, `private-key` `-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY…`, `aws-access-token` `(?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}`.
   - AI-ignore files: JetBrains AI Assistant officially supports `.aiignore` (gitignore syntax). `.aiexclude` is Gemini in Android Studio. No official vendor documentation found for `.claudeignore` (Claude Code uses permission deny rules in settings) or `.copilotignore` (Copilot content exclusion is configured in GitHub settings). The VS Code extension's `aiIgnore.ts` still omits `.aiignore` — follow-up.
-  - `dart compile js` of a program importing `vibeshield_flutter` succeeds despite `dart:io` (stubbed); only `protectFromAi()` is unusable on web.
-  - `String.fromEnvironment` is only reliable with a const key on AOT/web, so `MaskMode.fromEnvironment` supports only `VIBESHIELD_MODE`.
+  - `dart compile js` of a program importing `tracecloak` succeeds despite `dart:io` (stubbed); only `protectFromAi()` is unusable on web.
+  - `String.fromEnvironment` is only reliable with a const key on AOT/web, so `MaskMode.fromEnvironment` supports only `TRACECLOAK_MODE`.
 
 - **Open questions:**
-  - ~~Separate `vibeshield_dio` package?~~ Decided 2026-11-21: no — the Dio interceptor stays in `vibeshield_flutter`.
-  - `vibeshield-ignore` matches anywhere on a line (also inside strings/URLs) and has no next-line form. Tightening it to comments only is pending the maintainer's decision.
-  - Port the flutter-sdk audit fixes (key-aware sanitisation, span merging, short-secret partial mask, symbol-safe full mask, new rules) to `@vibeshield/core` and the canonical `/rules/default-rules.json`?
+  - ~~Separate `tracecloak_dio` package?~~ Decided 2026-11-21: no — the Dio interceptor stays in `tracecloak`.
+  - `tracecloak-ignore` matches anywhere on a line (also inside strings/URLs) and has no next-line form. Tightening it to comments only is pending the maintainer's decision.
+  - Port the flutter-sdk audit fixes (key-aware sanitisation, span merging, short-secret partial mask, symbol-safe full mask, new rules) to `@tracecloak/core` and the canonical `/rules/default-rules.json`?
 
 ---
 
@@ -160,7 +164,7 @@
   - Hold LinkedIn / Twitter / Reddit public announcements until after the Diwali holiday period.
   - Optimal window: **Mid-next week (Tuesday or Wednesday, 9:00 AM – 11:00 AM IST)** when developers return to work and engagement peaks.
 - **Key Positioning & Value Hooks:**
-  1. *The AI Era ("Vibe Coding"):* IDE AI tools (Cursor, Copilot, Claude Code) read debug consoles and `.env` files, uploading raw keys to LLMs. VibeShield stops this at the source.
+  1. *The AI Era ("Vibe Coding"):* IDE AI tools (Cursor, Copilot, Claude Code) read debug consoles and `.env` files, uploading raw keys to LLMs. TraceCloak stops this at the source.
   2. *Zero Production Overhead:* `enableInRelease: false` and Dart AOT tree-shaking guarantee 0 KB memory and 0% CPU overhead in release APKs and AABs.
   3. *Zero Native Code:* 100% Pure Dart means zero CocoaPods breaks, zero Android Gradle version incompatibilities, and instant multiplatform support (Android, iOS, Web, macOS, Windows, Linux).
   4. *Network Wire Safety:* Dio interceptor scrubs console logs without corrupting live `Authorization` headers sent to Stripe or backend APIs.
@@ -169,7 +173,7 @@
 
 ## 6. Future Release Workflow Cheat Sheet
 
-Whenever updating `vibeshield_flutter` in the future:
+Whenever updating `tracecloak` in the future:
 1. Make code changes in `packages/flutter-sdk/lib/`.
 2. Bump version in `packages/flutter-sdk/pubspec.yaml` (e.g. `0.1.1`).
 3. Add entry in `packages/flutter-sdk/CHANGELOG.md`.

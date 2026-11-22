@@ -1,4 +1,4 @@
-# @vibeshield/node-sdk
+# @tracecloak/node-sdk
 
 > **Node.js logging utility with zero production footprint and automatic credential redaction for AI-assisted development.**
 
@@ -15,7 +15,7 @@
 ## Installation
 
 ```bash
-pnpm add @vibeshield/node-sdk
+pnpm add @tracecloak/node-sdk
 ```
 
 ---
@@ -23,7 +23,7 @@ pnpm add @vibeshield/node-sdk
 ## Quickstart
 
 ```typescript
-import { SecureLog } from '@vibeshield/node-sdk';
+import { SecureLog } from '@tracecloak/node-sdk';
 
 // Automatically redacts secrets in objects and strings during development
 SecureLog.print('User payment payload:', {

@@ -1,4 +1,4 @@
-package com.vibeshield.jetbrains
+package com.tracecloak.jetbrains
 
 object Masker {
     private val alphaRegex = Regex("[a-zA-Z]")

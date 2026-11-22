@@ -6,7 +6,7 @@ async function main() {
   });
 
   const { url, token, port, host } = await consoleServer.start();
-  console.log(`VibeShield Console running at http://${host}:${port}`);
+  console.log(`TraceCloak Console running at http://${host}:${port}`);
   console.log(`Access Token: ${token}`);
   console.log(`Direct Dashboard URL: ${url}`);
   console.log(`MCP Endpoint: http://${host}:${port}/mcp`);

@@ -1,2 +1,2 @@
-rootProject.name = "vibeshield-jetbrains"
+rootProject.name = "tracecloak-jetbrains"
 

@@ -33,9 +33,9 @@ const stripeClient = stripe('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
       assert.strictEqual(entropyDiags[0].ruleId, 'high-entropy-secret');
     });
 
-    test('respects inline vibeshield-ignore comment', () => {
+    test('respects inline tracecloak-ignore comment', () => {
       const code = `
-const apiKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // vibeshield-ignore
+const apiKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
       `;
 
       const diags = scanTextForSecrets(code, 'src/test.ts');

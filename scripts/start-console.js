@@ -36,7 +36,7 @@ buffer.add({
   category: 'database',
   severity: 'error',
   confidence: 'confirmed',
-  preview: 'postgres://admin:****@db.internal:5432/production', // vibeshield-ignore
+  preview: 'postgres://admin:****@db.internal:5432/production', // tracecloak-ignore
   maskedLength: 45,
   source: 'node-sdk',
   cwe: 'CWE-532',
@@ -55,7 +55,7 @@ buffer.add({
 });
 
 console.log('===========================================================');
-console.log('   🛡️  VIBESHIELD LOCAL CONSOLE & MCP DASHBOARD  🛡️');
+console.log('   🛡️  TRACECLOAK LOCAL CONSOLE & MCP DASHBOARD  🛡️');
 console.log('===========================================================');
 console.log(`\nURL:     ${url}`);
 console.log(`Host:    ${host} (Strictly 127.0.0.1 - Zero external exposure)`);

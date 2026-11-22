@@ -8,7 +8,7 @@ coverage/
 *.log
 `;
 
-// Sync with VibeShield managed patterns
+// Sync with TraceCloak managed patterns
 const synchronized = updateIgnoreContent(existingIgnoreFile, DEFAULT_SECRET_PATTERNS);
 
 console.log('--- Synchronized AI-Ignore File Content ---');
