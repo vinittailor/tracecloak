@@ -3,14 +3,46 @@
     <name>TraceCloak — Secret Redaction</name>
     <vendor url="https://github.com/vinittailor/tracecloak_flutter">TraceCloak</vendor>
     <description><![CDATA[
-    IDE-native secret redaction system that keeps API keys and secrets out of AI coding assistants' view with zero custody and zero production footprint.
-    Interprets and redacts credentials before they are printed to the Run and Debug console.
+    IDE-native secret redaction system that keeps API keys, passwords, OTPs, and tokens out of AI coding assistants' view with zero custody and zero production footprint.
+    <ul>
+      <li><b>Live Run &amp; Debug Console Masking:</b> Automatically masks credentials across all languages before output renders.</li>
+      <li><b>Copy AI-Safe (Ctrl+Alt+C):</b> Copy code or logs with secrets masked for safe pasting into Claude, ChatGPT, or Gemini.</li>
+      <li><b>AI Guardrails Sync:</b> Auto-maintains .aiignore, .aiexclude, .cursorignore, .codeiumignore, and .claude/settings.json deny rules.</li>
+      <li><b>Hardcoded Secret Inspection:</b> Flags exposed credentials (CWE-798 / CWE-532) directly in the editor.</li>
+    </ul>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <consoleInputFilterProvider implementation="com.tracecloak.jetbrains.TraceCloakInputFilterProvider"/>
+        <postStartupActivity implementation="com.tracecloak.jetbrains.TraceCloakStartupActivity"/>
+        <statusBarWidgetFactory id="TraceCloakStatusBarWidget" implementation="com.tracecloak.jetbrains.TraceCloakStatusBarWidgetFactory"/>
+        <notificationGroup id="TraceCloak Notifications" displayType="BALLOON"/>
+        <localInspection
+                language=""
+                shortName="TraceCloakSecretAudit"
+                displayName="TraceCloak hardcoded secret detection"
+                groupName="TraceCloak Security"
+                enabledByDefault="true"
+                level="ERROR"
+                implementationClass="com.tracecloak.jetbrains.TraceCloakInspection"/>
     </extensions>
-</idea-plugin>
 
+    <actions>
+        <action id="TraceCloak.CopyAiSafe"
+                class="com.tracecloak.jetbrains.CopyAiSafeAction"
+                text="TraceCloak: Copy AI-Safe (Masked for Chat)"
+                description="Copy selected text with secrets masked for AI chat">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="control alt C"/>
+        </action>
+        <action id="TraceCloak.SyncAiGuardrails"
+                class="com.tracecloak.jetbrains.SyncAiGuardrailsAction"
+                text="TraceCloak: Sync AI Guardrails"
+                description="Create or update .aiignore, .cursorignore, and .claude/settings.json">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

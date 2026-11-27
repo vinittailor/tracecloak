@@ -8,6 +8,7 @@ import com.intellij.openapi.util.Pair
 
 class TraceCloakInputFilterProvider : ConsoleInputFilterProvider {
     override fun getDefaultFilters(project: Project): Array<InputFilter> {
+        TraceCloakRuntime.loadWorkspaceEnvSecrets(project.basePath)
         return arrayOf(TraceCloakConsoleInputFilter())
     }
 }
@@ -17,22 +18,11 @@ class TraceCloakConsoleInputFilter : InputFilter {
         consoleText: String,
         contentType: ConsoleViewContentType
     ): List<Pair<String, ConsoleViewContentType>>? {
-        var sanitized = consoleText
-        var changed = false
-
-        for (rule in Rules.defaultRules) {
-            sanitized = rule.regex.replace(sanitized) { match ->
-                changed = true
-                val raw = match.groups[1]?.value ?: match.value
-                Masker.partialMask(raw, rule.prefix)
-            }
-        }
-
-        return if (changed) {
-            listOf(Pair.create(sanitized, contentType))
+        val result = TraceCloakRuntime.engine.redact(consoleText)
+        return if (result.redactedCount > 0) {
+            listOf(Pair.create(result.text, contentType))
         } else {
             null
         }
     }
 }
-

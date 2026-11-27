@@ -88,9 +88,13 @@
     - `AUDIT.md`: 2026-11-21 security audit (findings, repro, status, test names).
     - **pub.dev:** `README.md` (every snippet mirrored in `test/readme_examples_test.dart`), MIT `LICENSE`, `CHANGELOG.md` (single 0.1.0 initial-release entry; package never published before), and updated `pubspec.yaml` with homepage/repository/topics. Validated 2026-11-21: `dart pub publish --dry-run` 0 warnings (clean copy), `package:lints/recommended` 0 issues, `dart format` clean, JS + WASM builds. pana cannot run on Windows (sandbox rejects `:` in paths).
     - 66 Dart unit/integration tests passing (incl. CLI process tests and an AOT release-mode test). Run with `dart test` or `dart run example/main.dart`.
-  - **JetBrains Plugin (`/packages/jetbrains-plugin`):**
-    - Native `com.intellij.consoleInputFilterProvider` implementation (`TraceCloakInputFilterProvider`).
-    - Intercepts and rewrites output in IntelliJ Run and Debug consoles before rendering with zero code injection.
+  - **JetBrains Plugin (`/packages/jetbrains-plugin` — `0.1.2`):**
+    - `TraceCloakInputFilterProvider`: Live Run & Debug console redaction using `RedactionEngine` (expanded provider rules, `pass`/`otp`/`pin`/`cvv`, custom `sensitiveKeys`, entropy fallback, and `.env*`/`local.properties` exact-match ingestion).
+    - `TraceCloakStatusBarWidgetFactory`: Status bar widget (`TraceCloak: Off / Partial / Full`, click to cycle).
+    - `CopyAiSafeAction` (`Ctrl+Alt+C`): Copies selected code/logs redacted for AI chat.
+    - `SyncAiGuardrailsAction` & `TraceCloakStartupActivity`: Auto-maintains `.aiignore`, `.aiexclude`, `.cursorignore`, `.codeiumignore`, `.copilotignore`, `.claudeignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny`).
+    - `TraceCloakInspection`: All-language editor inspection flagging hardcoded secrets (`CWE-798`), skipping lockfiles and `tracecloak-ignore` comments.
+    - 5 Kotlin unit tests passing; built & packaged via Gradle (`build/distributions/jetbrains-plugin-0.1.2.zip`).
 
 - **Phase 6: Hardening & CI:**
   - `scripts/pre-commit-hook.js`: Intercepts staged git commits and blocks commits containing confirmed secrets (CWE-798).

@@ -1,14 +1,16 @@
 # tracecloak-jetbrains
 
-> **JetBrains IDE plugin for TraceCloak — native Run and Debug console secret redaction using the `ConsoleInputFilterProvider` API.**
+> **JetBrains IDE plugin (IntelliJ IDEA, Android Studio, PyCharm, WebStorm, GoLand) — live Run/Debug console secret redaction, Copy AI-Safe, AI Guardrails sync, and all-language hardcoded secret inspection.**
 
 ---
 
-## How It Works
+## Features
 
-1. **Console Stream Interception:** Implements `com.intellij.consoleInputFilterProvider` via `TraceCloakInputFilterProvider`.
-2. **Pre-Render Rewriting:** Intercepts console chunks before display in the Run and Debug tool windows, applying the canonical pattern rules (`/rules/`).
-3. **Zero Code Injection:** Intercepts output at the IDE UI layer without modifying runtime dependencies or injecting code into user applications.
+1. **Live Run & Debug Console Masking:** `TraceCloakInputFilterProvider` intercepts console output before rendering across all languages, masking provider keys, `pass`/`otp`/`pin`/`cvv`, `.env*`/`local.properties` secrets, custom `sensitiveKeys`, and high-entropy tokens.
+2. **Status Bar Mode Toggle:** Click `TraceCloak: Partial` in the bottom status bar to cycle `Off → Partial → Full`.
+3. **Copy AI-Safe (`Ctrl+Alt+C`):** Right-click or press `Ctrl+Alt+C` to copy code/logs with secrets masked before pasting into Claude, ChatGPT, or Gemini.
+4. **AI Guardrails Sync:** Automatically creates/updates `.aiignore`, `.aiexclude`, `.cursorignore`, `.codeiumignore`, `.copilotignore`, `.claudeignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny` rules).
+5. **Hardcoded Secret Inspection:** Flags exposed credentials (`CWE-798`) in the editor (ignoring lockfiles and `// tracecloak-ignore` comments).
 
 ---
 

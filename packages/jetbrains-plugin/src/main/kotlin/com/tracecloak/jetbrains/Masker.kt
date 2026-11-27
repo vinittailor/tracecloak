@@ -1,9 +1,25 @@
 package com.tracecloak.jetbrains
 
+enum class MaskMode {
+    OFF,
+    PARTIAL,
+    FULL;
+
+    fun next(): MaskMode = when (this) {
+        OFF -> PARTIAL
+        PARTIAL -> FULL
+        FULL -> OFF
+    }
+
+    fun displayName(): String = when (this) {
+        OFF -> "Off"
+        PARTIAL -> "Partial"
+        FULL -> "Full"
+    }
+}
+
 object Masker {
-    private val alphaRegex = Regex("[a-zA-Z]")
-    private val digitRegex = Regex("[0-9]")
-    private val knownPrefixes = Regex("^(sk_live_|rk_live_|pk_live_|ghp_|gho_|github_pat_|xoxb-|xoxp-|AKIA|ASIA)")
+    private val knownPrefixes = Regex("^(sk_live_|rk_live_|pk_live_|sk-ant-|ghp_|gho_|github_pat_|xoxb-|xoxp-|AKIA|ASIA|AIza|eyJ)")
 
     fun partialMask(secret: String, prefix: String? = null): String {
         if (secret.isEmpty()) return ""
@@ -42,15 +58,20 @@ object Masker {
 
         val sb = StringBuilder(secret.length)
         for (ch in secret) {
-            if (alphaRegex.matches(ch.toString())) {
-                sb.append(if (ch == 'a' || ch == 'A') 'b' else 'a')
-            } else if (digitRegex.matches(ch.toString())) {
-                sb.append(if (ch == '0') '1' else '0')
-            } else {
-                sb.append(ch)
+            when {
+                ch in 'a'..'z' || ch in 'A'..'Z' -> sb.append(if (ch == 'a' || ch == 'A') 'b' else 'a')
+                ch in '0'..'9' -> sb.append(if (ch == '0') '1' else '0')
+                ch in "_-.:/=+@ " -> sb.append(ch)
+                else -> sb.append('*')
             }
         }
         return sb.toString()
+    }
+
+    fun mask(secret: String, mode: MaskMode, prefix: String? = null): String = when (mode) {
+        MaskMode.OFF -> secret
+        MaskMode.PARTIAL -> partialMask(secret, prefix)
+        MaskMode.FULL -> fullMask(secret)
     }
 
     fun verifyZeroCharacterOverlap(raw: String, masked: String): Boolean {
@@ -58,13 +79,10 @@ object Masker {
         for (i in raw.indices) {
             val r = raw[i]
             val m = masked[i]
-            if (r.isLetterOrDigit()) {
-                if (r.lowercaseChar() == m.lowercaseChar()) {
-                    return false
-                }
+            if (r.isLetterOrDigit() && r.lowercaseChar() == m.lowercaseChar()) {
+                return false
             }
         }
         return true
     }
 }
-

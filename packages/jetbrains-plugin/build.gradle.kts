@@ -5,10 +5,15 @@ plugins {
 }
 
 group = "com.tracecloak"
-version = "0.1.0"
+version = "0.1.2"
 
 repositories {
     mavenCentral()
+}
+
+dependencies {
+    testImplementation(kotlin("test"))
+    testImplementation("junit:junit:4.13.2")
 }
 
 intellij {
@@ -22,7 +27,7 @@ tasks {
     }
     patchPluginXml {
         sinceBuild.set("233")
-        untilBuild.set("243.*")
+        untilBuild.set("253.*")
     }
 }
 

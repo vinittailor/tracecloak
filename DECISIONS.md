@@ -309,3 +309,11 @@
   1. Skip lockfiles (`pnpm-lock.yaml`, `package-lock.json`, `*.lock`, etc.) in `audit.ts` and ignore `sha256-`/`sha384-`/`sha512-` Subresource Integrity hashes, CLI `--flags`, `kebab-case`, and `UPPER_SNAKE_CASE` constants in `entropy.ts`.
   2. Add `tracecloak run [--mode=partial|full|off] [--keys=...] -- <cmd>` (`packages/core-ts/src/cli.ts`) using line-buffered stream redaction and `shell: false` (with Windows `cmd.exe` fallback on `ENOENT` for `.cmd`/`.bat` shims), auto-loading local `.env*` and `local.properties` values transiently in memory.
 - **Rationale:** Lockfiles and SRI hashes caused hundreds of false positives in real repositories; `tracecloak run` gives developers and AI agents a way to mask any CLI command's `stdout`/`stderr` in the terminal without restricting terminal access.
+
+---
+
+## 2026-11-27 — JetBrains Plugin (`0.1.2`) Full Feature Parity & Gradle Packaging
+
+- **Status:** Accepted
+- **Decision:** Upgrade `packages/jetbrains-plugin` with `RedactionEngine` (span-based overlap resolution, `pass`/`otp`/`pin`/`cvv`, custom `sensitiveKeys`, SRI/lockfile/CLI-flag entropy exclusions), `TraceCloakStatusBarWidgetFactory`, `CopyAiSafeAction` (`Ctrl+Alt+C`), `SyncAiGuardrailsAction` + `TraceCloakStartupActivity` (including `.claude/settings.json`), `TraceCloakInspection` (all-language hardcoded secret inspection), and JUnit tests, built with JDK 19 + Gradle 7.6 (`sinceBuild 233`, `untilBuild 253.*`).
+- **Rationale:** Brings IntelliJ IDEA, Android Studio, PyCharm, WebStorm, and GoLand to feature parity with the VS Code extension and Flutter SDK, verified by automated unit tests and `buildPlugin`.
