@@ -11,10 +11,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(sk_live_[0-9a-zA-Z]{24,})\\b',
     prefix: 'sk_live_',
-    examples: {
-      match: ['sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'],
-      noMatch: ['sk_test_51Hc29KJ8f3ks9fQ2', 'my_stripe_var'],
-    },
   },
   {
     id: 'stripe-restricted-key',
@@ -26,10 +22,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(rk_live_[0-9a-zA-Z]{24,})\\b',
     prefix: 'rk_live_',
-    examples: {
-      match: ['rk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'],
-      noMatch: ['rk_test_51Hc29KJ8f3ks9fQ2'],
-    },
   },
   {
     id: 'stripe-publishable-key',
@@ -41,10 +33,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(pk_live_[0-9a-zA-Z]{24,})\\b',
     prefix: 'pk_live_',
-    examples: {
-      match: ['pk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'],
-      noMatch: ['pk_test_51Hc29KJ8f3ks9fQ2'],
-    },
   },
   {
     id: 'aws-access-key-id',
@@ -55,10 +43,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     confidence: 'confirmed',
     cwe: 'CWE-798',
     regex: '\\b((?:AKIA|ABIA|ACCA|ASIA)[0-9A-Z]{16})\\b',
-    examples: {
-      match: ['AKIAIOSFODNN7EXAMPLE', 'ASIAIOSFODNN7EXAMPLE'],
-      noMatch: ['AKIA123', 'BKIAIOSFODNN7EXAMPLE'],
-    },
   },
   {
     id: 'aws-secret-access-key',
@@ -70,10 +54,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '(?i)\\b(?:aws_secret_access_key|aws_secret_key|secret_access_key)\\s*[:=]\\s*[\'"]?([A-Za-z0-9/+=]{40})[\'"]?\\b',
     flags: 'i',
-    examples: {
-      match: ["aws_secret_access_key = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'"],
-      noMatch: ["aws_secret_access_key = 'short'"],
-    },
   },
   {
     id: 'github-pat',
@@ -85,10 +65,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(ghp_[0-9a-zA-Z]{36})\\b',
     prefix: 'ghp_',
-    examples: {
-      match: ['ghp_16C7e42F292c6912E7710c838347Ae178B4a'],
-      noMatch: ['ghp_short'],
-    },
   },
   {
     id: 'github-oauth-token',
@@ -100,10 +76,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(gho_[0-9a-zA-Z]{36})\\b',
     prefix: 'gho_',
-    examples: {
-      match: ['gho_16C7e42F292c6912E7710c838347Ae178B4a'],
-      noMatch: ['gho_invalid'],
-    },
   },
   {
     id: 'github-fine-grained-pat',
@@ -115,10 +87,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(github_pat_[0-9a-zA-Z_]{82})\\b',
     prefix: 'github_pat_',
-    examples: {
-      match: ['github_pat_11AAAAAAA0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_abcdefg'],
-      noMatch: ['github_pat_short'],
-    },
   },
   {
     id: 'slack-bot-token',
@@ -130,10 +98,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(xoxb-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24})\\b',
     prefix: 'xoxb-',
-    examples: {
-      match: ['xoxb-123456789012-123456789012-abcdefghijklmnopqrstuvwx'],
-      noMatch: ['xoxb-short'],
-    },
   },
   {
     id: 'slack-user-token',
@@ -145,10 +109,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '\\b(xoxp-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24,32})\\b',
     prefix: 'xoxp-',
-    examples: {
-      match: ['xoxp-123456789012-123456789012-abcdefghijklmnopqrstuvwx'],
-      noMatch: ['xoxp-invalid'],
-    },
   },
   {
     id: 'jwt-token',
@@ -160,10 +120,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-532',
     regex: '\\b(eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})\\b',
     prefix: 'eyJ',
-    examples: {
-      match: ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'],
-      noMatch: ['eyJshort.not.jwt'],
-    },
   },
   {
     id: 'private-key-block',
@@ -174,10 +130,6 @@ export const DEFAULT_RULES: SecretRule[] = [
     confidence: 'confirmed',
     cwe: 'CWE-798',
     regex: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----[\\s\\S]*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----',
-    examples: {
-      match: ['-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA04m...\n-----END RSA PRIVATE KEY-----'],
-      noMatch: ['-----BEGIN CERTIFICATE-----\nMII...\n-----END CERTIFICATE-----'],
-    },
   },
   {
     id: 'database-connection-url',
@@ -188,10 +140,38 @@ export const DEFAULT_RULES: SecretRule[] = [
     confidence: 'confirmed',
     cwe: 'CWE-798',
     regex: '\\b((?:postgres|postgresql|mysql|mongodb|mongodb\\+srv|redis|rediss|amqp|amqps):\\/\\/[^:\\s"\']+:[^@\\s"\']+@[^/\\s"\']+(?:\\/[^\\s"\']*)?)\\b',
-    examples: {
-      match: ['postgres://admin:secret123@localhost:5432/mydb', 'mongodb+srv://root:supersecret@cluster.mongodb.net/app'],
-      noMatch: ['postgres://localhost:5432/mydb', 'https://example.com/api'],
-    },
+  },
+  {
+    id: 'google-api-key',
+    name: 'Google API Key',
+    description: 'Google Cloud / Firebase / Maps API key',
+    category: 'cloud',
+    severity: 'high',
+    confidence: 'confirmed',
+    cwe: 'CWE-798',
+    regex: '\\b(AIza[0-9A-Za-z_-]{35})\\b',
+    prefix: 'AIza',
+  },
+  {
+    id: 'anthropic-api-key',
+    name: 'Anthropic API Key',
+    description: 'Anthropic Claude API key',
+    category: 'ai',
+    severity: 'high',
+    confidence: 'confirmed',
+    cwe: 'CWE-798',
+    regex: '\\b(sk-ant-(?:api|admin)[0-9]{2}-[A-Za-z0-9_-]{20,})\\b',
+    prefix: 'sk-ant-',
+  },
+  {
+    id: 'openai-api-key',
+    name: 'OpenAI API Key',
+    description: 'OpenAI API key',
+    category: 'ai',
+    severity: 'high',
+    confidence: 'confirmed',
+    cwe: 'CWE-798',
+    regex: '\\b(sk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,})\\b',
   },
   {
     id: 'generic-api-key-assignment',
@@ -203,10 +183,42 @@ export const DEFAULT_RULES: SecretRule[] = [
     cwe: 'CWE-798',
     regex: '(?i)\\b(?:api[_-]?key|auth[_-]?token|access[_-]?token|secret[_-]?key|client[_-]?secret)\\s*[:=]\\s*[\'"]([A-Za-z0-9_\\-.~+=]{16,})[\'"]',
     flags: 'i',
-    examples: {
-      match: ['apiKey = "a8f9c0e2d4b6a8f9c0e2d4b6a8f9"', "secret_key: 'super_secret_value_12345'"],
-      noMatch: ['apiKey = "short"', 'key = 12345'],
-    },
+  },
+  {
+    id: 'auth-header-value',
+    name: 'Authorization Header Credential',
+    description: 'Bearer, Basic, or Digest credential in logs',
+    category: 'auth',
+    severity: 'medium',
+    confidence: 'heuristic',
+    cwe: 'CWE-532',
+    logOnly: true,
+    regex: '\\b(?:Bearer|Basic|Digest)\\s+([A-Za-z0-9\\-._~+/]{4,}=*)',
+    flags: 'i',
+  },
+  {
+    id: 'sensitive-query-param',
+    name: 'Sensitive URL Query Parameter',
+    description: 'Credential or OTP in URL query string',
+    category: 'auth',
+    severity: 'medium',
+    confidence: 'heuristic',
+    cwe: 'CWE-532',
+    logOnly: true,
+    regex: '[?&;](?:access_token|refresh_token|id_token|api_?key|key|token|auth|password|pass|otp|pin|cvv|secret|client_secret|signature|sig|session_?id)=([^&\\s#"\'()<>\\[\\]{},]+)',
+    flags: 'i',
+  },
+  {
+    id: 'keyword-assignment',
+    name: 'Secret Keyword Assignment',
+    description: 'Password, OTP, PIN, CVV, token, or secret assignment in logs',
+    category: 'generic',
+    severity: 'medium',
+    confidence: 'heuristic',
+    cwe: 'CWE-532',
+    logOnly: true,
+    regex: '(?:pass(?:word|wd|phrase|code)?|pwd|otp|pin|cvv|cvc|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credentials?|session[_-]?id|cookie|authorization)(?:[_-]?(?:key|token|value|code))?["\']?\\s*[:=]\\s*["\']?(?:(?:Bearer|Basic|Digest)\\s+)?(?!(?:true|false|null|nil|none|undefined|string|boolean|bool|int|number|dynamic|object|void)(?![A-Za-z0-9_]))([^\\s"\',;&}\\])]{3,})',
+    flags: 'i',
   },
 ];
 

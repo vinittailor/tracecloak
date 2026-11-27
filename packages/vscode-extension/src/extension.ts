@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import { RedactionEngine, MaskMode, scanTextForSecrets, syncAiIgnoreFiles } from '@tracecloak/core';
+import * as fs from 'node:fs';
+import { RedactionEngine, MaskMode, syncAiIgnoreFiles } from '@tracecloak/core';
 import { ConsoleServer } from '@tracecloak/console';
 import { TraceCloakDebugTrackerFactory } from './tracker.js';
 import { TraceCloakStatusBar } from './statusBar.js';
@@ -13,6 +14,8 @@ import {
 } from './codeActions.js';
 import { runGitHistoryScan } from './gitAudit.js';
 import { ScreenShareMonitor } from './screenShareDetector.js';
+import { redactForAiChat, CopyMaskMode } from './aiCopy.js';
+import { findEnvValueRanges, isCloakableEnvFile } from './envCloak.js';
 
 let engine: RedactionEngine;
 let statusBar: TraceCloakStatusBar;
@@ -20,13 +23,16 @@ let diagnosticsManager: TraceCloakDiagnosticsManager;
 let outputChannel: vscode.OutputChannel;
 let consoleServer: ConsoleServer | null = null;
 let screenShareMonitor: ScreenShareMonitor | null = null;
+let envCloakDecoration: vscode.TextEditorDecorationType | null = null;
+let envCloakEnabled = true;
 let sessionRedactedCount = 0;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const config = vscode.workspace.getConfiguration('tracecloak');
   const initialMode = config.get<MaskMode>('mode', 'partial');
   const initialExactSecrets = config.get<string[]>('exactSecrets', []);
-  const initialAllowlist = config.get<string[]>('allowlist', []);
+  const initialSensitiveKeys = config.get<string[]>('sensitiveKeys', []);
+  envCloakEnabled = config.get<boolean>('cloakEnvFiles', true);
 
   outputChannel = vscode.window.createOutputChannel('TraceCloak Audit Report');
   context.subscriptions.push(outputChannel);
@@ -35,6 +41,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   engine = new RedactionEngine({
     defaultMode: initialMode,
     exactMatches: initialExactSecrets,
+    sensitiveKeys: initialSensitiveKeys,
     onRedact: (event) => {
       sessionRedactedCount++;
       statusBar.update(engine.getMode(), sessionRedactedCount);
@@ -85,28 +92,59 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // Run on already open text documents
   vscode.workspace.textDocuments.forEach(runDocAudit);
 
-  // Listeners for open/change/close
+  // Listeners for open/change (keep findings in sidebar even after closing files;
+  // only clear if a file is deleted from disk).
+  const deleteWatcher = vscode.workspace.createFileSystemWatcher('**/*');
+  deleteWatcher.onDidDelete((uri) => diagnosticsManager.clearUri(uri));
+
   context.subscriptions.push(
+    deleteWatcher,
     vscode.workspace.onDidOpenTextDocument(runDocAudit),
-    vscode.workspace.onDidChangeTextDocument((e) => runDocAudit(e.document)),
-    vscode.workspace.onDidCloseTextDocument((doc) => diagnosticsManager.clearDocument(doc))
+    vscode.workspace.onDidChangeTextDocument((e) => runDocAudit(e.document))
   );
 
-  // Background scan of workspace files to populate the Exposed Secrets sidebar tab
-  setTimeout(async () => {
-    try {
-      const files = await vscode.workspace.findFiles(
-        '**/*.{js,ts,jsx,tsx,dart,json,py,go,java,kt,yaml,yml,env}',
-        '**/{node_modules,.git,dist,out,build}/**'
+  const WORKSPACE_SCAN_GLOB =
+    '**/*.{js,ts,jsx,tsx,dart,py,go,java,kt,cs,rb,php,rs,swift,json,yaml,yml,toml,xml,properties,plist,env,sh}';
+  const WORKSPACE_EXCLUDE_GLOB =
+    '**/{node_modules,.git,dist,out,build,.dart_tool,.gradle,target,Pods,pnpm-lock.yaml,package-lock.json}/**';
+
+  const scanWorkspaceFiles = async (maxFiles = 2000): Promise<{ scanned: number; findings: number }> => {
+    const files = await vscode.workspace.findFiles(WORKSPACE_SCAN_GLOB, WORKSPACE_EXCLUDE_GLOB);
+    const allowlist = vscode.workspace.getConfiguration('tracecloak').get<string[]>('allowlist', []);
+    const targets = files.slice(0, maxFiles);
+    let totalFindings = 0;
+
+    // Read in parallel batches of 50 without opening editor documents
+    const batchSize = 50;
+    for (let i = 0; i < targets.length; i += batchSize) {
+      const batch = targets.slice(i, i + batchSize);
+      await Promise.all(
+        batch.map(async (fileUri) => {
+          try {
+            const stat = await fs.promises.stat(fileUri.fsPath);
+            if (stat.size > 512 * 1024) return; // Skip huge generated files > 512 KB
+            const text = await fs.promises.readFile(fileUri.fsPath, 'utf-8');
+            totalFindings += diagnosticsManager.updateDiagnosticsFromText(
+              fileUri,
+              text,
+              fileUri.fsPath,
+              allowlist
+            );
+          } catch {
+            // Skip unreadable files
+          }
+        })
       );
-      for (const fileUri of files.slice(0, 100)) {
-        try {
-          const doc = await vscode.workspace.openTextDocument(fileUri);
-          runDocAudit(doc);
-        } catch {}
-      }
-    } catch {}
-  }, 500);
+    }
+
+    return { scanned: targets.length, findings: totalFindings };
+  };
+
+  // Background scan of workspace files on startup so the Exposed Secrets sidebar
+  // shows all project leaks immediately without needing to open each file.
+  setTimeout(() => {
+    scanWorkspaceFiles().catch(() => {});
+  }, 300);
 
   // 5. Register Code Actions Provider (Quick Fixes)
   context.subscriptions.push(
@@ -233,25 +271,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // 12. Register command: Scan Workspace Files (Phase 2)
   context.subscriptions.push(
     vscode.commands.registerCommand('tracecloak.scanWorkspace', async () => {
-      const files = await vscode.workspace.findFiles('**/*', '**/{node_modules,.git,dist,out}/**');
-      let totalFindings = 0;
-      const allowlist = config.get<string[]>('allowlist', []);
-
-      for (const fileUri of files) {
-        try {
-          const doc = await vscode.workspace.openTextDocument(fileUri);
-          const diags = scanTextForSecrets(doc.getText(), doc.fileName, { allowlist });
-          if (diags.length > 0) {
-            totalFindings += diags.length;
-            diagnosticsManager.updateDiagnostics(doc, allowlist);
-          }
-        } catch {
-          // Skip unreadable files
-        }
-      }
-
+      const { scanned, findings } = await scanWorkspaceFiles(5000);
       vscode.window.showInformationMessage(
-        `TraceCloak: Workspace scan complete. Found ${totalFindings} secret issue(s) across ${files.length} files.`
+        `TraceCloak: Workspace scan complete. Found ${findings} secret issue(s) across ${scanned} files.`
       );
     })
   );
@@ -293,12 +315,113 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       for (const folder of vscode.workspace.workspaceFolders) {
         const res = await syncAiIgnoreFiles(folder.uri.fsPath);
         vscode.window.showInformationMessage(
-          `TraceCloak: Synchronized AI-ignore files (.cursorignore, .aiexclude, .copilotignore, .claudeignore). Updated: ${res.updatedTargets.length} file(s).`
+          `TraceCloak: Synchronized AI guardrails (.cursorignore, .aiignore, .aiexclude, .codeiumignore, .claude/settings.json, etc.). Updated: ${res.updatedTargets.length} file(s).`
         );
       }
     })
   );
-  // 15. Screen-share / recording detection auto-escalation (Phase 6)
+
+  // 15. Register command: Copy AI-Safe (Masked) for Chat Pastes
+  context.subscriptions.push(
+    vscode.commands.registerCommand('tracecloak.copyAiSafe', async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) {
+        vscode.window.showWarningMessage('TraceCloak: No active editor found.');
+        return;
+      }
+
+      const rawText = editor.selection.isEmpty
+        ? editor.document.getText()
+        : editor.document.getText(editor.selection);
+
+      if (!rawText) {
+        return;
+      }
+
+      const copyMode = vscode.workspace
+        .getConfiguration('tracecloak')
+        .get<CopyMaskMode>('copyMaskMode', 'follow');
+      const { maskedText, redactedCount } = redactForAiChat(rawText, engine, copyMode);
+      await vscode.env.clipboard.writeText(maskedText);
+      vscode.window.setStatusBarMessage(
+        redactedCount > 0
+          ? `TraceCloak: Copied AI-safe text (${redactedCount} secret(s) masked)`
+          : 'TraceCloak: Copied AI-safe text (no secrets found)',
+        3000
+      );
+    })
+  );
+
+  // 16. Visual .env Cloak in Editor (for screen-sharing & screenshots)
+  envCloakDecoration = vscode.window.createTextEditorDecorationType({
+    opacity: '0',
+    letterSpacing: '-100vw',
+    after: {
+      contentText: '••••••••',
+      color: new vscode.ThemeColor('editorCodeLens.foreground'),
+    },
+  });
+  context.subscriptions.push(envCloakDecoration);
+
+  const applyEnvCloak = (editor: vscode.TextEditor | undefined) => {
+    if (!editor || !envCloakDecoration) return;
+    if (!envCloakEnabled || !isCloakableEnvFile(editor.document.fileName)) {
+      editor.setDecorations(envCloakDecoration, []);
+      return;
+    }
+    const ranges = findEnvValueRanges(editor.document.getText()).map(
+      (r) => new vscode.Range(r.line, r.startChar, r.line, r.endChar)
+    );
+    editor.setDecorations(envCloakDecoration, ranges);
+  };
+
+  const refreshAllVisibleEnvCloaks = () => {
+    vscode.window.visibleTextEditors.forEach(applyEnvCloak);
+  };
+
+  refreshAllVisibleEnvCloaks();
+  context.subscriptions.push(
+    vscode.window.onDidChangeActiveTextEditor(applyEnvCloak),
+    vscode.window.onDidChangeVisibleTextEditors(refreshAllVisibleEnvCloaks),
+    vscode.workspace.onDidChangeTextDocument((e) => {
+      const active = vscode.window.activeTextEditor;
+      if (active && active.document === e.document) {
+        applyEnvCloak(active);
+      }
+    }),
+    vscode.commands.registerCommand('tracecloak.toggleEnvCloak', async () => {
+      envCloakEnabled = !envCloakEnabled;
+      await vscode.workspace
+        .getConfiguration('tracecloak')
+        .update('cloakEnvFiles', envCloakEnabled, vscode.ConfigurationTarget.Global);
+      refreshAllVisibleEnvCloaks();
+      vscode.window.setStatusBarMessage(
+        `TraceCloak: .env Visual Cloak ${envCloakEnabled ? 'ENABLED' : 'DISABLED'}`,
+        2500
+      );
+    }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (!e.affectsConfiguration('tracecloak')) return;
+      const updated = vscode.workspace.getConfiguration('tracecloak');
+      if (e.affectsConfiguration('tracecloak.mode')) {
+        const nextMode = updated.get<MaskMode>('mode', 'partial');
+        engine.setMode(nextMode);
+        statusBar.update(nextMode, sessionRedactedCount);
+      }
+      if (e.affectsConfiguration('tracecloak.sensitiveKeys')) {
+        engine.setSensitiveKeys(updated.get<string[]>('sensitiveKeys', []));
+      }
+      if (e.affectsConfiguration('tracecloak.exactSecrets')) {
+        engine.addExactMatches(updated.get<string[]>('exactSecrets', []));
+      }
+      if (e.affectsConfiguration('tracecloak.cloakEnvFiles')) {
+        envCloakEnabled = updated.get<boolean>('cloakEnvFiles', true);
+        refreshAllVisibleEnvCloaks();
+      }
+    })
+  );
+
+  // 17. Screen-share / recording detection auto-escalation (Phase 6)
   screenShareMonitor = new ScreenShareMonitor(engine, statusBar, {
     onEscalate: (app) => {
       vscode.window.showInformationMessage(

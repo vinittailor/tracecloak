@@ -69,11 +69,20 @@ export function scanTextForSecrets(
 
   // Ignore files that are meant to hold secrets or build artifacts
   const lowerFile = filename.toLowerCase();
+  const baseName = lowerFile.split(/[\\/]/).pop() ?? lowerFile;
   if (
-    lowerFile.endsWith('.env') ||
-    lowerFile.includes('.env.') ||
-    lowerFile.endsWith('local.properties') ||
+    baseName === '.env' ||
+    baseName.startsWith('.env.') ||
+    baseName === 'local.properties' ||
+    baseName === 'pnpm-lock.yaml' ||
+    baseName === 'package-lock.json' ||
+    baseName === 'npm-shrinkwrap.json' ||
+    baseName === 'composer.lock' ||
+    baseName === 'cargo.lock' ||
+    baseName === 'poetry.lock' ||
+    baseName === 'pipfile.lock' ||
     lowerFile.endsWith('.min.js') ||
+    lowerFile.endsWith('.min.css') ||
     lowerFile.endsWith('.map') ||
     lowerFile.endsWith('.lock')
   ) {
@@ -84,15 +93,15 @@ export function scanTextForSecrets(
   const lines = text.split(/\r?\n/);
   const diagnostics: AuditDiagnostic[] = [];
 
-  const rulesToUse = options.rules ?? DEFAULT_RULES;
+  const rulesToUse = options.rules ?? DEFAULT_RULES.filter((r) => !r.logOnly);
   const compiled = rulesToUse.map(compileRule);
 
   // Line-by-line scanning to track line and character indices accurately
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
     const line = lines[lineIdx];
 
-    // Inline ignore comment check: // tracecloak-ignore or # tracecloak-ignore
-    if (/tracecloak-ignore/i.test(line)) {
+    // Inline ignore comment check: // tracecloak-ignore, # tracecloak-ignore, /* tracecloak-ignore */
+    if (/(?<!:)(?:\/\/|#|\/\*)\s*tracecloak-ignore\b/i.test(line)) {
       continue;
     }
 

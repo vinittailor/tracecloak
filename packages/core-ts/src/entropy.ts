@@ -54,9 +54,13 @@ export function isHighEntropyToken(
 ): boolean {
   if (token.length < minLength) return false;
 
-  // Filter out obvious code keywords, URLs, UUIDs, or repeated patterns
+  // Filter out obvious code keywords, URLs, UUIDs, CLI flags, or repeated patterns
   if (/^[0-9]+$/.test(token)) return false; // purely numeric
   if (/^[a-zA-Z]+$/.test(token) && token.toLowerCase() === token) return false; // simple lowercase words
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(token)) return false; // kebab-case identifiers / CLI flags
+  if (/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/.test(token)) return false; // UPPER_SNAKE_CASE constants
+  if (!/^[^=]+={0,2}$/.test(token)) return false; // '=' is only valid as trailing Base64 padding
+  if (/--$/.test(contextPrefix)) return false; // CLI --flag-name
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
     return false; // UUIDs are not secrets by default
   }
@@ -117,9 +121,15 @@ export function scanHighEntropyTokens(
     const start = match.index + (startOffset >= 0 ? startOffset : 0);
     const end = start + token.length;
 
-    // Check context prefix for false positives (e.g. data:image/ or sha512- prefix)
-    const contextPrefix = text.slice(Math.max(0, start - 35), start);
+    // Check context prefix for false positives (e.g. data:image/ or sha256-/sha384-/sha512- SRI hashes)
+    const contextPrefix = text.slice(Math.max(0, start - 100), start);
     if (/data:image\/[a-zA-Z+]+;base64,$/i.test(contextPrefix)) {
+      continue;
+    }
+    if (
+      /^(?:sha256|sha384|sha512)-/i.test(token) ||
+      /(?:sha256|sha384|sha512)-[A-Za-z0-9+/=_-]*$/i.test(contextPrefix)
+    ) {
       continue;
     }
 

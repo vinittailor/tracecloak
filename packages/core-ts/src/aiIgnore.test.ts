@@ -1,6 +1,14 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { updateIgnoreContent, DEFAULT_SECRET_PATTERNS } from './aiIgnore.js';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import {
+  updateIgnoreContent,
+  mergeClaudeSettingsContent,
+  syncAiIgnoreFiles,
+  DEFAULT_SECRET_PATTERNS,
+} from './aiIgnore.js';
 
 describe('AI Ignore File Auto-Management Unit Tests', () => {
   test('creates new managed block when file is initially empty', () => {
@@ -51,6 +59,38 @@ my-custom-file.txt
     const headerMatches = pass2.match(/# --- TraceCloak Managed AI-Ignore Rules/g);
     assert.strictEqual(headerMatches?.length, 1, 'Header must not be duplicated');
     assert.ok(pass2.includes('*.pem'));
+  });
+
+  test('mergeClaudeSettingsContent merges Read/Edit/Write deny rules without Bash blocking', () => {
+    const existing = JSON.stringify({
+      permissions: {
+        allow: ['Read(src/**)'],
+        deny: ['Read(.env)'],
+      },
+    });
+    const next = mergeClaudeSettingsContent(existing);
+    assert.ok(next !== null);
+    const parsed = JSON.parse(next!);
+    assert.deepStrictEqual(parsed.permissions.allow, ['Read(src/**)']);
+    assert.ok(parsed.permissions.deny.includes('Read(.env)'));
+    assert.ok(parsed.permissions.deny.includes('Read(**/key.properties)'));
+    assert.ok(!parsed.permissions.deny.some((r: string) => r.startsWith('Bash(')));
+    // Idempotent second pass
+    assert.strictEqual(mergeClaudeSettingsContent(next), null);
+  });
+
+  test('syncAiIgnoreFiles creates .aiignore, .codeiumignore, and .claude/settings.json', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tc-aiignore-'));
+    try {
+      const res = await syncAiIgnoreFiles(tmpDir);
+      assert.ok(res.updatedTargets.includes('.aiignore'));
+      assert.ok(res.updatedTargets.includes('.codeiumignore'));
+      assert.ok(res.updatedTargets.includes('.cursorignore'));
+      assert.ok(res.updatedTargets.includes('.claude/settings.json'));
+      assert.ok(fs.existsSync(path.join(tmpDir, '.claude', 'settings.json')));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
 

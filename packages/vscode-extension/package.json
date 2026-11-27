@@ -2,8 +2,13 @@
   "name": "tracecloak",
   "displayName": "TraceCloak — Secret Redaction for AI Coding",
   "description": "IDE-native secret redaction keeping API keys and secrets out of AI coding assistants with zero custody and zero production footprint.",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "publisher": "tracecloak",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vinittailor/tracecloak.git"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -12,18 +17,21 @@
     "Debuggers",
     "Programming Languages"
   ],
-  "main": "./dist/extension.js",
+  "main": "./dist/bundle.js",
   "scripts": {
     "build": "tsc",
+    "bundle": "esbuild src/extension.ts --bundle --outfile=dist/bundle.js --external:vscode --format=cjs --platform=node --minify",
+    "package": "pnpm run build && pnpm run bundle && vsce package --no-dependencies",
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@tracecloak/core": "workspace:*",
-    "@tracecloak/console": "workspace:*"
+    "@tracecloak/console": "workspace:*",
+    "@tracecloak/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.12.7",
     "@types/vscode": "^1.80.0",
+    "esbuild": "^0.28.2",
     "typescript": "^5.4.5"
   },
   "activationEvents": [
@@ -63,7 +71,17 @@
       },
       {
         "command": "tracecloak.syncAiIgnoreFiles",
-        "title": "TraceCloak: Sync AI-Ignore Files (.cursorignore, .aiexclude, etc.)",
+        "title": "TraceCloak: Sync AI Guardrails (.cursorignore, .aiignore, .claude/settings.json, etc.)",
+        "category": "TraceCloak"
+      },
+      {
+        "command": "tracecloak.copyAiSafe",
+        "title": "TraceCloak: Copy AI-Safe (Masked for Chat)",
+        "category": "TraceCloak"
+      },
+      {
+        "command": "tracecloak.toggleEnvCloak",
+        "title": "TraceCloak: Toggle Visual .env Cloak",
         "category": "TraceCloak"
       }
     ],
@@ -72,6 +90,12 @@
         "command": "tracecloak.cycleMaskMode",
         "key": "ctrl+alt+s",
         "mac": "cmd+alt+s"
+      },
+      {
+        "command": "tracecloak.copyAiSafe",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorTextFocus"
       }
     ],
     "viewsContainers": {
@@ -106,6 +130,11 @@
       ],
       "editor/context": [
         {
+          "command": "tracecloak.copyAiSafe",
+          "when": "editorTextFocus",
+          "group": "9_cutcopypaste@8"
+        },
+        {
           "command": "tracecloak.markAsSecret",
           "when": "editorHasSelection",
           "group": "9_cutcopypaste@9"
@@ -117,13 +146,42 @@
       "properties": {
         "tracecloak.mode": {
           "type": "string",
-          "enum": ["off", "partial", "full"],
+          "enum": [
+            "off",
+            "partial",
+            "full"
+          ],
           "default": "partial",
           "description": "Secret masking mode for debug output."
         },
+        "tracecloak.copyMaskMode": {
+          "type": "string",
+          "enum": [
+            "follow",
+            "partial",
+            "full"
+          ],
+          "default": "follow",
+          "description": "Masking mode used by 'Copy AI-Safe (Masked for Chat)'. 'follow' uses your active tracecloak.mode."
+        },
+        "tracecloak.sensitiveKeys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Custom key names (e.g. xyz_key, mpin) whose values should always be masked in logs and AI-safe copies."
+        },
+        "tracecloak.cloakEnvFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Visually cloak secret values inside .env and local.properties files in the editor."
+        },
         "tracecloak.exactSecrets": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "default": [],
           "description": "Workspace-specific secrets marked by the user to always redact (stored in settings only)."
         },
@@ -134,7 +192,9 @@
         },
         "tracecloak.allowlist": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "default": [],
           "description": "List of false-positive secrets/tokens to ignore in code audits."
         }
@@ -142,4 +202,3 @@
     }
   }
 }
-

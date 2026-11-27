@@ -26,6 +26,8 @@ export class RedactionEngine {
   private currentMode: MaskMode;
   private compiledRules: CompiledRule[] = [];
   private exactMatches: Set<string> = new Set();
+  private sensitiveKeys: Set<string> = new Set();
+  private sensitiveKeysRegex: RegExp | null = null;
   private entropyThreshold?: number;
   private minEntropyLength: number;
   private onRedactCallback?: (event: RedactionEvent) => void;
@@ -42,11 +44,11 @@ export class RedactionEngine {
     }
 
     if (options.exactMatches) {
-      for (const match of options.exactMatches) {
-        if (match && match.trim().length >= 4) {
-          this.exactMatches.add(match.trim());
-        }
-      }
+      this.addExactMatches(options.exactMatches);
+    }
+
+    if (options.sensitiveKeys) {
+      this.addSensitiveKeys(options.sensitiveKeys);
     }
   }
 
@@ -100,6 +102,43 @@ export class RedactionEngine {
 
   public addCustomRule(rule: SecretRule): void {
     this.compiledRules.push(compileRule(rule));
+  }
+
+  public addSensitiveKeys(keys: string[]): void {
+    let changed = false;
+    for (const key of keys) {
+      const normalized = key.trim().toLowerCase();
+      if (normalized.length > 0 && !this.sensitiveKeys.has(normalized)) {
+        this.sensitiveKeys.add(normalized);
+        changed = true;
+      }
+    }
+    if (changed) this.sensitiveKeysRegex = null;
+  }
+
+  public setSensitiveKeys(keys: string[]): void {
+    this.sensitiveKeys.clear();
+    this.sensitiveKeysRegex = null;
+    this.addSensitiveKeys(keys);
+  }
+
+  public clearSensitiveKeys(): void {
+    this.sensitiveKeys.clear();
+    this.sensitiveKeysRegex = null;
+  }
+
+  private getSensitiveKeysRegex(): RegExp | null {
+    if (this.sensitiveKeys.size === 0) return null;
+    if (!this.sensitiveKeysRegex) {
+      const escaped = Array.from(this.sensitiveKeys)
+        .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('|');
+      this.sensitiveKeysRegex = new RegExp(
+        `(?:["']?(?:${escaped})["']?\\s*[:=]\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"',;&}\\])]+)))`,
+        'gi'
+      );
+    }
+    return this.sensitiveKeysRegex;
   }
 
   /**
@@ -176,6 +215,35 @@ export class RedactionEngine {
           confidence: rule.confidence,
           cwe: rule.cwe,
           prefix: rule.prefix,
+        });
+      }
+    }
+
+    // 2.5 Custom sensitiveKeys assignments (e.g. "xyz_key": "keyss here")
+    const customKeysRegex = this.getSensitiveKeysRegex();
+    if (customKeysRegex) {
+      customKeysRegex.lastIndex = 0;
+      let keyMatch: RegExpExecArray | null;
+      while ((keyMatch = customKeysRegex.exec(text)) !== null) {
+        if (keyMatch[0].length === 0) {
+          customKeysRegex.lastIndex++;
+          continue;
+        }
+        const value = keyMatch[1] ?? keyMatch[2] ?? keyMatch[3];
+        if (!value) continue;
+        const offset = keyMatch[0].lastIndexOf(value);
+        if (offset === -1) continue;
+        const start = keyMatch.index + offset;
+        matches.push({
+          start,
+          end: start + value.length,
+          raw: value,
+          ruleId: 'custom-sensitive-key',
+          ruleName: 'Custom Sensitive Key',
+          category: 'key',
+          severity: 'high',
+          confidence: 'confirmed',
+          cwe: 'CWE-532',
         });
       }
     }

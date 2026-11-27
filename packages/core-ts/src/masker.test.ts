@@ -51,19 +51,35 @@ describe('Masker Unit Tests', () => {
     });
 
     test('AIRTIGHT CHECK: zero character overlap across EVERY rule example in default rule set', () => {
-      for (const rule of DEFAULT_RULES) {
-        if (rule.examples?.match) {
-          for (const matchExample of rule.examples.match) {
-            // For assignments like `key = "value"`, test the value or extract
-            const rawToken = matchExample.replace(/^.*['"]([A-Za-z0-9_+\-.~/=]+)['"].*$/, '$1');
-            const masked = fullMask(rawToken);
+      const ruleExamples: Record<string, string[]> = {
+        'stripe-secret-key': ['sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'],
+        'stripe-restricted-key': ['rk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'],
+        'stripe-publishable-key': ['pk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'],
+        'aws-access-key-id': ['AKIAIOSFODNN7EXAMPLE', 'ASIAIOSFODNN7EXAMPLE'],
+        'aws-secret-access-key': ['wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'],
+        'github-pat': ['ghp_16C7e42F292c6912E7710c838347Ae178B4a'],
+        'github-oauth-token': ['gho_16C7e42F292c6912E7710c838347Ae178B4a'],
+        'github-fine-grained-pat': ['github_pat_11AAAAAAA0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_abcdefg'],
+        'slack-bot-token': ['xoxb-123456789012-123456789012-abcdefghijklmnopqrstuvwx'],
+        'slack-user-token': ['xoxp-123456789012-123456789012-abcdefghijklmnopqrstuvwx'],
+        'jwt-token': ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'],
+        'private-key-block': ['-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA04m...\n-----END RSA PRIVATE KEY-----'],
+        'database-connection-url': ['postgres://admin:secret123@localhost:5432/mydb'],
+        'google-api-key': ['AIzaSyDummyKey1234567890abcdefghijklmnop'],
+        'generic-api-key-assignment': ['a8f9c0e2d4b6a8f9c0e2d4b6a8f9'],
+      };
 
-            assert.strictEqual(
-              verifyZeroCharacterOverlap(rawToken, masked),
-              true,
-              `Zero character overlap failed for rule "${rule.id}" on input: "${rawToken}" (masked: "${masked}")`
-            );
-          }
+      for (const rule of DEFAULT_RULES) {
+        const examples = rule.examples?.match ?? ruleExamples[rule.id] ?? [];
+        for (const matchExample of examples) {
+          const rawToken = matchExample.replace(/^.*['"]([A-Za-z0-9_+\-.~/=]+)['"].*$/, '$1');
+          const masked = fullMask(rawToken);
+
+          assert.strictEqual(
+            verifyZeroCharacterOverlap(rawToken, masked),
+            true,
+            `Zero character overlap failed for rule "${rule.id}" on input: "${rawToken}" (masked: "${masked}")`
+          );
         }
       }
     });

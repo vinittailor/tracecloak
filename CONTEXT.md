@@ -29,21 +29,26 @@
   - **Zero external runtime dependencies** for minimal attack surface.
   - `src/entropy.ts`: Shannon entropy calculation with Base64/Hex classification, isolation digest rejection (40-char SHA-1, 64-char SHA-256), and safelist.
   - `src/masker.ts`: Partial mask and airtight shape-preserving full mask.
-  - `src/engine.ts`: `RedactionEngine` orchestrator with 3-state toggle and non-custodial audit events.
+  - `src/engine.ts`: `RedactionEngine` orchestrator with 3-state toggle, custom `sensitiveKeys`, and non-custodial audit events.
+  - `src/rules.ts`: Canonical ruleset + Google/Anthropic/OpenAI keys + `logOnly` heuristics (`pass`, `otp`, `pin`, `cvv`, `Bearer`, query params) excluded from static code audits.
+  - `src/cli.ts`: Terminal CLI wrapper (`tracecloak run [--mode=partial|full|off] [--keys=...] -- <cmd>`) with line-buffered stream redaction and transient `.env*`/`local.properties` loading.
   - `src/corpus.test.ts`: Labeled corpus precision & recall benchmark achieving 100.0% precision, 100.0% recall, 0.0% false positive rate.
-  - 34 unit tests passing. Samples in `examples/basic-redaction.ts`.
+  - 45 unit and CLI integration tests passing. Samples in `examples/basic-redaction.ts`.
 
-- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `tracecloak`):**
+- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `tracecloak` `0.1.1`):**
   - `src/treeView.ts`: Custom Activity Bar sidebar tab ("TraceCloak Security") listing all exposed files, variable names, and CWE-798 secrets with one-click editor jump.
   - `src/tracker.ts`: DAP interception via `TraceCloakDebugTracker` mutating `OutputEvent.body.output` in place.
+  - `src/aiCopy.ts`: `tracecloak.copyAiSafe` (`Ctrl+Alt+C` / `Cmd+Alt+C`) copies selected code/logs with airtight full shape-masking for safe AI chat pastes.
+  - `src/envCloak.ts`: `tracecloak.toggleEnvCloak` visually masks secret values in `.env*` and `local.properties` files during screen-sharing.
   - `src/statusBar.ts`: Status bar item with 3-state display and live redaction count.
   - `src/envScanner.ts`: Auto-ingestion of `.env`, `local.properties`, `google-services.json`, `Info.plist`.
-  - `src/diagnostics.ts`: Real-time inline diagnostics in open files (Confirmed = Error, Entropy = Warning).
+  - `src/diagnostics.ts`: Real-time inline diagnostics in open files (Confirmed = Error, Entropy = Warning) across all major languages.
   - `src/codeActions.ts`: One-click Quick-Fix chain: Extracts secret to `.env` $\rightarrow$ auto-appends to `.gitignore` $\rightarrow$ auto-registers in live engine.
   - `src/gitAudit.ts`: Command `tracecloak.scanGitHistory` with masked report OutputChannel.
   - `src/screenShareDetector.ts`: Process monitor detecting Zoom, OBS, Loom, Camtasia and auto-escalating to full shape-masking.
-  - Commands: `tracecloak.scanWorkspace`, `tracecloak.openConsole`, `tracecloak.syncAiIgnoreFiles`, `tracecloak.scanGitHistory`, `tracecloak.cycleMaskMode`, `tracecloak.markAsSecret`.
-  - 15 unit and integration tests passing.
+  - Commands: `tracecloak.scanWorkspace`, `tracecloak.openConsole`, `tracecloak.syncAiIgnoreFiles`, `tracecloak.scanGitHistory`, `tracecloak.cycleMaskMode`, `tracecloak.markAsSecret`, `tracecloak.copyAiSafe`, `tracecloak.toggleEnvCloak`.
+  - Bundled via `esbuild` (`dist/bundle.js`) and packaged cleanly as `tracecloak-0.1.1.vsix` (25.4 KB, 0 warnings).
+  - 18 unit and integration tests passing.
 
 - **Phase 2: Audit Layer & Git Scanner:**
   - `src/audit.ts`: Static code scanner (`scanTextForSecrets`) identifying hardcoded credentials (CWE-798).
@@ -58,7 +63,7 @@
   - 10 unit and integration tests passing.
 
 - **Phase 4: AI-Ignore File Auto-Management:**
-  - `src/aiIgnore.ts`: AI-ignore file manager (`syncAiIgnoreFiles`, `updateIgnoreContent`) supporting `.cursorignore`, `.aiexclude`, `.copilotignore`, `.claudeignore`.
+  - `src/aiIgnore.ts`: AI-ignore file manager (`syncAiIgnoreFiles`, `updateIgnoreContent`, `mergeClaudeSettingsContent`) supporting `.cursorignore`, `.aiignore`, `.aiexclude`, `.codeiumignore`, `.copilotignore`, `.claudeignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny` rules, without blocking terminal commands).
 
 - **Phase 5: Power Packages:**
   - **Node.js SDK (`/packages/node-sdk` — `@tracecloak/node-sdk`):**

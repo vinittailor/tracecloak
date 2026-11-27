@@ -4,6 +4,9 @@
   "description": "Core detection and redaction engine for TraceCloak",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": {
+    "tracecloak": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
     "test": "node --test --import tsx/esm src/**/*.test.ts",

@@ -53,9 +53,17 @@ When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd
 ### 7. False-Positive Allowlist
 - Quick-fix action **"Mark as not a secret (Allowlist false positive)"** records the token in workspace settings (`tracecloak.allowlist`) and removes the warning immediately.
 
-### 8. Zero-Config Environment Ingestion
+### 8. Zero-Config Environment Ingestion & Custom `sensitiveKeys`
 - Automatically scans for `.env`, `.env.*`, `local.properties`, `Info.plist`, `google-services.json`, and `GoogleService-Info.plist` in the workspace root.
 - Watches these files for changes and reloads exact matches into the redaction engine immediately.
+- Configure `tracecloak.sensitiveKeys` (e.g. `["xyz_key", "mpin"]`) to always mask domain-specific keys in logs and AI-safe copies.
+
+### 9. Copy AI-Safe (Masked for Chat)
+- Press **`Ctrl+Alt+C`** (`Cmd+Alt+C` on macOS) or right-click **"TraceCloak: Copy AI-Safe (Masked for Chat)"** to copy selected code, logs, or `.env` snippets with airtight full shape-masking (0% character overlap) — safe to paste into Claude, ChatGPT, Gemini, or Copilot Chat.
+
+### 10. Visual `.env` Cloak & Auto AI Guardrails
+- Automatically masks secret values in `.env*` and `local.properties` files in the editor during screen-sharing (`tracecloak.toggleEnvCloak`).
+- `TraceCloak: Sync AI Guardrails` updates `.cursorignore`, `.aiignore`, `.aiexclude`, `.codeiumignore`, `.copilotignore`, `.claudeignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny` rules).
 
 ---
 

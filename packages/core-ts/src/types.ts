@@ -15,6 +15,7 @@ export interface SecretRule {
   regex: string;
   flags?: string;
   prefix?: string;
+  logOnly?: boolean;
   examples?: {
     match?: string[];
     noMatch?: string[];
@@ -47,6 +48,7 @@ export interface RedactionEngineOptions {
   rules?: SecretRule[];
   defaultMode?: MaskMode;
   exactMatches?: string[];
+  sensitiveKeys?: string[];
   entropyThreshold?: number;
   minEntropyLength?: number;
   onRedact?: (event: RedactionEvent) => void;

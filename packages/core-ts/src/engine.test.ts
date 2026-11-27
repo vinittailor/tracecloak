@@ -135,6 +135,18 @@ MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
       assert.strictEqual(result.redactedCount, 0);
     });
 
+    test('does not flag CLI flags like --dart-define=TRACECLOAK_MODE=full', () => {
+      const res = engine.redact('flutter run --dart-define=TRACECLOAK_MODE=full');
+      assert.strictEqual(res.redactedCount, 0);
+    });
+
+    test('does not flag sha512 SRI integrity hashes', () => {
+      const res = engine.redact(
+        "resolution: {integrity: 'sha512-fNAJwnA/nZ2jz31kxR/AqRaUT8e1U2ydyIukDnYdstOw9pfOOUQlBj2QygG2F76ZpMP2eMztiJvAiFMu7'}"
+      );
+      assert.strictEqual(res.redactedCount, 0);
+    });
+
     test('flags high-entropy random base64 secret via entropy fallback', () => {
       // 32-byte high entropy random string
       const randomSecret = 'qK9zW1xL8mP3vR6tY4bN7cQ2jF5hG0sD';
@@ -160,6 +172,33 @@ MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
         assert.strictEqual(json.includes(secret), false, 'Raw secret leaked into RedactionEvent object!');
         assert.strictEqual((event as any).raw, undefined);
       }
+    });
+  });
+
+  describe('Custom sensitiveKeys & Expanded Rules', () => {
+    test('masks custom sensitiveKeys in JSON and key=value strings', () => {
+      const customEngine = new RedactionEngine({
+        sensitiveKeys: ['xyz_key', 'mpin'],
+      });
+
+      const res = customEngine.redact('{"xyz_key": "keyss here", "mpin": "4321", "ok": true}');
+      assert.strictEqual(res.text.includes('keyss here'), false);
+      assert.strictEqual(res.text.includes('4321'), false);
+      assert.strictEqual(res.text.includes('"ok": true'), true);
+
+      customEngine.clearSensitiveKeys();
+      const afterClear = customEngine.redact('{"xyz_key": "keyss here"}');
+      assert.strictEqual(afterClear.text.includes('keyss here'), true);
+    });
+
+    test('masks pass, otp, Bearer, and Google/Anthropic keys', () => {
+      const log =
+        'login pass=myPass99 otp=482910 auth="Bearer shortTok" gcp=AIzaSyDummyKey1234567890abcdefghijklmno';
+      const res = engine.redact(log);
+      assert.strictEqual(res.text.includes('myPass99'), false);
+      assert.strictEqual(res.text.includes('482910'), false);
+      assert.strictEqual(res.text.includes('shortTok'), false);
+      assert.strictEqual(res.text.includes('AIzaSyDummyKey1234567890abcdefghijklmno'), false);
     });
   });
 });

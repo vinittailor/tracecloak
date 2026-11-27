@@ -287,3 +287,25 @@
   2. Support user-supplied custom key names (case-insensitive) both globally (`TraceCloak.addSensitiveKeys`, `clearSensitiveKeys`, `install`/`run(sensitiveKeys: ...)`) and per-interceptor (`TraceCloakDioInterceptor(sensitiveKeys: ...)` / `TraceCloak.dioInterceptor(sensitiveKeys: ...)`).
   3. Decode JSON object/array strings inside `TraceCloak.sanitize()` so raw JSON string bodies/responses (`ResponseType.plain`) get key-aware masking, and convert Dio `FormData` fields/files into a sanitizable map in `TraceCloakDioInterceptor`.
 - **Rationale:** Exact-only regexes (`^pass$`, `^otp$`) missed common API field names (`user_pass`, `otp_code`), developers need a zero-regex way to mask domain-specific keys like `xyz_key`, and raw JSON string responses or `FormData` payloads previously bypassed key-aware masking.
+
+---
+
+## 2026-11-26 — VS Code Extension & Core-TS Parity, AI-Safe Copy, Visual `.env` Cloak, and VSIX Bundling
+
+- **Status:** Accepted
+- **Decision:**
+  1. Port custom `sensitiveKeys`, Google/Anthropic/OpenAI rules, and `logOnly` heuristic rules (`pass`, `otp`, `pin`, `cvv`, `Bearer`, query params) to `@tracecloak/core`, filtering `logOnly` rules out of `scanTextForSecrets()` so static audits remain noise-free.
+  2. Expand `aiIgnore.ts` to include `.aiignore`, `.codeiumignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny` rules only — intentionally **not** blocking terminal/Bash commands per maintainer decision).
+  3. Add `tracecloak.copyAiSafe` (`Ctrl+Alt+C` / `Cmd+Alt+C`, full 0%-overlap masking for AI chat) and `tracecloak.toggleEnvCloak` (visual `.env*` / `local.properties` decoration) to `packages/vscode-extension`.
+  4. Move test-only rule examples out of runtime `rules.ts` into `masker.test.ts` and bundle `packages/vscode-extension` via `esbuild` (`dist/bundle.js`) with `.vscodeignore` + `LICENSE` so `vsce package --no-dependencies` produces a clean `.vsix` with zero `workspace:*` or secret-scanner issues.
+- **Rationale:** Keeps `@tracecloak/core` and `flutter-sdk` aligned, closes the AI-chat copy and `.env` screen-share gaps in one install, and ensures the VS Code extension passes Marketplace validation cleanly.
+
+---
+
+## 2026-11-27 — Lockfile/SRI Hash Exclusion & `tracecloak run` CLI Terminal Wrapper
+
+- **Status:** Accepted
+- **Decision:**
+  1. Skip lockfiles (`pnpm-lock.yaml`, `package-lock.json`, `*.lock`, etc.) in `audit.ts` and ignore `sha256-`/`sha384-`/`sha512-` Subresource Integrity hashes, CLI `--flags`, `kebab-case`, and `UPPER_SNAKE_CASE` constants in `entropy.ts`.
+  2. Add `tracecloak run [--mode=partial|full|off] [--keys=...] -- <cmd>` (`packages/core-ts/src/cli.ts`) using line-buffered stream redaction and `shell: false` (with Windows `cmd.exe` fallback on `ENOENT` for `.cmd`/`.bat` shims), auto-loading local `.env*` and `local.properties` values transiently in memory.
+- **Rationale:** Lockfiles and SRI hashes caused hundreds of false positives in real repositories; `tracecloak run` gives developers and AI agents a way to mask any CLI command's `stdout`/`stderr` in the terminal without restricting terminal access.
