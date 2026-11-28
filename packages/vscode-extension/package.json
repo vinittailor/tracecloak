@@ -2,8 +2,9 @@
   "name": "tracecloak",
   "displayName": "TraceCloak — Secret Redaction for AI Coding",
   "description": "IDE-native secret redaction keeping API keys and secrets out of AI coding assistants with zero custody and zero production footprint.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "tracecloak",
+  "icon": "media/icon.png",
   "license": "MIT",
   "repository": {
     "type": "git",
