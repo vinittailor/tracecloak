@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.tracecloak.jetbrains</id>
-    <name>TraceCloak — Secret Redaction</name>
-    <vendor url="https://github.com/vinittailor/tracecloak_flutter">TraceCloak</vendor>
+    <name>TraceCloak - Secret Redaction</name>
+    <vendor url="https://github.com/vinittailor">TraceCloak</vendor>
     <description><![CDATA[
     IDE-native secret redaction system that keeps API keys, passwords, OTPs, and tokens out of AI coding assistants' view with zero custody and zero production footprint.
     <ul>
