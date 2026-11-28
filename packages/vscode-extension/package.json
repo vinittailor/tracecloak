@@ -13,9 +13,19 @@
     "vscode": "^1.80.0"
   },
   "categories": [
-    "Security",
     "Debuggers",
-    "Programming Languages"
+    "Linters",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "security",
+    "secrets",
+    "redaction",
+    "mask",
+    "ai",
+    "env",
+    "privacy"
   ],
   "main": "./dist/bundle.js",
   "scripts": {

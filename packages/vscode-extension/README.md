@@ -18,8 +18,8 @@ TraceCloak integrates directly into VS Code's **Debug Adapter Protocol (DAP)** u
 ## Features
 
 ### 1. 3-State Masking Toggle
-- **Partial (Default):** Preserves key prefixes and suffixes to distinguish between keys during active debugging (`sk_live_51Hc29KJ8f3ks9fQ2` → `sk_live_****9fQ2`).
-- **Full (Shape-Preserving Airtight):** Letters and digits are replaced with shape class placeholders while keeping delimiters (`sk_live_51Hc29KJ8f3ks9fQ2` → `aa_aaaa_00aa00aa0a0aa0aa0`). Guarantees **zero character-level overlap**.
+- **Partial (Default):** Preserves key prefixes and suffixes to distinguish between keys during active debugging (`sk_live_example_0000_9fQ2` → `sk_live_****9fQ2`).
+- **Full (Shape-Preserving Airtight):** Letters and digits are replaced with shape class placeholders while keeping delimiters (`sk_live_example_0000_9fQ2` → `aa_aaaa_aaaaaaa_1111_0aA0`). Guarantees **zero character-level overlap**.
 - **Off:** Passes raw console output without redaction.
 
 ### 2. Status Bar Item & Shortcuts
