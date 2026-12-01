@@ -57,6 +57,22 @@ const apiKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
       assert.strictEqual(scanTextForSecrets(code, '.env').length, 0);
       assert.strictEqual(scanTextForSecrets(code, '.env.local').length, 0);
       assert.strictEqual(scanTextForSecrets(code, 'bundle.min.js').length, 0);
+      assert.strictEqual(scanTextForSecrets(code, 'mobile/.idea/workspace.xml').length, 0);
+      assert.strictEqual(scanTextForSecrets(code, 'admin/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist').length, 0);
+      assert.strictEqual(scanTextForSecrets(code, 'admin/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata').length, 0);
+    });
+
+    test('ignores PascalCase and camelCase identifiers in entropy scan', () => {
+      const code = `
+        <option value="AbstractAllInDirectoryConfigurationProducer" />
+        <option value="JUnitTestDiscoveryConfigurationProducer" />
+        onClick={OnSubmitProfileUpdate}
+        <key>CFBundleShortVersionString</key>
+        <key>CADisableMinimumFrameDurationOnPhone</key>
+        const handler = onSubmitProfileUpdateHandler;
+      `;
+      const diags = scanTextForSecrets(code, 'src/MainActivity.java');
+      assert.strictEqual(diags.length, 0);
     });
   });
 

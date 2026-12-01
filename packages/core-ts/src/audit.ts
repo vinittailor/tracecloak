@@ -67,10 +67,12 @@ export function scanTextForSecrets(
 ): AuditDiagnostic[] {
   if (!text) return [];
 
-  // Ignore files that are meant to hold secrets or build artifacts
+  // Ignore files that are meant to hold secrets, IDE metadata, or build artifacts
   const lowerFile = filename.toLowerCase();
   const baseName = lowerFile.split(/[\\/]/).pop() ?? lowerFile;
   if (
+    /(?:^|[\\/])(?:\.idea|\.vscode|\.vs|\.fleet|xcshareddata|xcuserdata)(?:[\\/]|$)/.test(lowerFile) ||
+    /(?:^|[\\/])[^\\/]+\.(?:xcworkspace|xcodeproj)(?:[\\/]|$)/.test(lowerFile) ||
     baseName === '.env' ||
     baseName.startsWith('.env.') ||
     baseName === 'local.properties' ||

@@ -35,7 +35,7 @@
   - `src/corpus.test.ts`: Labeled corpus precision & recall benchmark achieving 100.0% precision, 100.0% recall, 0.0% false positive rate.
   - 45 unit and CLI integration tests passing. Samples in `examples/basic-redaction.ts`.
 
-- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `tracecloak` `0.1.1`):**
+- **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `tracecloak` `0.1.4`):**
   - `src/treeView.ts`: Custom Activity Bar sidebar tab ("TraceCloak Security") listing all exposed files, variable names, and CWE-798 secrets with one-click editor jump.
   - `src/tracker.ts`: DAP interception via `TraceCloakDebugTracker` mutating `OutputEvent.body.output` in place.
   - `src/aiCopy.ts`: `tracecloak.copyAiSafe` (`Ctrl+Alt+C` / `Cmd+Alt+C`) copies selected code/logs with airtight full shape-masking for safe AI chat pastes.
@@ -47,7 +47,7 @@
   - `src/gitAudit.ts`: Command `tracecloak.scanGitHistory` with masked report OutputChannel.
   - `src/screenShareDetector.ts`: Process monitor detecting Zoom, OBS, Loom, Camtasia and auto-escalating to full shape-masking.
   - Commands: `tracecloak.scanWorkspace`, `tracecloak.openConsole`, `tracecloak.syncAiIgnoreFiles`, `tracecloak.scanGitHistory`, `tracecloak.cycleMaskMode`, `tracecloak.markAsSecret`, `tracecloak.copyAiSafe`, `tracecloak.toggleEnvCloak`.
-  - Bundled via `esbuild` (`dist/bundle.js`) and packaged cleanly as `tracecloak-0.1.1.vsix` (25.4 KB, 0 warnings).
+  - Bundled via `esbuild` (`dist/bundle.js`) and packaged cleanly as `tracecloak-0.1.4.vsix` (151.24 KB, 0 warnings).
   - 18 unit and integration tests passing.
 
 - **Phase 2: Audit Layer & Git Scanner:**
@@ -88,13 +88,13 @@
     - `AUDIT.md`: 2026-11-21 security audit (findings, repro, status, test names).
     - **pub.dev:** `README.md` (every snippet mirrored in `test/readme_examples_test.dart`), MIT `LICENSE`, `CHANGELOG.md` (single 0.1.0 initial-release entry; package never published before), and updated `pubspec.yaml` with homepage/repository/topics. Validated 2026-11-21: `dart pub publish --dry-run` 0 warnings (clean copy), `package:lints/recommended` 0 issues, `dart format` clean, JS + WASM builds. pana cannot run on Windows (sandbox rejects `:` in paths).
     - 66 Dart unit/integration tests passing (incl. CLI process tests and an AOT release-mode test). Run with `dart test` or `dart run example/main.dart`.
-  - **JetBrains Plugin (`/packages/jetbrains-plugin` — `0.1.2`):**
+  - **JetBrains Plugin (`/packages/jetbrains-plugin` — `0.1.4`):**
     - `TraceCloakInputFilterProvider`: Live Run & Debug console redaction using `RedactionEngine` (expanded provider rules, `pass`/`otp`/`pin`/`cvv`, custom `sensitiveKeys`, entropy fallback, and `.env*`/`local.properties` exact-match ingestion).
     - `TraceCloakStatusBarWidgetFactory`: Status bar widget (`TraceCloak: Off / Partial / Full`, click to cycle).
     - `CopyAiSafeAction` (`Ctrl+Alt+C`): Copies selected code/logs redacted for AI chat.
     - `SyncAiGuardrailsAction` & `TraceCloakStartupActivity`: Auto-maintains `.aiignore`, `.aiexclude`, `.cursorignore`, `.codeiumignore`, `.copilotignore`, `.claudeignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny`).
     - `TraceCloakInspection`: All-language editor inspection flagging hardcoded secrets (`CWE-798`), skipping lockfiles and `tracecloak-ignore` comments.
-    - 5 Kotlin unit tests passing; built & packaged via Gradle (`build/distributions/jetbrains-plugin-0.1.2.zip`).
+    - Compatible with `since-build="233"` and unlimited `until-build` (supports JetBrains 262+); Kotlin unit tests passing; packaged as `build/distributions/tracecloak-jetbrains-0.1.4.zip`.
 
 - **Phase 6: Hardening & CI:**
   - `scripts/pre-commit-hook.js`: Intercepts staged git commits and blocks commits containing confirmed secrets (CWE-798).

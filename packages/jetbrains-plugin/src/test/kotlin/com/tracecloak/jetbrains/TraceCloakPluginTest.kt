@@ -38,11 +38,17 @@ class TraceCloakPluginTest {
     }
 
     @Test
-    fun `Entropy ignores CLI flags, kebab-case, UPPER_SNAKE_CASE, and sha512 SRI hashes`() {
+    fun `Entropy ignores CLI flags, kebab-case, UPPER_SNAKE_CASE, PascalCase, camelCase, and sha512 SRI hashes`() {
         val engine = RedactionEngine(MaskMode.PARTIAL)
         val safe = """
             flutter run --dart-define=TRACECLOAK_MODE=full
             resolution: {integrity: 'sha512-fNAJwnA/nZ2jz31kxR/AqRaUT8e1U2ydyIukDnYdstOw9pfOOUQlBj2QygG2F76ZpMP2eMztiJvAiFMu7'}
+            AbstractAllInDirectoryConfigurationProducer
+            JUnitTestDiscoveryConfigurationProducer
+            OnSubmitProfileUpdate
+            CFBundleShortVersionString
+            CADisableMinimumFrameDurationOnPhone
+            onSubmitProfileUpdateHandler
         """.trimIndent()
 
         val res = engine.redact(safe)
@@ -50,13 +56,21 @@ class TraceCloakPluginTest {
     }
 
     @Test
-    fun `scanForConfirmedSecrets skips lockfiles, env files, and tracecloak-ignore comments`() {
+    fun `scanForConfirmedSecrets skips lockfiles, env files, IDE metadata, and tracecloak-ignore comments`() {
         assertTrue(
             RedactionEngine.scanForConfirmedSecrets("sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", "pnpm-lock.yaml") // tracecloak-ignore
                 .isEmpty()
         )
         assertTrue(
             RedactionEngine.scanForConfirmedSecrets("STRIPE=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", ".env.local") // tracecloak-ignore
+                .isEmpty()
+        )
+        assertTrue(
+            RedactionEngine.scanForConfirmedSecrets("sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", "mobile/.idea/workspace.xml") // tracecloak-ignore
+                .isEmpty()
+        )
+        assertTrue(
+            RedactionEngine.scanForConfirmedSecrets("sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", "admin/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist") // tracecloak-ignore
                 .isEmpty()
         )
 

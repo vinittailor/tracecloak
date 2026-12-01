@@ -27,3 +27,17 @@
 ./gradlew buildPlugin
 ```
 
+---
+
+## Terminal CLI Wrapper (`tracecloak run`)
+
+Need to mask secrets in **regular terminal commands** (e.g. `npm run dev`, `flutter run`, `python app.py`) outside the Run/Debug console? Use the sibling **`@tracecloak/core`** CLI wrapper:
+
+```bash
+# Install globally or run via npx/pnpm
+npx @tracecloak/core run -- node app.js
+npx @tracecloak/core run --mode=full --keys=xyz_key -- flutter run
+```
+
+It streams `stdout`/`stderr` line-by-line with zero raw secret persistence and auto-loads `.env`, `.env.local`, `.env.development`, and `local.properties` into memory.
+

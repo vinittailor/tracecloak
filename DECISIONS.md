@@ -317,3 +317,32 @@
 - **Status:** Accepted
 - **Decision:** Upgrade `packages/jetbrains-plugin` with `RedactionEngine` (span-based overlap resolution, `pass`/`otp`/`pin`/`cvv`, custom `sensitiveKeys`, SRI/lockfile/CLI-flag entropy exclusions), `TraceCloakStatusBarWidgetFactory`, `CopyAiSafeAction` (`Ctrl+Alt+C`), `SyncAiGuardrailsAction` + `TraceCloakStartupActivity` (including `.claude/settings.json`), `TraceCloakInspection` (all-language hardcoded secret inspection), and JUnit tests, built with JDK 19 + Gradle 7.6 (`sinceBuild 233`, `untilBuild 253.*`).
 - **Rationale:** Brings IntelliJ IDEA, Android Studio, PyCharm, WebStorm, and GoLand to feature parity with the VS Code extension and Flutter SDK, verified by automated unit tests and `buildPlugin`.
+
+---
+
+## 2026-12-01 — JetBrains Plugin (`0.1.3`) Unlimited `until-build` & CLI Wrapper Docs
+
+- **Status:** Accepted
+- **Decision:**
+  1. Bump `packages/jetbrains-plugin` to `0.1.3`, set `updateSinceUntilBuild.set(false)` in `build.gradle.kts`, and declare `<idea-version since-build="233" />` in `src/main/resources/META-INF/plugin.xml` so `until-build` is omitted (unlimited compatibility, covering JetBrains 262 and future releases).
+  2. Document the `@tracecloak/core` terminal CLI wrapper (`tracecloak run`) in `README.md`, `packages/core-ts/README.md`, `packages/vscode-extension/README.md`, and `packages/jetbrains-plugin/README.md`.
+- **Rationale:** JetBrains Marketplace notified that `until-build="253.*"` would block availability on the upcoming 262 IDE release. In `org.jetbrains.intellij` `1.17.2`, setting `untilBuild` to `null` still falls back to `233.*`, whereas `updateSinceUntilBuild.set(false)` preserves `<idea-version since-build="233" />` without an `until-build` cap. Documenting `tracecloak run` across all IDE/package READMEs ensures developers discover terminal command wrapping alongside IDE console redaction.
+
+---
+
+## 2026-12-01 — False-Positive Filtering, Sidebar UX, & Console Audit Sync (`0.1.4` VS Code / `0.1.3` JetBrains)
+
+- **Status:** Accepted
+- **Decision:**
+  1. Filter camelCase and PascalCase identifiers in both `@tracecloak/core` (`entropy.ts`) and `jetbrains-plugin` (`RedactionEngine.kt`), and skip IDE/Xcode metadata directories (`.idea`, `.vscode`, `.vs`, `.fleet`, `xcshareddata`, `xcuserdata`, `*.xcworkspace`, `*.xcodeproj`) in `audit.ts`, `extension.ts`, `RedactionEngine.kt`, and `TraceCloakInspection.kt`.
+  2. In `packages/console/src/server.ts`, make `ConsoleServer.start()` idempotent (returning the active listener instead of throwing `EADDRINUSE` when called again) and add `AuditBuffer.removeBySource()`.
+  3. In `packages/vscode-extension` (`0.1.4`), add `$(refresh)` / `$(dashboard)` view-title icons, `showCollapseAll: true`, inline `$(close)` path-dismiss (`tracecloak.ignoredPaths`), `tracecloak.stopConsole`, `withProgress` scan feedback, and `syncAuditFindingsToConsole()` + `debugRedactionHistory` replay so the Local Console displays masked workspace findings immediately.
+- **Rationale:** Real-world workspace scans flagged PascalCase Java/Kotlin/Plist identifiers and `.idea`/`.xcworkspace` metadata as high-entropy secrets, reopening the Local Console threw `EADDRINUSE`, and the web console showed `0` findings because only future debug-console events were buffered.
+
+---
+
+## 2026-12-01 — Unified Versioning Across IDE Plugins (`0.1.4`)
+
+- **Status:** Accepted
+- **Decision:** Keep all IDE plugins (`packages/vscode-extension` and `packages/jetbrains-plugin`) on a single synchronized version number going forward, starting at **`0.1.4`**.
+- **Rationale:** Prevents version drift and confusion between VS Code Marketplace, Open VSX, and JetBrains Marketplace releases.

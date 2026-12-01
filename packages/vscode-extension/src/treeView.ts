@@ -71,6 +71,10 @@ export class TraceCloakAuditTreeProvider implements vscode.TreeDataProvider<Trac
     this.refresh();
   }
 
+  public getAllFindings(): Array<{ uri: vscode.Uri; findings: AuditDiagnostic[] }> {
+    return Array.from(this.findingsByFile.values());
+  }
+
   public getTreeItem(element: TraceCloakTreeItem): vscode.TreeItem {
     return element;
   }

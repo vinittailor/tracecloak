@@ -65,6 +65,10 @@ export class AuditBuffer {
     return result;
   }
 
+  public removeBySource(source: string): void {
+    this.events = this.events.filter((e) => e.source !== source);
+  }
+
   public getStats(): AuditStats {
     const stats: AuditStats = {
       total: this.events.length,

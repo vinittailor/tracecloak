@@ -2,7 +2,7 @@
   "name": "tracecloak",
   "displayName": "TraceCloak — Secret Redaction for AI Coding",
   "description": "IDE-native secret redaction keeping API keys and secrets out of AI coding assistants with zero custody and zero production footprint.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "tracecloak",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -73,12 +73,25 @@
       {
         "command": "tracecloak.scanWorkspace",
         "title": "TraceCloak: Scan Workspace Files for Hardcoded Secrets",
-        "category": "TraceCloak"
+        "category": "TraceCloak",
+        "icon": "$(refresh)"
       },
       {
         "command": "tracecloak.openConsole",
         "title": "TraceCloak: Open Local Dashboard & MCP Console",
+        "category": "TraceCloak",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "tracecloak.stopConsole",
+        "title": "TraceCloak: Stop Local Dashboard & MCP Console",
         "category": "TraceCloak"
+      },
+      {
+        "command": "tracecloak.dismissFile",
+        "title": "Ignore Path in Secret Scan",
+        "category": "TraceCloak",
+        "icon": "$(close)"
       },
       {
         "command": "tracecloak.syncAiIgnoreFiles",
@@ -137,6 +150,13 @@
           "command": "tracecloak.openConsole",
           "when": "view == tracecloak.exposedSecretsView",
           "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "tracecloak.dismissFile",
+          "when": "view == tracecloak.exposedSecretsView && viewItem == fileItem",
+          "group": "inline"
         }
       ],
       "editor/context": [
@@ -208,6 +228,14 @@
           },
           "default": [],
           "description": "List of false-positive secrets/tokens to ignore in code audits."
+        },
+        "tracecloak.ignoredPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Workspace-relative file or folder paths to exclude from secret scanning."
         }
       }
     }

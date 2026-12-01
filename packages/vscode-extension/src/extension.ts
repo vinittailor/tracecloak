@@ -37,6 +37,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   outputChannel = vscode.window.createOutputChannel('TraceCloak Audit Report');
   context.subscriptions.push(outputChannel);
 
+  const debugRedactionHistory: Array<{
+    ruleId: string;
+    ruleName: string;
+    category: string;
+    severity: string;
+    confidence: string;
+    cwe: string;
+    preview: string;
+    maskedLength: number;
+    source: string;
+    timestamp: number;
+  }> = [];
+
   // 1. Initialize core redaction engine
   engine = new RedactionEngine({
     defaultMode: initialMode,
@@ -45,18 +58,24 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     onRedact: (event) => {
       sessionRedactedCount++;
       statusBar.update(engine.getMode(), sessionRedactedCount);
+      const record = {
+        ruleId: event.ruleId,
+        ruleName: event.ruleName,
+        category: event.category,
+        severity: event.severity,
+        confidence: event.confidence,
+        cwe: event.cwe,
+        preview: event.preview,
+        maskedLength: event.maskedLength,
+        source: 'debug-console',
+        timestamp: Date.now(),
+      };
+      debugRedactionHistory.push(record);
+      if (debugRedactionHistory.length > 500) {
+        debugRedactionHistory.shift();
+      }
       if (consoleServer) {
-        consoleServer.getBuffer().add({
-          ruleId: event.ruleId,
-          ruleName: event.ruleName,
-          category: event.category,
-          severity: event.severity,
-          confidence: event.confidence,
-          cwe: event.cwe,
-          preview: event.preview,
-          maskedLength: event.maskedLength,
-          source: 'debug-console',
-        });
+        consoleServer.getBuffer().add(record);
       }
     },
   });
@@ -74,17 +93,33 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // 4. Initialize Diagnostics Manager and Tree Provider for Exposed Secrets Tab
   const treeProvider = new TraceCloakAuditTreeProvider();
-  context.subscriptions.push(
-    vscode.window.registerTreeDataProvider('tracecloak.exposedSecretsView', treeProvider)
-  );
+  const treeView = vscode.window.createTreeView('tracecloak.exposedSecretsView', {
+    treeDataProvider: treeProvider,
+    showCollapseAll: true,
+  });
+  context.subscriptions.push(treeView);
 
   diagnosticsManager = new TraceCloakDiagnosticsManager((uri, rawDiags) => {
     treeProvider.updateFileFindings(uri, rawDiags);
   });
   context.subscriptions.push(diagnosticsManager);
 
+  const isIgnoredPath = (uri: vscode.Uri): boolean => {
+    const ignored = vscode.workspace.getConfiguration('tracecloak').get<string[]>('ignoredPaths', []);
+    if (ignored.length === 0) return false;
+    const rel = vscode.workspace.asRelativePath(uri, false).replace(/\\/g, '/').toLowerCase();
+    return ignored.some((p) => {
+      const norm = p.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+      return norm.length > 0 && (rel === norm || rel.startsWith(`${norm}/`));
+    });
+  };
+
   // Audit open text documents in real time
   const runDocAudit = (doc: vscode.TextDocument) => {
+    if (isIgnoredPath(doc.uri)) {
+      diagnosticsManager.clearUri(doc.uri);
+      return;
+    }
     const allowlist = vscode.workspace.getConfiguration('tracecloak').get<string[]>('allowlist', []);
     diagnosticsManager.updateDiagnostics(doc, allowlist);
   };
@@ -106,12 +141,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const WORKSPACE_SCAN_GLOB =
     '**/*.{js,ts,jsx,tsx,dart,py,go,java,kt,cs,rb,php,rs,swift,json,yaml,yml,toml,xml,properties,plist,env,sh}';
   const WORKSPACE_EXCLUDE_GLOB =
-    '**/{node_modules,.git,dist,out,build,.dart_tool,.gradle,target,Pods,pnpm-lock.yaml,package-lock.json}/**';
+    '**/{node_modules,.git,dist,out,build,.dart_tool,.gradle,.idea,.vscode,target,Pods,*.xcworkspace,*.xcodeproj,pnpm-lock.yaml,package-lock.json}/**';
 
   const scanWorkspaceFiles = async (maxFiles = 2000): Promise<{ scanned: number; findings: number }> => {
+    treeProvider.clearAll();
+    diagnosticsManager.getCollection().clear();
+
     const files = await vscode.workspace.findFiles(WORKSPACE_SCAN_GLOB, WORKSPACE_EXCLUDE_GLOB);
     const allowlist = vscode.workspace.getConfiguration('tracecloak').get<string[]>('allowlist', []);
-    const targets = files.slice(0, maxFiles);
+    const targets = files.filter((uri) => !isIgnoredPath(uri)).slice(0, maxFiles);
     let totalFindings = 0;
 
     // Read in parallel batches of 50 without opening editor documents
@@ -271,26 +309,90 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // 12. Register command: Scan Workspace Files (Phase 2)
   context.subscriptions.push(
     vscode.commands.registerCommand('tracecloak.scanWorkspace', async () => {
-      const { scanned, findings } = await scanWorkspaceFiles(5000);
+      const { scanned, findings } = await vscode.window.withProgress(
+        {
+          location: { viewId: 'tracecloak.exposedSecretsView' },
+          title: 'Scanning workspace for secrets...',
+        },
+        () => scanWorkspaceFiles(5000)
+      );
       vscode.window.showInformationMessage(
         `TraceCloak: Workspace scan complete. Found ${findings} secret issue(s) across ${scanned} files.`
       );
     })
   );
+
+  // 12b. Register command: Ignore / Dismiss a file path from the Exposed Secrets view
+  context.subscriptions.push(
+    vscode.commands.registerCommand('tracecloak.dismissFile', async (item?: { fileUri?: vscode.Uri }) => {
+      if (!item?.fileUri) return;
+      const rel = vscode.workspace.asRelativePath(item.fileUri, false).replace(/\\/g, '/');
+      const config = vscode.workspace.getConfiguration('tracecloak');
+      const ignored = config.get<string[]>('ignoredPaths', []);
+      if (!ignored.includes(rel)) {
+        await config.update('ignoredPaths', [...ignored, rel], vscode.ConfigurationTarget.Workspace);
+      }
+      diagnosticsManager.clearUri(item.fileUri);
+      vscode.window.showInformationMessage(`TraceCloak: Ignored "${rel}" in secret scans.`);
+    })
+  );
+
+  const syncAuditFindingsToConsole = () => {
+    if (!consoleServer) return;
+    const buffer = consoleServer.getBuffer();
+    buffer.removeBySource('static-audit');
+    for (const { uri, findings } of treeProvider.getAllFindings()) {
+      const rel = vscode.workspace.asRelativePath(uri, false).replace(/\\/g, '/');
+      for (const d of findings) {
+        buffer.add({
+          ruleId: d.ruleId,
+          ruleName: d.ruleName,
+          category: d.category,
+          severity: d.severity,
+          confidence: d.confidence,
+          cwe: d.cwe,
+          preview: `${rel}:${d.line + 1} (${d.preview})`,
+          maskedLength: d.length,
+          source: 'static-audit',
+        });
+      }
+    }
+  };
+
   // 13. Register command: Open Local Console Dashboard & MCP Server (Phase 3)
   context.subscriptions.push(
     vscode.commands.registerCommand('tracecloak.openConsole', async () => {
       if (!consoleServer) {
         consoleServer = new ConsoleServer();
+        for (const rec of debugRedactionHistory) {
+          consoleServer.getBuffer().add(rec);
+        }
       }
+      syncAuditFindingsToConsole();
       try {
         const info = await consoleServer.start();
         await vscode.env.openExternal(vscode.Uri.parse(info.url));
-        vscode.window.showInformationMessage(
-          `TraceCloak: Local Console active at http://${info.host}:${info.port} (MCP endpoint: /mcp)`
+        const choice = await vscode.window.showInformationMessage(
+          `TraceCloak: Local Console active at http://${info.host}:${info.port} (MCP endpoint: /mcp)`,
+          'Stop Console'
         );
+        if (choice === 'Stop Console') {
+          await vscode.commands.executeCommand('tracecloak.stopConsole');
+        }
       } catch (err: any) {
         vscode.window.showErrorMessage(`Failed to start TraceCloak Console: ${err.message}`);
+      }
+    })
+  );
+
+  // 13b. Register command: Stop Local Console Dashboard & MCP Server
+  context.subscriptions.push(
+    vscode.commands.registerCommand('tracecloak.stopConsole', async () => {
+      if (consoleServer) {
+        await consoleServer.stop();
+        vscode.window.showInformationMessage('TraceCloak: Local Console stopped.');
+      } else {
+        vscode.window.showInformationMessage('TraceCloak: Local Console is not running.');
       }
     })
   );

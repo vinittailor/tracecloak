@@ -28,8 +28,9 @@
    - Pure text in, redacted text + metadata out. No IDE or language dependency.
 
 2. **IDE Adapters (`/packages/vscode-extension`, `/packages/jetbrains-plugin`):**
-   - **VS Code:** DAP (Debug Adapter Protocol) interception via `OutputEvent` / `DebugAdapterTracker` redacting output before it reaches the Debug Console. Status bar toggle, inline diagnostics, right-click "Always treat as secret".
-   - **JetBrains:** `ConsoleFilter` / `Filter` API interception for the run/debug console.
+   - **VS Code:** DAP (Debug Adapter Protocol) interception via `OutputEvent` / `DebugAdapterTracker` redacting output before it reaches the Debug Console. Status bar toggle, inline diagnostics, right-click "Always treat as secret", Copy AI-Safe (`Ctrl+Alt+C`), Visual `.env` Cloak.
+   - **JetBrains:** `ConsoleInputFilterProvider` interception for the Run/Debug console, status bar toggle, Copy AI-Safe (`Ctrl+Alt+C`), AI Guardrails sync, and all-language hardcoded secret inspection.
+   - **Terminal CLI Wrapper (`tracecloak run`):** Provided by `@tracecloak/core` (`npx @tracecloak/core run -- <cmd>`) to mask `stdout`/`stderr` for any terminal command outside the Debug Console.
    - Zero code injected into the user's project for this tier.
 
 3. **Power Packages (`/packages/node-sdk`, `/packages/flutter-sdk`):**

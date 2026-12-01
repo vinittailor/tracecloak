@@ -57,6 +57,8 @@ export function isHighEntropyToken(
   // Filter out obvious code keywords, URLs, UUIDs, CLI flags, or repeated patterns
   if (/^[0-9]+$/.test(token)) return false; // purely numeric
   if (/^[a-zA-Z]+$/.test(token) && token.toLowerCase() === token) return false; // simple lowercase words
+  if (/^[a-z]{2,}(?:[A-Z][a-z]+)+$/.test(token)) return false; // camelCase identifiers
+  if (/^(?:[A-Z]{1,5}[a-z]+){2,}[A-Z]?$/.test(token)) return false; // PascalCase / class / plist identifiers
   if (/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(token)) return false; // kebab-case identifiers / CLI flags
   if (/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/.test(token)) return false; // UPPER_SNAKE_CASE constants
   if (!/^[^=]+={0,2}$/.test(token)) return false; // '=' is only valid as trailing Base64 padding

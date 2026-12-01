@@ -32,6 +32,20 @@ pnpm add @tracecloak/core
 
 ---
 
+## Terminal CLI Wrapper (`tracecloak run`)
+
+Mask secrets in any terminal command's `stdout` and `stderr` with line-buffered streaming and transient `.env*` / `local.properties` loading:
+
+```bash
+# Partial mask (default)
+npx @tracecloak/core run -- node app.js
+
+# Full zero-overlap mask + custom sensitive keys
+npx @tracecloak/core run --mode=full --keys=xyz_key,mpin -- flutter run
+```
+
+---
+
 ## Quick Example
 
 ```typescript

@@ -13,13 +13,15 @@ export class ConsoleServer {
   private token: string;
   private host = '127.0.0.1' as const;
   private port: number;
+  private readonly requestedPort: number;
 
   constructor(options: ConsoleServerOptions = {}) {
     if (options.host && options.host !== '127.0.0.1') {
       throw new Error(`Security violation: TraceCloak Console must bind strictly to 127.0.0.1, got: ${options.host}`);
     }
 
-    this.port = options.port ?? 0; // 0 chooses an available ephemeral port
+    this.requestedPort = options.port ?? 0; // 0 chooses an available ephemeral port
+    this.port = this.requestedPort;
     this.token = options.token ?? crypto.randomBytes(32).toString('hex');
     this.buffer = new AuditBuffer(options.maxBufferedEvents ?? 1000);
     this.mcpHandler = new McpHandler(this.buffer);
@@ -34,17 +36,30 @@ export class ConsoleServer {
   }
 
   public async start(): Promise<{ port: number; host: string; token: string; url: string }> {
+    if (this.server && this.server.listening) {
+      return {
+        port: this.port,
+        host: this.host,
+        token: this.token,
+        url: `http://${this.host}:${this.port}/?token=${this.token}`,
+      };
+    }
+
     return new Promise((resolve, reject) => {
-      this.server = http.createServer((req, res) => {
+      const server = http.createServer((req, res) => {
         this.handleHttpRequest(req, res);
       });
+      this.server = server;
 
-      this.server.on('error', (err) => {
+      server.on('error', (err) => {
+        if (this.server === server) {
+          this.server = null;
+        }
         reject(err);
       });
 
-      this.server.listen(this.port, this.host, () => {
-        const address = this.server?.address();
+      server.listen(this.port, this.host, () => {
+        const address = server.address();
         if (address && typeof address === 'object') {
           this.port = address.port;
         }
@@ -65,9 +80,11 @@ export class ConsoleServer {
       if (this.server) {
         this.server.close(() => {
           this.server = null;
+          this.port = this.requestedPort;
           resolve();
         });
       } else {
+        this.port = this.requestedPort;
         resolve();
       }
     });

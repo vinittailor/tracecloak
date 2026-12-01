@@ -24,6 +24,8 @@ object Entropy {
     private val uuidRegex = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", RegexOption.IGNORE_CASE)
     private val kebabRegex = Regex("^[a-z0-9]+(?:-[a-z0-9]+)+$")
     private val upperSnakeRegex = Regex("^[A-Z0-9]+(?:_[A-Z0-9]+)+$")
+    private val camelCaseRegex = Regex("^[a-z]{2,}(?:[A-Z][a-z]+)+$")
+    private val pascalCaseRegex = Regex("^(?:[A-Z]{1,5}[a-z]+){2,}[A-Z]?$")
     private val validEqualsRegex = Regex("^[^=]+={0,2}$")
     private val sriPrefixRegex = Regex("^(?:sha256|sha384|sha512)-", RegexOption.IGNORE_CASE)
     private val sriContextRegex = Regex("(?:sha256|sha384|sha512)-[A-Za-z0-9+/=_-]*$", RegexOption.IGNORE_CASE)
@@ -50,6 +52,8 @@ object Entropy {
         if (token.length < minLength) return false
         if (token.all { it.isDigit() }) return false
         if (token.all { it.isLetter() } && token.lowercase() == token) return false
+        if (camelCaseRegex.matches(token)) return false
+        if (pascalCaseRegex.matches(token)) return false
         if (kebabRegex.matches(token)) return false
         if (upperSnakeRegex.matches(token)) return false
         if (!validEqualsRegex.matches(token)) return false
@@ -258,9 +262,12 @@ class RedactionEngine(
             "npm-shrinkwrap.json", "composer.lock", "cargo.lock", "poetry.lock", "pipfile.lock"
         )
         private val ignoreCommentRegex = Regex("""(?<!:)(?://|#|/\*)\s*tracecloak-ignore\b""", RegexOption.IGNORE_CASE)
+        private val ideMetadataRegex = Regex("""(?:^|[\\/])(?:\.idea|\.vscode|\.vs|\.fleet|xcshareddata|xcuserdata)(?:[\\/]|$)""")
+        private val xcodeProjRegex = Regex("""(?:^|[\\/])[^\\/]+\.(?:xcworkspace|xcodeproj)(?:[\\/]|$)""")
 
         fun isAuditableFile(fileName: String): Boolean {
             val lower = fileName.lowercase()
+            if (ideMetadataRegex.containsMatchIn(lower) || xcodeProjRegex.containsMatchIn(lower)) return false
             val base = lower.substringAfterLast('/').substringAfterLast('\\')
             if (base in ignoredNames || base.startsWith(".env.")) return false
             if (lower.endsWith(".lock") || lower.endsWith(".min.js") || lower.endsWith(".min.css") || lower.endsWith(".map")) {

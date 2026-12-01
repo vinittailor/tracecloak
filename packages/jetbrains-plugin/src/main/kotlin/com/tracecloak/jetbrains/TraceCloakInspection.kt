@@ -13,10 +13,10 @@ class TraceCloakInspection : LocalInspectionTool() {
         manager: InspectionManager,
         isOnTheFly: Boolean
     ): Array<ProblemDescriptor>? {
-        val name = file.name
-        if (!RedactionEngine.isAuditableFile(name)) return null
+        val pathOrName = file.virtualFile?.path ?: file.name
+        if (!RedactionEngine.isAuditableFile(pathOrName)) return null
 
-        val findings = RedactionEngine.scanForConfirmedSecrets(file.text, name)
+        val findings = RedactionEngine.scanForConfirmedSecrets(file.text, pathOrName)
         if (findings.isEmpty()) return null
 
         return findings.map { f ->

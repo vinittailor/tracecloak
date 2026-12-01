@@ -24,8 +24,7 @@ TraceCloak integrates directly into VS Code's **Debug Adapter Protocol (DAP)** u
 
 ### 2. Status Bar Item & Shortcuts
 - Status bar indicator on the right: `$(shield) TraceCloak: Partial`
-- Click the status bar item or press **`Ctrl+Alt+S`** (`Cmd+Alt+S` on macOS) to instantly cycle modes:
-  $$\text{Off} \longrightarrow \text{Partial} \longrightarrow \text{Full} \longrightarrow \text{Off}$$
+- Click the status bar item or press **`Ctrl+Alt+S`** (`Cmd+Alt+S` on macOS) to instantly cycle modes: `Off → Partial → Full → Off`
 
 ### 3. Right-Click: "Always Treat Selection as Secret"
 - Highlight any sensitive string in the editor, right-click, and select **"TraceCloak: Always Treat Selection as Secret"**.
@@ -64,6 +63,14 @@ When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd
 ### 10. Visual `.env` Cloak & Auto AI Guardrails
 - Automatically masks secret values in `.env*` and `local.properties` files in the editor during screen-sharing (`tracecloak.toggleEnvCloak`).
 - `TraceCloak: Sync AI Guardrails` updates `.cursorignore`, `.aiignore`, `.aiexclude`, `.codeiumignore`, `.copilotignore`, `.claudeignore`, and `.claude/settings.json` (`Read`/`Edit`/`Write` `permissions.deny` rules).
+
+### 11. Terminal CLI Wrapper (`tracecloak run`)
+- Need to mask secrets in **integrated terminal commands** (outside the Debug Console)? Use the sibling **`@tracecloak/core`** CLI wrapper:
+  ```bash
+  npx @tracecloak/core run -- node app.js
+  npx @tracecloak/core run --mode=full --keys=xyz_key -- flutter run
+  ```
+- Streams `stdout`/`stderr` line-by-line with zero persistence and auto-loads `.env*` / `local.properties` into memory.
 
 ---
 
