@@ -366,3 +366,11 @@
 - **Status:** Accepted (published `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` `0.1.0`)
 - **Decision:** Release npm packages by running `pnpm pack` in each package (so `workspace:*` becomes a real version) and uploading the tarball with `npm publish <tgz> --access public --auth-type=web`, instead of `pnpm publish`.
 - **Rationale:** The maintainer's npm account uses a security key for 2FA with "require 2FA for write actions". `pnpm publish` failed with `ERR_PNPM_OTP_SECOND_CHALLENGE` and cannot complete a WebAuthn challenge; `npm publish --auth-type=web` hands approval to the browser.
+
+---
+
+## 2026-12-03 — Cross-Link All TraceCloak Tools from the Flutter Package (`tracecloak` 0.1.2)
+
+- **Status:** Accepted
+- **Decision:** Add `packages/flutter-sdk/ECOSYSTEM.md` (one page covering the pub.dev package, VS Code Marketplace and Open VSX extension, JetBrains plugin, and the three npm packages, with install commands, a "which tool do I need" table, and FAQ) and a short README section linking to it. Release as docs-only `0.1.2`.
+- **Rationale:** pub.dev renders only README/CHANGELOG/example, so the README section is what pub.dev search and visitors see; GitHub renders `ECOSYSTEM.md` in the public `tracecloak_flutter` repo, which search engines and AI assistants index. Every link points to a public listing; none to the private monorepo.

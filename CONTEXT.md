@@ -146,7 +146,8 @@
 - **pub.dev Publication Status:**
   - **Old package `vibeshield_flutter` 0.1.0:** published 2026-11-21 (monorepo commit `d5490d2`, public repo `56da63e`). To be marked Discontinued with `tracecloak` as replacement; retraction possible until ~2026-11-28.
   - Package Name: `tracecloak` — **published 2026-11-22** (https://pub.dev/packages/tracecloak; monorepo `7a4d2c0`, public repo `557286a`)
-  - Version: `0.1.0`
+  - Version: `0.1.1` live on pub.dev; `0.1.2` (docs only: `ECOSYSTEM.md` + README "TraceCloak for VS Code, Cursor, Android Studio and the terminal" section linking the VS Code Marketplace, Open VSX, JetBrains plugin 36549, and the three npm packages) prepared 2026-12-03, compressed archive 57 KB, `dart pub publish --dry-run` clean apart from uncommitted files.
+  - Live listings verified 2026-12-03: VS Code Marketplace `tracecloak.tracecloak` 0.1.4, Open VSX 0.1.4, JetBrains Marketplace plugin 36549 0.1.4 (approved, listed).
   - Package Size: **~46 KB** compressed archive.
   - Dependencies: **100% Pure Dart** (`dio: ^5.11.1`). Zero native Android or iOS code.
   - Verification: `dart pub publish --dry-run` passed with **0 warnings and 0 errors**.
