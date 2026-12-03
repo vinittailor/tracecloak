@@ -142,7 +142,7 @@
     - Populated via: `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
     - Serves as the public home, README, and open issue tracker for pub.dev.
 
-- **Rename (2026-11-22):** GitHub repos renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes updated. The local folder is renamed from `c:\Vicky\VibeShield` to `c:\Vicky\TraceCloak` (2026-12-03, done by the maintainer with VS Code closed).
+- **Rename (2026-11-22):** GitHub repos renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes updated. The local folder moves from `c:\Vicky\VibeShield` to `C:\Vicky\Projects\TraceCloak` (2026-12-03, done by the maintainer with VS Code closed). `C:\Vicky\Projects\` is the parent folder for all of the maintainer's projects; the GitHub profile repo lives at `C:\Vicky\Projects\vinittailor-profile`.
   - **Brand assets:** `brand/TraceCloak_logo.png` (banner: original artwork with the wordmark redrawn as "TraceCloak" in Poppins ExtraBold, SIL OFL; tagline unchanged) and `brand/TraceCloak_icon.png` (unchanged icon, renamed). Copies in `packages/flutter-sdk/assets/` (excluded from the pub archive) back the README banner via raw.githubusercontent.com; pub.dev shows it from the next `tracecloak` release.
 
 - **pub.dev Publication Status:**

@@ -5,7 +5,8 @@ Welcome. This document contains standing, non-negotiable operational rules for e
 ---
 
 ## 1. Start of Every Session
-- **Read `docs/CONTEXT.md` first:** Familiarize yourself with the current state of the codebase, recent additions, key architectural decisions, and open questions before making any assumptions or running commands.
+- **Read `docs/HANDOFF.md` first:** The short "where we stopped" note with pending tasks, release procedures that work, and the maintainer's working preferences.
+- **Then read `docs/CONTEXT.md`:** Familiarize yourself with the current state of the codebase, recent additions, key architectural decisions, and open questions before making any assumptions or running commands.
 - **Review `docs/TraceCloak-Agent-Build-Brief.md`:** Ensure all proposed actions align with the four core principles:
   1. *Zero custody*
   2. *Zero production footprint*

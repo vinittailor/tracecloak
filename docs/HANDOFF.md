@@ -1,0 +1,58 @@
+# Session Handoff
+
+*Last updated: 2026-12-03. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
+
+This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full state, `docs/DECISIONS.md` is the append-only decision log.
+
+## 1. Where things live
+
+| What | Path / URL |
+| :--- | :--- |
+| This repo (private monorepo) | `C:\Vicky\Projects\TraceCloak` → `github.com/vinittailor/tracecloak` (remote `origin`) |
+| Public Flutter SDK mirror | `github.com/vinittailor/tracecloak_flutter` (remote `flutter-public`, pushed with `git subtree push --prefix=packages/flutter-sdk flutter-public main`) |
+| GitHub profile README repo | `C:\Vicky\Projects\vinittailor-profile` → `github.com/vinittailor/vinittailor`. **The user commits and pushes this repo personally. Only edit files there; never run git in it.** |
+| All future projects | `C:\Vicky\Projects\<ProjectName>` |
+
+Repo layout: `docs/` (CONTEXT, DECISIONS, Build Brief, this file), `packages/` (core-ts, vscode-extension, jetbrains-plugin, flutter-sdk, node-sdk, console), `rules/`, `scripts/` (pre-commit hook, CI scanner), `examples/` (demo files with fake secrets), `brand/`, `marketing/` (`blog/`, `video/` Remotion project, git-ignored `.skills/` with third-party writing/SEO skills: humanizer, marketingskills/ai-seo, geo-optimizer-skill, and more).
+
+## 2. What is live (verified 2026-12-03)
+
+| Channel | Version | Link |
+| :--- | :--- | :--- |
+| pub.dev `tracecloak` | 0.1.2 | https://pub.dev/packages/tracecloak |
+| VS Code Marketplace `tracecloak.tracecloak` | 0.1.4 | https://marketplace.visualstudio.com/items?itemName=tracecloak.tracecloak |
+| Open VSX | 0.1.4 | https://open-vsx.org/extension/tracecloak/tracecloak |
+| JetBrains Marketplace (plugin 36549) | 0.1.4 | https://plugins.jetbrains.com/plugin/36549-tracecloak--secret-redaction |
+| npm `@tracecloak/core`, `node-sdk`, `console` | 0.1.0 | https://www.npmjs.com/package/@tracecloak/core |
+| Dev.to blog #1 | published 2026-12-03 | https://dev.to/vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide-j3l |
+
+Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, Dev.to, LinkedIn `linkedin.com/in/vinittailor`). npm org `tracecloak`, owner `vinittailor`.
+
+## 3. Pending, in priority order
+
+1. **Finish the folder move (user, VS Code closed):** rename `C:\Vicky\VibeShield` → `C:\Vicky\Projects\TraceCloak`, move `C:\Vicky\vinittailor-profile` → `C:\Vicky\Projects\vinittailor-profile`, delete leftover `promo-video\` (only a locked `node_modules`), then `pnpm install` at the root and in `marketing\video`, and `dart pub get` in `packages\flutter-sdk`. Check with `git status`.
+2. **npm 0.1.1 release** for `@tracecloak/core`, `node-sdk`, `console`. The published 0.1.0 tarballs contain an **empty LICENSE** (root LICENSE was empty when packed; fixed in commit `48221c3`). 0.1.1 also ships the new `author` field. Use the release procedure in section 4.
+3. **Search submission:** submit to https://search.brave.com/submit-url: the Dev.to post, pub.dev, both GitHub repos, ECOSYSTEM.md, VS Code Marketplace, Open VSX, JetBrains, npm core, and `https://github.com/vinittailor`. Bing and Google need a verified owned domain, so they rely on crawling for now.
+4. **Profiles:** set the same one-line bio on GitHub, Dev.to and LinkedIn: "Flutter developer and mobile engineer (~4 yrs). I build developer tools for safer AI-assisted coding. Creator of TraceCloak." Add descriptions and topics to repos `task_loom`, `ink_mind`, `callwave`, `open_fashion`.
+5. **Cross-posting the blog:** Hashnode around 2026-12-05/06 ("Originally published at" → Dev.to URL, 5 tags: AI, security, Flutter, VS Code, developer tools), Medium around 2026-12-08/10 via "Import a story". LinkedIn post Tue/Wed 9–11 AM IST.
+6. **Later:** buy a personal domain (e.g. `vinittailor.dev`) as the hub for all projects, then Search Console + Bing Webmaster verification, sitemap, IndexNow, `llms.txt`, and a pub.dev verified publisher. The user deferred this; don't push it.
+7. **Optional:** `pip install geo-optimizer-skill` and run `geo audit --url <Dev.to post>`.
+
+## 4. Release procedures that work
+
+- **npm (account 2FA is a security key only, no TOTP):** `pnpm publish` fails with `ERR_PNPM_OTP_SECOND_CHALLENGE`. Instead, per package: `pnpm run build`, then `pnpm pack --pack-destination C:\Vicky\npm-release` (rewrites `workspace:*`), then the user runs `npm publish <file>.tgz --access public --auth-type=web` with npm ≥ 10 and approves in the browser. Publish `core` first. New versions can take 1–3 minutes to stop returning 404.
+- **pub.dev:** bump `packages/flutter-sdk/pubspec.yaml` + `CHANGELOG.md`, `dart test`, `dart analyze`, `dart pub publish --dry-run`, commit, `git push origin main`, subtree push to `flutter-public`, then the user runs `dart pub publish`.
+- **Commits:** the repo's own pre-commit hook scans staged files; `examples/` and `marketing/` are skipped on purpose (fake demo keys). Never use `--no-verify`.
+
+## 5. Known issues and open questions
+
+- TS core Stripe rule needs 24+ chars after `sk_live_`; the Dart package uses gitleaks' `{10,99}`. Short demo keys are not caught by `tracecloak run`. Align the rules (open question in CONTEXT).
+- Entropy detector false positive: paths like `docs/TraceCloak-Agent-Build-Brief` get flagged as secrets.
+- Move to 1.0.0 only after real-user feedback and the rule alignment above (all tools are 0.x on purpose).
+
+## 6. How the user likes to work
+
+- Explain what each step does in plain terms; the user is learning publishing and SEO as we go.
+- Ask before outward-facing actions (publishing, pushing to a new remote). The user runs publish commands that need their 2FA.
+- Public content: only public URLs (never the private `vinittailor/tracecloak` repo), only verified numbers with named sources, and apply the humanizer skill (no em dashes, no staged contrasts). Don't name employers or put contact details in public profiles unless asked.
+- Windows: VS Code locks open folders, so folder renames and moves of open directories must be done by the user with VS Code closed. The LF/CRLF git warning is harmless.
