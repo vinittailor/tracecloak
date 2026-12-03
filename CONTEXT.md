@@ -178,6 +178,8 @@
 - **Social Announcement Timing:**
   - Hold LinkedIn / Twitter / Reddit public announcements until after the Diwali holiday period.
   - Optimal window: **Mid-next week (Tuesday or Wednesday, 9:00 AM – 11:00 AM IST)** when developers return to work and engagement peaks.
+- **Published content:**
+  - 2026-12-03: Dev.to blog #1 "How to Stop AI Coding Assistants from Leaking Your API Keys (4-Layer Defense Guide)" (canonical): https://dev.to/vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide-j3l . Source: `promo-video/blog-week1-seo.md`. Tags `ai, security, webdev, flutter` (Dev.to max 4). Cites GitGuardian State of Secrets Sprawl 2026 and OWASP Logging / Secrets Management cheat sheets (verified verbatim 2026-12-03). Pending: Hashnode (day 2–3) and Medium (day 5–7) with canonical → Dev.to; Bing Webmaster + Brave submit-url.
 - **Key Positioning & Value Hooks:**
   1. *The AI Era ("Vibe Coding"):* IDE AI tools (Cursor, Copilot, Claude Code) read debug consoles and `.env` files, uploading raw keys to LLMs. TraceCloak stops this at the source.
   2. *Zero Production Overhead:* `enableInRelease: false` and Dart AOT tree-shaking guarantee 0 KB memory and 0% CPU overhead in release APKs and AABs.
