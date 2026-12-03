@@ -374,3 +374,11 @@
 - **Status:** Accepted
 - **Decision:** Add `packages/flutter-sdk/ECOSYSTEM.md` (one page covering the pub.dev package, VS Code Marketplace and Open VSX extension, JetBrains plugin, and the three npm packages, with install commands, a "which tool do I need" table, and FAQ) and a short README section linking to it. Release as docs-only `0.1.2`.
 - **Rationale:** pub.dev renders only README/CHANGELOG/example, so the README section is what pub.dev search and visitors see; GitHub renders `ECOSYSTEM.md` in the public `tracecloak_flutter` repo, which search engines and AI assistants index. Every link points to a public listing; none to the private monorepo.
+
+---
+
+## 2026-12-03 — Personal Author Identity as the Hub for All Projects
+
+- **Status:** Accepted
+- **Decision:** Tie every TraceCloak listing (and future projects) to one author identity, "Vinit Tailor" / `github.com/vinittailor`. Add `"author": "Vinit Tailor (https://github.com/vinittailor)"` (no email) to `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console`, and the VS Code extension; it ships with each package's next release. Until a domain is bought, the GitHub profile README (`vinittailor/vinittailor`, draft at `C:\Vicky\vinittailor-profile\README.md`) is the hub. Later, buy a personal domain (e.g. `vinittailor.dev`) as the long-term hub with per-project sections, and use it for a pub.dev verified publisher.
+- **Rationale:** The maintainer plans more extensions and projects. Search engines and AI assistants build an entity from consistent name + handle + cross-links; one personal hub accumulates authority across projects instead of each product starting from zero. Brand-new product names (e.g. "TraceCloak") return no search results yet (checked 2026-12-03).

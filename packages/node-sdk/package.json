@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Node.js SecureLog logging utility with zero production footprint and automatic credential redaction",
   "license": "MIT",
+  "author": "Vinit Tailor (https://github.com/vinittailor)",
   "keywords": [
     "logging",
     "secrets",

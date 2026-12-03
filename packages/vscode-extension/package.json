@@ -6,6 +6,7 @@
   "publisher": "tracecloak",
   "icon": "media/icon.png",
   "license": "MIT",
+  "author": "Vinit Tailor (https://github.com/vinittailor)",
   "repository": {
     "type": "git",
     "url": "https://github.com/vinittailor/tracecloak.git"
