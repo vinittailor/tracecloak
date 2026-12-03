@@ -161,7 +161,8 @@
   - `dart compile js` of a program importing `tracecloak` succeeds despite `dart:io` (stubbed); only `protectFromAi()` is unusable on web.
   - `String.fromEnvironment` is only reliable with a const key on AOT/web, so `MaskMode.fromEnvironment` supports only `TRACECLOAK_MODE`.
 
-- **npm status (verified 2026-12-03):** `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` and unscoped `tracecloak` are **not published** (registry 404). Manifests are publish-ready (files allowlist, MIT, public access, clean build); publish order core → node-sdk → console via `pnpm publish`. Requires the maintainer to create the `tracecloak` npm org and log in. No provenance (private monorepo).
+- **npm status:** `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` **0.1.0 published 2026-12-03** (public, npm org `tracecloak`, owner `vinittailor`). Verified from a clean folder: `npx -y @tracecloak/core run --mode=full -- <cmd>` masks stdout/stderr; `@tracecloak/node-sdk` depends on `@tracecloak/core@0.1.0`. Unscoped `tracecloak` on npm is not taken by us. No provenance (private monorepo).
+  - Release procedure: account 2FA is a security key only (no TOTP), and `pnpm publish` fails with `ERR_PNPM_OTP_SECOND_CHALLENGE`. Working path: `pnpm run build && pnpm pack` per package (rewrites `workspace:*`), then `npm publish <tgz> --access public --auth-type=web` with npm ≥ 10 and approve in the browser. Publish core first. New scoped packages took ~1–3 min to stop returning 404.
   - Known gap: the TS Stripe rules need 24+ chars after `sk_live_`, while the Dart package uses gitleaks' `{10,99}`, so short demo keys such as `sk_live_51Hc29KJ8f3ks9fQ2` are not rule-matched by `tracecloak run`. Part of the open question on porting flutter-sdk rule fixes to `@tracecloak/core`.
 
 - **Open questions:**

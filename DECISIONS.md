@@ -358,3 +358,11 @@
   3. Copy the root MIT `LICENSE` into each package.
   4. Publish with `pnpm publish` (not `npm publish`) so `workspace:*` is rewritten to `0.1.0`; publish `@tracecloak/core` first. No `repository` field and no npm provenance, because the monorepo is private.
 - **Rationale:** Verified 2026-12-03 that all names return 404 on registry.npmjs.org. `pnpm pack` output was inspected (core 19 KB, console 9 KB, node-sdk 3 KB; only compiled JS, typings, README, LICENSE) and the packed core tarball was installed into a clean project where `tracecloak run` redacted stdout/stderr correctly. 62 tests passing (core 46, node-sdk 6, console 10).
+
+---
+
+## 2026-12-03 — Publish npm Packages via Packed Tarballs and Browser 2FA
+
+- **Status:** Accepted (published `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` `0.1.0`)
+- **Decision:** Release npm packages by running `pnpm pack` in each package (so `workspace:*` becomes a real version) and uploading the tarball with `npm publish <tgz> --access public --auth-type=web`, instead of `pnpm publish`.
+- **Rationale:** The maintainer's npm account uses a security key for 2FA with "require 2FA for write actions". `pnpm publish` failed with `ERR_PNPM_OTP_SECOND_CHALLENGE` and cannot complete a WebAuthn challenge; `npm publish --auth-type=web` hands approval to the browser.
