@@ -1,0 +1,4 @@
+# YAML config demo for TraceCloak multi-language audit & Copy AI-Safe
+auth:
+  github_pat: ghp_16C7e42F292c6912E7710c838347Ae178B4a
+  jwt: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c

@@ -53,7 +53,7 @@ function runPreCommit() {
         currentFile.endsWith('rules.dart') ||
         currentFile.includes('demo') ||
         currentFile.includes('examples/') ||
-        currentFile.includes('test-workspace')
+        currentFile.startsWith('marketing/')
       ) {
         currentLine++;
         continue;

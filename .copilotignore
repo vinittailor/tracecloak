@@ -1,0 +1,19 @@
+# --- TraceCloak Managed AI-Ignore Rules (Auto-Generated) ---
+# Keeps secret-bearing files out of AI coding assistant context (Cursor, Gemini, Copilot, Claude)
+.env
+.env.*
+*.env
+local.properties
+*credentials*.json
+*secret*.json
+google-services.json
+GoogleService-Info.plist
+id_rsa
+id_ecdsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+# --- End TraceCloak Managed AI-Ignore Rules ---

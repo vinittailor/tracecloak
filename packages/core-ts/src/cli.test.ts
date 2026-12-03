@@ -62,9 +62,9 @@ describe('TraceCloak CLI Wrapper Tests', () => {
     }
   });
 
-  test('CLI masks stdout end-to-end when wrapping node test-workspace/demo.js', () => {
+  test('CLI masks stdout end-to-end when wrapping node examples/demo.js', () => {
     const cliPath = path.resolve(__dirname, '..', 'dist', 'cli.js');
-    const demoPath = path.resolve(__dirname, '..', '..', '..', 'test-workspace', 'demo.js');
+    const demoPath = path.resolve(__dirname, '..', '..', '..', 'examples', 'demo.js');
     const output = execFileSync(
       process.execPath,
       [cliPath, 'run', '--keys=xyz_key', '--', process.execPath, demoPath],

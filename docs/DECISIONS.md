@@ -382,3 +382,18 @@
 - **Status:** Accepted
 - **Decision:** Tie every TraceCloak listing (and future projects) to one author identity, "Vinit Tailor" / `github.com/vinittailor`. Add `"author": "Vinit Tailor (https://github.com/vinittailor)"` (no email) to `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console`, and the VS Code extension; it ships with each package's next release. Until a domain is bought, the GitHub profile README (`vinittailor/vinittailor`, draft at `C:\Vicky\vinittailor-profile\README.md`) is the hub. Later, buy a personal domain (e.g. `vinittailor.dev`) as the long-term hub with per-project sections, and use it for a pub.dev verified publisher.
 - **Rationale:** The maintainer plans more extensions and projects. Search engines and AI assistants build an entity from consistent name + handle + cross-links; one personal hub accumulates authority across projects instead of each product starting from zero. Brand-new product names (e.g. "TraceCloak") return no search results yet (checked 2026-12-03).
+
+---
+
+## 2026-12-03 — Repository Reorganization and Empty LICENSE Fix
+
+- **Status:** Accepted
+- **Decision:**
+  1. Move `CONTEXT.md`, `DECISIONS.md`, `TraceCloak-Agent-Build-Brief.md` into `docs/`; update `AGENTS.md` paths.
+  2. Rename `test-workspace/` to `examples/` (launch config, CLI test, CI scanner updated; the pre-commit hook already skipped `examples/`).
+  3. Rename `promo-video/` to `marketing/` with `blog/` and `video/` (Remotion project). Git-ignore `marketing/.skills/` (12 third-party repos with their own `.git`) and `marketing/video/public/audio/`. The CI scanner and pre-commit hook skip `marketing/` because the promo video scenes intentionally display fake demo keys.
+  4. Commit the repo's own generated AI-ignore files and `.claude/settings.json` (dogfooding).
+  5. Fill the root `LICENSE`, which had been an empty file since it was first committed, with the MIT text already used by the Flutter and VS Code packages, and copy it into `@tracecloak/core`, `node-sdk`, `console`.
+  6. Local folder rename `C:\Vicky\VibeShield` → `C:\Vicky\TraceCloak` is done by the maintainer with VS Code closed (Windows locks open folders).
+- **Rationale:** The root mixed governance docs, generated files and an untracked marketing project. The empty root LICENSE was copied into the three npm packages on 2026-12-03, so their published 0.1.0 tarballs contain an empty LICENSE (package.json still declares MIT); a 0.1.1 release with the real text fixes it.
+- **Known issue found:** the entropy detector flags the path `docs/TraceCloak-Agent-Build-Brief` as a possible secret (false positive on slash/hyphen paths).

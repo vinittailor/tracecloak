@@ -7,11 +7,13 @@
 ## 1. What Exists Today
 
 - **Specification & Governance:**
-  - `TraceCloak-Agent-Build-Brief.md`: Complete spec and architectural requirements.
+  - `docs/TraceCloak-Agent-Build-Brief.md`: Complete spec and architectural requirements.
   - `README.md`: Project overview, architecture, and roadmap.
-  - `CONTEXT.md`: Current execution snapshot and state tracker.
-  - `DECISIONS.md`: Append-only architecture and tooling decision log.
+  - `docs/CONTEXT.md`: Current execution snapshot and state tracker.
+  - `docs/DECISIONS.md`: Append-only architecture and tooling decision log.
   - `AGENTS.md`: Mandatory instructions and standards for AI coding agents.
+
+- **Repository layout (since 2026-12-03):** `docs/` (CONTEXT, DECISIONS, Build Brief), `packages/` (all publishable packages), `rules/`, `scripts/` (pre-commit hook, CI scanner), `examples/` (demo files with fake secrets for trying the extensions; skipped by the hook and CI scanner; formerly `test-workspace/`), `brand/` (logos, `social/` images), `marketing/` (`blog/` posts, `video/` Remotion promo project; `marketing/.skills/` holds third-party skill repos and is git-ignored; formerly `promo-video/`).
 
 - **Monorepo & Workspaces:**
   - Root `package.json`, `pnpm-workspace.yaml`, `.gitignore`.
@@ -140,7 +142,7 @@
     - Populated via: `git subtree push --prefix=packages/flutter-sdk flutter-public main`.
     - Serves as the public home, README, and open issue tracker for pub.dev.
 
-- **Rename (2026-11-22):** GitHub repos renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes updated. The local folder `c:\Vicky\VibeShield` keeps its name.
+- **Rename (2026-11-22):** GitHub repos renamed `vinittailor/vibeshield` → `vinittailor/tracecloak` and `vinittailor/vibeshield_flutter` → `vinittailor/tracecloak_flutter` (GitHub redirects old URLs); local remotes updated. The local folder is renamed from `c:\Vicky\VibeShield` to `c:\Vicky\TraceCloak` (2026-12-03, done by the maintainer with VS Code closed).
   - **Brand assets:** `brand/TraceCloak_logo.png` (banner: original artwork with the wordmark redrawn as "TraceCloak" in Poppins ExtraBold, SIL OFL; tagline unchanged) and `brand/TraceCloak_icon.png` (unchanged icon, renamed). Copies in `packages/flutter-sdk/assets/` (excluded from the pub archive) back the README banner via raw.githubusercontent.com; pub.dev shows it from the next `tracecloak` release.
 
 - **pub.dev Publication Status:**
@@ -179,7 +181,7 @@
   - Hold LinkedIn / Twitter / Reddit public announcements until after the Diwali holiday period.
   - Optimal window: **Mid-next week (Tuesday or Wednesday, 9:00 AM – 11:00 AM IST)** when developers return to work and engagement peaks.
 - **Published content:**
-  - 2026-12-03: Dev.to blog #1 "How to Stop AI Coding Assistants from Leaking Your API Keys (4-Layer Defense Guide)" (canonical): https://dev.to/vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide-j3l . Source: `promo-video/blog-week1-seo.md`. Tags `ai, security, webdev, flutter` (Dev.to max 4). Cites GitGuardian State of Secrets Sprawl 2026 and OWASP Logging / Secrets Management cheat sheets (verified verbatim 2026-12-03). Pending: Hashnode (day 2–3) and Medium (day 5–7) with canonical → Dev.to; Bing Webmaster + Brave submit-url.
+  - 2026-12-03: Dev.to blog #1 "How to Stop AI Coding Assistants from Leaking Your API Keys (4-Layer Defense Guide)" (canonical): https://dev.to/vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide-j3l . Source: `marketing/blog/blog-week1-seo.md`. Tags `ai, security, webdev, flutter` (Dev.to max 4). Cites GitGuardian State of Secrets Sprawl 2026 and OWASP Logging / Secrets Management cheat sheets (verified verbatim 2026-12-03). Pending: Hashnode (day 2–3) and Medium (day 5–7) with canonical → Dev.to; Bing Webmaster + Brave submit-url.
 - **Key Positioning & Value Hooks:**
   1. *The AI Era ("Vibe Coding"):* IDE AI tools (Cursor, Copilot, Claude Code) read debug consoles and `.env` files, uploading raw keys to LLMs. TraceCloak stops this at the source.
   2. *Zero Production Overhead:* `enableInRelease: false` and Dart AOT tree-shaking guarantee 0 KB memory and 0% CPU overhead in release APKs and AABs.
