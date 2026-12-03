@@ -346,3 +346,15 @@
 - **Status:** Accepted
 - **Decision:** Keep all IDE plugins (`packages/vscode-extension` and `packages/jetbrains-plugin`) on a single synchronized version number going forward, starting at **`0.1.4`**.
 - **Rationale:** Prevents version drift and confusion between VS Code Marketplace, Open VSX, and JetBrains Marketplace releases.
+
+---
+
+## 2026-12-03 — Prepare npm Packages for First Publish (`@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` `0.1.0`)
+
+- **Status:** Accepted (publish pending maintainer `npm login` and creation of the `@tracecloak` npm org)
+- **Decision:**
+  1. Add `license: MIT`, `keywords`, `engines.node >=20`, `publishConfig.access: public`, and a `files` allowlist (`dist/**/*.js`, `dist/**/*.d.ts`, excluding `*.test.*`, plus `README.md` and `LICENSE`) to all three manifests. Source, tests, examples, and source maps are not published.
+  2. `build` now cleans `dist/` before `tsc` so stale files cannot ship; `prepublishOnly` runs the build.
+  3. Copy the root MIT `LICENSE` into each package.
+  4. Publish with `pnpm publish` (not `npm publish`) so `workspace:*` is rewritten to `0.1.0`; publish `@tracecloak/core` first. No `repository` field and no npm provenance, because the monorepo is private.
+- **Rationale:** Verified 2026-12-03 that all names return 404 on registry.npmjs.org. `pnpm pack` output was inspected (core 19 KB, console 9 KB, node-sdk 3 KB; only compiled JS, typings, README, LICENSE) and the packed core tarball was installed into a clean project where `tracecloak run` redacted stdout/stderr correctly. 62 tests passing (core 46, node-sdk 6, console 10).

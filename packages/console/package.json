@@ -2,11 +2,35 @@
   "name": "@tracecloak/console",
   "version": "0.1.0",
   "description": "Local zero-custody dashboard and MCP-shaped read-only API for TraceCloak",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "dashboard",
+    "secrets",
+    "redaction",
+    "security"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "build": "tsc",
-    "test": "node --test dist/**/*.test.js"
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "pnpm run clean && tsc",
+    "test": "node --test dist/**/*.test.js",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
     "@tracecloak/core": "workspace:*"
@@ -16,4 +40,3 @@
     "typescript": "^5.4.5"
   }
 }
-

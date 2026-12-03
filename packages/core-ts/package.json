@@ -2,15 +2,42 @@
   "name": "@tracecloak/core",
   "version": "0.1.0",
   "description": "Core detection and redaction engine for TraceCloak",
+  "license": "MIT",
+  "keywords": [
+    "secrets",
+    "redaction",
+    "api-key",
+    "cwe-798",
+    "cwe-532",
+    "ai",
+    "cli",
+    "security"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
     "tracecloak": "dist/cli.js"
   },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "build": "tsc",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "pnpm run clean && tsc",
     "test": "node --test --import tsx/esm src/**/*.test.ts",
-    "test:native": "node --test dist/**/*.test.js"
+    "test:native": "node --test dist/**/*.test.js",
+    "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
     "@types/node": "^20.12.7",
@@ -18,4 +45,3 @@
     "typescript": "^5.4.5"
   }
 }
-

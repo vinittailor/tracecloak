@@ -161,6 +161,9 @@
   - `dart compile js` of a program importing `tracecloak` succeeds despite `dart:io` (stubbed); only `protectFromAi()` is unusable on web.
   - `String.fromEnvironment` is only reliable with a const key on AOT/web, so `MaskMode.fromEnvironment` supports only `TRACECLOAK_MODE`.
 
+- **npm status (verified 2026-12-03):** `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` and unscoped `tracecloak` are **not published** (registry 404). Manifests are publish-ready (files allowlist, MIT, public access, clean build); publish order core → node-sdk → console via `pnpm publish`. Requires the maintainer to create the `tracecloak` npm org and log in. No provenance (private monorepo).
+  - Known gap: the TS Stripe rules need 24+ chars after `sk_live_`, while the Dart package uses gitleaks' `{10,99}`, so short demo keys such as `sk_live_51Hc29KJ8f3ks9fQ2` are not rule-matched by `tracecloak run`. Part of the open question on porting flutter-sdk rule fixes to `@tracecloak/core`.
+
 - **Open questions:**
   - ~~Separate `tracecloak_dio` package?~~ Decided 2026-11-21: no — the Dio interceptor stays in `tracecloak`.
   - `tracecloak-ignore` matches anywhere on a line (also inside strings/URLs) and has no next-line form. Tightening it to comments only is pending the maintainer's decision.
