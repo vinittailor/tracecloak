@@ -1,6 +1,6 @@
 {
   "name": "@tracecloak/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Core detection and redaction engine for TraceCloak",
   "license": "MIT",
   "author": "Vinit Tailor (https://github.com/vinittailor)",

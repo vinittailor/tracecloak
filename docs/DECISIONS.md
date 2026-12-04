@@ -397,3 +397,12 @@
   6. Local folder rename `C:\Vicky\VibeShield` → `C:\Vicky\TraceCloak` is done by the maintainer with VS Code closed (Windows locks open folders).
 - **Rationale:** The root mixed governance docs, generated files and an untracked marketing project. The empty root LICENSE was copied into the three npm packages on 2026-12-03, so their published 0.1.0 tarballs contain an empty LICENSE (package.json still declares MIT); a 0.1.1 release with the real text fixes it.
 - **Known issue found:** the entropy detector flags the path `docs/TraceCloak-Agent-Build-Brief` as a possible secret (false positive on slash/hyphen paths).
+
+## 2026-12-04 — Marketing Moved Out of the Repo; npm 0.1.1 Prepared
+
+- **Status:** Accepted.
+- **Decision:**
+  1. Move `marketing/` out of the TraceCloak repo to `C:\Vicky\Projects\marketing\`, which is not a git repo. Shared third-party skills go in `marketing\.skills\`; each project's material goes in `marketing\projects\<project>\` (TraceCloak: `blog\`, `video\`). Personal files (resume) sit at the `marketing\` root.
+  2. Bump `@tracecloak/core`, `node-sdk`, `console` to 0.1.1 (real MIT LICENSE text, `author` field). Tarballs packed to `C:\Vicky\npm-release\`; the maintainer publishes with `npm publish --auth-type=web`.
+- **Rationale:** Marketing drafts, the promo video and personal files should never be pushed with a package that is, or later becomes, public. Keeping them outside every repo makes that impossible by layout, not by ignore rules. Earlier history of `marketing/` remains in this private repo's git history.
+- **Left as is:** `scripts/ci-scanner.js` and `scripts/pre-commit-hook.js` still skip a `marketing/` path; harmless now that the folder is gone.

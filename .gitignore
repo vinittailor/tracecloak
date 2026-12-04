@@ -15,7 +15,3 @@ build/
 .gradle/
 .system_generated/
 
-
-# Third-party skill repos (each has its own .git) and large video audio
-marketing/.skills/
-marketing/video/public/audio/

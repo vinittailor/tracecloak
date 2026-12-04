@@ -13,7 +13,9 @@ This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full st
 | GitHub profile README repo | `C:\Vicky\Projects\vinittailor-profile` → `github.com/vinittailor/vinittailor`. **The user commits and pushes this repo personally. Only edit files there; never run git in it.** |
 | All future projects | `C:\Vicky\Projects\<ProjectName>` |
 
-Repo layout: `docs/` (CONTEXT, DECISIONS, Build Brief, this file), `packages/` (core-ts, vscode-extension, jetbrains-plugin, flutter-sdk, node-sdk, console), `rules/`, `scripts/` (pre-commit hook, CI scanner), `examples/` (demo files with fake secrets), `brand/`, `marketing/` (`blog/`, `video/` Remotion project, git-ignored `.skills/` with third-party writing/SEO skills: humanizer, marketingskills/ai-seo, geo-optimizer-skill, and more).
+Repo layout: `docs/` (CONTEXT, DECISIONS, Build Brief, this file), `packages/` (core-ts, vscode-extension, jetbrains-plugin, flutter-sdk, node-sdk, console), `rules/`, `scripts/` (pre-commit hook, CI scanner), `examples/` (demo files with fake secrets), `brand/`.
+
+Marketing is **outside every git repo** at `C:\Vicky\Projects\marketing\`: `.skills\` (shared third-party writing/SEO skills: humanizer, marketingskills/ai-seo, geo-optimizer-skill, and more), and `projects\<project>\` per project (TraceCloak: `projects\tracecloak\blog\`, `projects\tracecloak\video\` Remotion project). Keep all marketing material there so it never reaches a public repo.
 
 ## 2. What is live (verified 2026-12-03)
 
@@ -30,8 +32,8 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 ## 3. Pending, in priority order
 
-1. **Finish the folder move (user, VS Code closed):** rename `C:\Vicky\VibeShield` → `C:\Vicky\Projects\TraceCloak`, move `C:\Vicky\vinittailor-profile` → `C:\Vicky\Projects\vinittailor-profile`, delete leftover `promo-video\` (only a locked `node_modules`), then `pnpm install` at the root and in `marketing\video`, and `dart pub get` in `packages\flutter-sdk`. Check with `git status`.
-2. **npm 0.1.1 release** for `@tracecloak/core`, `node-sdk`, `console`. The published 0.1.0 tarballs contain an **empty LICENSE** (root LICENSE was empty when packed; fixed in commit `48221c3`). 0.1.1 also ships the new `author` field. Use the release procedure in section 4.
+1. ~~Folder move~~ **Done 2026-12-03.** `Move-Item` stopped partway on pnpm `node_modules` links, and the rest was finished by hand. Old `C:\Vicky\VibeShield` is gone, `git status` is clean, and installs work. Lesson: delete `packages\*\node_modules` (with `cmd /c rmdir /s /q`, which doesn't follow links) before moving a pnpm repo. The video project is its own pnpm project and needs its own `pnpm-workspace.yaml` with `allowBuilds: esbuild: true` (added). On 2026-12-04 all marketing moved out of the repo (see section 1).
+2. **npm 0.1.1 release** for `@tracecloak/core`, `node-sdk`, `console` (fixes the **empty LICENSE** in 0.1.0 and adds `author`). Versions bumped, built, tested (46 + 6 + 10 pass) and packed on 2026-12-04 into `C:\Vicky\npm-release\`. **Remaining: the user runs `npm publish` for each tarball (core first), then verify on npmjs.com.**
 3. **Search submission:** submit to https://search.brave.com/submit-url: the Dev.to post, pub.dev, both GitHub repos, ECOSYSTEM.md, VS Code Marketplace, Open VSX, JetBrains, npm core, and `https://github.com/vinittailor`. Bing and Google need a verified owned domain, so they rely on crawling for now.
 4. **Profiles:** set the same one-line bio on GitHub, Dev.to and LinkedIn: "Flutter developer and mobile engineer (~4 yrs). I build developer tools for safer AI-assisted coding. Creator of TraceCloak." Add descriptions and topics to repos `task_loom`, `ink_mind`, `callwave`, `open_fashion`.
 5. **Cross-posting the blog:** Hashnode around 2026-12-05/06 ("Originally published at" → Dev.to URL, 5 tags: AI, security, Flutter, VS Code, developer tools), Medium around 2026-12-08/10 via "Import a story". LinkedIn post Tue/Wed 9–11 AM IST.
@@ -42,7 +44,7 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 - **npm (account 2FA is a security key only, no TOTP):** `pnpm publish` fails with `ERR_PNPM_OTP_SECOND_CHALLENGE`. Instead, per package: `pnpm run build`, then `pnpm pack --pack-destination C:\Vicky\npm-release` (rewrites `workspace:*`), then the user runs `npm publish <file>.tgz --access public --auth-type=web` with npm ≥ 10 and approves in the browser. Publish `core` first. New versions can take 1–3 minutes to stop returning 404.
 - **pub.dev:** bump `packages/flutter-sdk/pubspec.yaml` + `CHANGELOG.md`, `dart test`, `dart analyze`, `dart pub publish --dry-run`, commit, `git push origin main`, subtree push to `flutter-public`, then the user runs `dart pub publish`.
-- **Commits:** the repo's own pre-commit hook scans staged files; `examples/` and `marketing/` are skipped on purpose (fake demo keys). Never use `--no-verify`.
+- **Commits:** the repo's own pre-commit hook scans staged files; `examples/` is skipped on purpose (fake demo keys). Never use `--no-verify`.
 
 ## 5. Known issues and open questions
 
