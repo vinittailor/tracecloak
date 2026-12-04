@@ -56,5 +56,6 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 - Explain what each step does in plain terms; the user is learning publishing and SEO as we go.
 - Ask before outward-facing actions (publishing, pushing to a new remote). The user runs publish commands that need their 2FA.
+- **The user commits and pushes.** Make the changes, then hand over the exact git commands. Workspace-wide rules: `C:\Vicky\Projects\CONTEXT.md`.
 - Public content: only public URLs (never the private `vinittailor/tracecloak` repo), only verified numbers with named sources, and apply the humanizer skill (no em dashes, no staged contrasts). Don't name employers or put contact details in public profiles unless asked.
 - Windows: VS Code locks open folders, so folder renames and moves of open directories must be done by the user with VS Code closed. The LF/CRLF git warning is harmless.
