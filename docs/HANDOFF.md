@@ -1,6 +1,6 @@
 # Session Handoff
 
-*Last updated: 2026-12-03. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
+*Last updated: 2026-12-20. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
 
 This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full state, `docs/DECISIONS.md` is the append-only decision log.
 
@@ -27,6 +27,8 @@ Marketing is **outside every git repo** at `C:\Vicky\Projects\marketing\`: `.ski
 | JetBrains Marketplace (plugin 36549) | 0.1.4 | https://plugins.jetbrains.com/plugin/36549-tracecloak--secret-redaction |
 | npm `@tracecloak/core`, `node-sdk`, `console` | 0.1.0 | https://www.npmjs.com/package/@tracecloak/core |
 | Dev.to blog #1 | published 2026-12-03 | https://dev.to/vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide-j3l |
+| Hashnode blog #1 (canonical → Dev.to) | published 2026-12-13 | https://vinittailor.hashnode.dev/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide |
+| Medium blog #1 (canonical → Dev.to) | published 2026-12-13 | https://medium.com/@vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-9645fe0a48c6 |
 
 Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, Dev.to, LinkedIn `linkedin.com/in/vinittailor`). npm org `tracecloak`, owner `vinittailor`.
 
@@ -36,9 +38,11 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 2. **npm 0.1.1 release** for `@tracecloak/core`, `node-sdk`, `console` (fixes the **empty LICENSE** in 0.1.0 and adds `author`). Versions bumped, built, tested (46 + 6 + 10 pass) and packed on 2026-12-04 into `C:\Vicky\npm-release\`. **Remaining: the user runs `npm publish` for each tarball (core first), then verify on npmjs.com.**
 3. **Search submission:** submit to https://search.brave.com/submit-url: the Dev.to post, pub.dev, both GitHub repos, ECOSYSTEM.md, VS Code Marketplace, Open VSX, JetBrains, npm core, and `https://github.com/vinittailor`. Bing and Google need a verified owned domain, so they rely on crawling for now.
 4. **Profiles:** set the same one-line bio on GitHub, Dev.to and LinkedIn: "Flutter developer and mobile engineer (~4 yrs). I build developer tools for safer AI-assisted coding. Creator of TraceCloak." Add descriptions and topics to repos `task_loom`, `ink_mind`, `callwave`, `open_fashion`.
-5. **Cross-posting the blog:** Hashnode around 2026-12-05/06 ("Originally published at" → Dev.to URL, 5 tags: AI, security, Flutter, VS Code, developer tools), Medium around 2026-12-08/10 via "Import a story". LinkedIn post Tue/Wed 9–11 AM IST.
+5. **Cross-posting the blog:** Hashnode around 2026-12-05/06 ("Originally published at" → Dev.to URL, 5 tags: AI, security, Flutter, VS Code, developer tools), Medium around 2026-12-08/10 via "Import a story". LinkedIn post Tue/Wed 9–11 AM IST. **Hashnode and Medium done 2026-12-13** (URLs in section 2). Medium username is now `@vinittailor` (released by Medium support from an old account on a former work email, 2026-12-13; the account was briefly `@vinittailor9901`). **LinkedIn post still to do** (Tue 15 / Wed 16 Dec, 9–11 AM IST, text in `linkedin-week1.md`). Drafts in `marketing\projects\tracecloak\blog\`: `hashnode-week1.md`, `medium-week1.md` (tables rewritten as lists, because Medium can't show tables), `linkedin-week1.md` (post text, links to Dev.to). Record the live URLs here once they're posted.
 6. **Later:** buy a personal domain (e.g. `vinittailor.dev`) as the hub for all projects, then Search Console + Bing Webmaster verification, sitemap, IndexNow, `llms.txt`, and a pub.dev verified publisher. The user deferred this; don't push it.
-7. **Optional:** `pip install geo-optimizer-skill` and run `geo audit --url <Dev.to post>`.
+7. **Later (owner's call, 2026-12-15): make this repo public, then add Dependabot and CI.** The owner is considering making the monorepo public for trust. Before flipping it: scan the full git history for secrets (not just the current files), check `docs/` for anything private, and decide what happens to the `tracecloak_flutter` mirror. After that, copy JankProof's setup: `.github/dependabot.yml` covering pub (`/packages/flutter-sdk`), npm, gradle and github-actions, grouped to about one PR per ecosystem per week, with `test`, `test_api`, `test_core` and `matcher` ignored for pub (pinned by the Flutter SDK; see JankProof DECISIONS 2026-12-15). Also add a CI workflow that tests every PR. Don't put Dependabot on the `tracecloak_flutter` mirror: merging there breaks `git subtree push`.
+8. **New brand ships with the next releases (2026-12-20).** Icon and logo are replaced in the repo (see CONTEXT, Brand refresh). They reach users only when each channel publishes again: VS Code / Open VSX (icon from `media/icon.png`), JetBrains (`pluginIcon.svg`), pub.dev (README banner after the subtree push and the next `tracecloak` release). Also set `brand/tracecloak-social-preview.png` as the GitHub social preview on both repos (Settings, Social preview).
+9. **Optional:** `pip install geo-optimizer-skill` and run `geo audit --url <Dev.to post>`.
 
 ## 4. Release procedures that work
 

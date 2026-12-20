@@ -406,3 +406,10 @@
   2. Bump `@tracecloak/core`, `node-sdk`, `console` to 0.1.1 (real MIT LICENSE text, `author` field). Tarballs packed to `C:\Vicky\npm-release\`; the maintainer publishes with `npm publish --auth-type=web`.
 - **Rationale:** Marketing drafts, the promo video and personal files should never be pushed with a package that is, or later becomes, public. Keeping them outside every repo makes that impossible by layout, not by ignore rules. Earlier history of `marketing/` remains in this private repo's git history.
 - **Left as is:** `scripts/ci-scanner.js` and `scripts/pre-commit-hook.js` still skip a `marketing/` path; harmless now that the folder is gone.
+
+## 2026-12-20 — Brand Refresh: Flat Indigo Icon and Outfit Wordmark
+
+- **Status:** Accepted.
+- **Decision:** Keep the original icon's shape and replace its look: flat indigo rings with one-hue light and shadow, graphite tile, amber `****` field, no multi-colour gradient or glow. Wordmark in Outfit Bold, two tones ("Trace" / "Cloak"), tagline "Airtight Logs for Vibe Coding" kept. Files are replaced under their existing names so README links and package manifests need no change. A simplified icon (no bits, no keyhole) is used at 40 px and below, including the JetBrains plugin icon and the favicon.
+- **Rationale:** The maintainer tried several new concepts (masked line, eye, wordmark-only, symbol system) and rejected them; the existing funnel shape carries recognition. The neon gradient read as AI-generated and blurred at small sizes. The JetBrains icon was a base64 PNG inside an SVG, which scales badly; it is now a true vector.
+- **Not changed:** `brand/social/` images already posted publicly.
