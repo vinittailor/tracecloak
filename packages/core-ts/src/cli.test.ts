@@ -36,15 +36,15 @@ describe('TraceCloak CLI Wrapper Tests', () => {
     const out: string[] = [];
     const redactor = createLineRedactor(engine, (chunk) => out.push(chunk));
 
-    redactor.push('Stripe: sk_live_51Hc29');
+    redactor.push('Stripe: sk_live_EXAMPL');
     assert.strictEqual(out.length, 0); // Buffered until newline
-    redactor.push('KJ8f3ks9fQ2ABCDEF1234567890\n');
+    redactor.push('Ekey1239fQ2ABCDEF1234567890\n');
     redactor.push('Tail pass=myPass99');
     redactor.flush();
 
     const joined = out.join('');
     assert.ok(joined.includes('sk_live_****7890'));
-    assert.strictEqual(joined.includes('51Hc29KJ8f3ks9fQ2'), false);
+    assert.strictEqual(joined.includes('EXAMPLEkey1239fQ2'), false);
     assert.strictEqual(joined.includes('myPass99'), false);
   });
 
@@ -72,7 +72,7 @@ describe('TraceCloak CLI Wrapper Tests', () => {
     );
 
     assert.ok(output.includes('sk_live_****7890'));
-    assert.strictEqual(output.includes('51Hc29KJ8f3ks9fQ2'), false);
+    assert.strictEqual(output.includes('EXAMPLEkey1239fQ2'), false);
     assert.strictEqual(output.includes('mySecretPass99'), false);
     assert.strictEqual(output.includes('482910'), false);
     assert.strictEqual(output.includes('keyss here'), false);

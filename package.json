@@ -10,6 +10,7 @@
   "scripts": {
     "build": "pnpm --filter ./packages/* run build",
     "test": "pnpm --filter ./packages/* run test",
+    "test:all": "pnpm build && pnpm test && cd packages/flutter-sdk && dart test",
     "lint": "pnpm --filter ./packages/* run lint",
     "console": "node scripts/start-console.js"
   },

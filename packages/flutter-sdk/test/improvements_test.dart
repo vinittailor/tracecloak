@@ -56,10 +56,10 @@ void main() {
     final printed = <Object?>[];
     final wrapped = TraceCloak.wrapPrint(printed.add);
 
-    wrapped('Token: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+    wrapped('Token: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
     expect(printed.single.toString(), contains('sk_live_****7890'));
     expect(printed.single.toString(),
-        isNot(contains('51Hc29KJ8f3ks9fQ2ABCDEF12')));
+        isNot(contains('EXAMPLEkey1239fQ2ABCDEF12')));
   });
 
   test(
@@ -130,9 +130,9 @@ void main() {
 
     File('${dir.path}${Platform.pathSeparator}lib.dart').writeAsStringSync('''
 // tracecloak-ignore-next-line
-const nextLineOk = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
-const inlineOk = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
-const sneaky = 'https://tracecloak-ignore.example.com?k=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+const nextLineOk = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
+const inlineOk = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'; // tracecloak-ignore
+const sneaky = 'https://tracecloak-ignore.example.com?k=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
 ''');
 
     final res = await Process.run(

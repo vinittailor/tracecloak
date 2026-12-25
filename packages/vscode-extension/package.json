@@ -34,7 +34,7 @@
     "build": "tsc",
     "bundle": "esbuild src/extension.ts --bundle --outfile=dist/bundle.js --external:vscode --format=cjs --platform=node --minify",
     "package": "pnpm run build && pnpm run bundle && vsce package --no-dependencies",
-    "test": "node --test dist/**/*.test.js"
+    "test": "node --require ./test/vscode-stub.cjs --test dist/**/*.test.js"
   },
   "dependencies": {
     "@tracecloak/console": "workspace:*",

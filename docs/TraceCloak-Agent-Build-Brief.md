@@ -26,8 +26,8 @@ An IDE-native secret-redaction system that keeps API keys and secrets out of AI 
 
 ## Masking modes
 
-- **Partial** (default): `sk_live_51Hc29KJ8f3ks9fQ2` → `sk_live_****9fQ2` — keeps enough to disambiguate between similar keys.
-- **Full** (shape-preserving): `sk_live_51Hc29KJ8f3ks9fQ2` → `aa_aaaa_00aa00aa0a0aa0aa0` — letters/digits replaced by class placeholders, separators kept, zero real characters survive.
+- **Partial** (default): `sk_live_EXAMPLEkey1239fQ2` → `sk_live_****9fQ2` — keeps enough to disambiguate between similar keys.
+- **Full** (shape-preserving): `sk_live_EXAMPLEkey1239fQ2` → `aa_aaaa_aabaaaaaaa0000aa0` — letters/digits replaced by class placeholders, separators kept, zero real characters survive.
 - Cycled by one toggle: `off → partial → full`. Auto-escalates to **full** when screen-share/recording software (Zoom, OBS, Loom) is detected running, regardless of the dev's manual setting.
 
 ## Feature list — build in this order

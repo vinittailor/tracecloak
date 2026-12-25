@@ -74,7 +74,7 @@ No global install? Use `npx @tracecloak/core run -- <command>`. Requires Node.js
 import { SecureLog } from '@tracecloak/node-sdk';
 
 SecureLog.print('Payment payload:', { user: 'alice', apiKey: process.env.STRIPE_KEY });
-SecureLog.mask('sk_live_51Hc29KJ8f3ks9fQ2', 'full'); // aa_aaaa_00aa00aa0a0aa0aa0
+SecureLog.mask('sk_live_EXAMPLEkey1239fQ2', 'full'); // aa_aaaa_aabaaaaaaa0000aa0
 ```
 
 `SecureLog` is gated by `process.env.NODE_ENV !== 'production'`, so bundlers remove it from production builds.
@@ -83,10 +83,10 @@ SecureLog.mask('sk_live_51Hc29KJ8f3ks9fQ2', 'full'); // aa_aaaa_00aa00aa0a0aa0aa
 
 ## Masking modes (same in every tool)
 
-| Mode | `sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890` becomes | Use it for |
+| Mode | `sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890` becomes | Use it for |
 | :--- | :--- | :--- |
 | Partial (default) | `sk_live_****7890` | Everyday debugging; you can still tell keys apart |
-| Full | `aa_aaaa_00aa00aa0a0aa0aa0baaaaa0000000001` | Screen shares, demos, anything an AI agent reads |
+| Full | `aa_aaaa_aabaaaaaaa0000aa0baaaaa0000000001` | Screen shares, demos, anything an AI agent reads |
 | Off | unchanged | Controlled local debugging |
 
 Full mode keeps the shape of the token but no original letter or digit; automated tests check for 0% character overlap.

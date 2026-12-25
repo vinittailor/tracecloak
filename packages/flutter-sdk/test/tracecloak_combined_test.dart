@@ -9,20 +9,20 @@ void main() {
     test(
         '1. Extension Methods on String (apiKey.masked, .fullMasked, .redacted)',
         () {
-      const stripeKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const stripeKey = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       expect(stripeKey.masked.startsWith('sk_live_****'), isTrue);
       expect(stripeKey.masked.endsWith('7890'), isTrue);
 
-      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2';
+      const secret = 'sk_live_EXAMPLEkey1239fQ2';
       final fullMask = secret.fullMasked;
-      expect(fullMask, equals('aa_aaaa_00aa00aa0a0aa0aa0'));
+      expect(fullMask, equals('aa_aaaa_aabaaaaaaa0000aa0'));
       expect(verifyZeroCharacterOverlap(secret, fullMask), isTrue);
 
       const logMessage =
-          'Connecting to Stripe sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890 securely';
+          'Connecting to Stripe sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890 securely';
       expect(logMessage.redacted.contains('sk_live_****7890'), isTrue);
       expect(
-          logMessage.redacted.contains('51Hc29KJ8f3ks9fQ2ABCDEF12'), isFalse);
+          logMessage.redacted.contains('EXAMPLEkey1239fQ2ABCDEF12'), isFalse);
     });
 
     test('2. Global Zone Interception (TraceCloak.run)', () {
@@ -31,12 +31,12 @@ void main() {
 
       TraceCloak.run(() {
         // Standard print with zero TraceCloak references inside the block:
-        print('Raw log with key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+        print('Raw log with key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
       });
 
       expect(captured.length, equals(1));
       expect(captured[0].contains('sk_live_****7890'), isTrue);
-      expect(captured[0].contains('51Hc29KJ8f3ks9fQ2ABCDEF12'), isFalse);
+      expect(captured[0].contains('EXAMPLEkey1239fQ2ABCDEF12'), isFalse);
       TraceCloak.customPrinter = null;
     });
 
@@ -49,7 +49,7 @@ void main() {
           .tag('BILLING')
           .data({
         'userId': 99,
-        'stripeKey': 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+        'stripeKey': 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
         'nested': {
           'apiKey': 'AKIAIOSFODNN7EXAMPLE',
         },
@@ -60,7 +60,7 @@ void main() {
       expect(out.contains('[BILLING] User completed checkout'), isTrue);
       expect(out.contains('sk_live_****7890'), isTrue);
       expect(out.contains('AKIA****MPLE'), isTrue);
-      expect(out.contains('51Hc29KJ8f3ks9fQ2'), isFalse);
+      expect(out.contains('EXAMPLEkey1239fQ2'), isFalse);
       expect(out.contains('IOSFODNN7EXA'), isFalse);
       TraceCloak.customPrinter = null;
     });
@@ -68,7 +68,7 @@ void main() {
     test('4. HTTP & Network Header Scrubbing (TraceCloak.sanitizeHeaders)', () {
       final headers = {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+        'Authorization': 'Bearer sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
         'X-Api-Key': 'AKIAIOSFODNN7EXAMPLE',
         'User-Agent': 'FlutterApp/1.0',
       };
@@ -80,7 +80,7 @@ void main() {
       expect(sanitized['Authorization'].toString().contains('sk_live_****7890'),
           isTrue);
       expect(
-          sanitized['Authorization'].toString().contains('51Hc29KJ8f3ks9fQ2'),
+          sanitized['Authorization'].toString().contains('EXAMPLEkey1239fQ2'),
           isFalse);
       expect(
           sanitized['X-Api-Key'].toString().contains('AKIA****MPLE'), isTrue);
@@ -91,13 +91,13 @@ void main() {
     test(
         '5. Backward Compatibility: SecureLog alias works identical to TraceCloak',
         () {
-      expect(SecureLog.mask('sk_live_51Hc29KJ8f3ks9fQ2'),
+      expect(SecureLog.mask('sk_live_EXAMPLEkey1239fQ2'),
           equals('sk_live_****9fQ2'));
     });
 
     test('6. Three Masking Modes: Off, Half (Partial), and Full + cycleMode',
         () {
-      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const secret = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
 
       // Mode: OFF
       TraceCloak.setMode(MaskMode.off);
@@ -140,13 +140,13 @@ void main() {
       final options = RequestOptions(
         path: '/v1/charges',
         headers: {
-          'Authorization': 'Bearer sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+          'Authorization': 'Bearer sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
         },
         queryParameters: {
           'apiKey': 'AKIAIOSFODNN7EXAMPLE',
         },
         data: {
-          'clientSecret': 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+          'clientSecret': 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
           'amount': 2000,
         },
       );
@@ -157,13 +157,13 @@ void main() {
       expect(handler.passedOptions, isNotNull);
       // The real HTTP request over the wire preserves the valid authorization key
       expect(options.headers['Authorization'],
-          equals('Bearer sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'));
+          equals('Bearer sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'));
 
       // BUT the logged console output has the secret safely redacted!
       expect(captured.isNotEmpty, isTrue);
       final log = captured[0];
       expect(log.contains('sk_live_****7890'), isTrue);
-      expect(log.contains('51Hc29KJ8f3ks9fQ2ABCDEF12'), isFalse);
+      expect(log.contains('EXAMPLEkey1239fQ2ABCDEF12'), isFalse);
       expect(log.contains('AKIA****MPLE'), isTrue);
 
       TraceCloak.customPrinter = null;
@@ -188,13 +188,13 @@ void main() {
     test(
         '9. SecureKey AI-Proof Wrapper: prevents toString/JSON/context leakage',
         () {
-      const rawSecret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const rawSecret = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       const secureKey = SecureKey(rawSecret);
 
       // String interpolation & toString ONLY returns masked preview
       expect(secureKey.toString(), contains('sk_live_****7890'));
       expect(
-          secureKey.toString().contains('51Hc29KJ8f3ks9fQ2ABCDEF12'), isFalse);
+          secureKey.toString().contains('EXAMPLEkey1239fQ2ABCDEF12'), isFalse);
       expect('Bearer $secureKey', contains('sk_live_****7890'));
 
       // JSON serialization is safe
@@ -208,16 +208,16 @@ void main() {
         '10. TraceCloak.aiSafe & String.aiSafe scrubs prompts before sending to LLMs',
         () {
       const promptWithSecret =
-          'User asked for refund on Stripe key sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890 and token ghp_16C7e42F292c6912E7710c838347Ae178B4a';
+          'User asked for refund on Stripe key sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890 and token ghp_EXAMPLEtokenNotReal0123456789abc8B4a';
 
       final safePrompt = promptWithSecret.aiSafe;
       expect(safePrompt.contains('sk_live'), isFalse);
       expect(safePrompt.contains('ghp_'), isFalse);
-      expect(safePrompt.contains('51Hc29KJ8f3ks9fQ2'), isFalse);
+      expect(safePrompt.contains('EXAMPLEkey1239fQ2'), isFalse);
 
       final safeMap = TraceCloak.aiSafe({
         'context': 'Debug context',
-        'auth': 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+        'auth': 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
       }) as Map;
 
       expect(safeMap['auth'].toString().contains('sk_live'), isFalse);
@@ -231,25 +231,25 @@ void main() {
 
       final fakeStackTrace = StackTrace.fromString(
         '#0 Database.connect (package:app/db.dart:42)\n'
-        '#1 ApiClient.get (https://api.stripe.com/v1/charges?key=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890)\n'
+        '#1 ApiClient.get (https://api.stripe.com/v1/charges?key=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890)\n'
         '#2 main (package:app/main.dart:10)',
       );
 
       final sanitizedTrace = TraceCloak.sanitizeStackTrace(fakeStackTrace);
       expect(sanitizedTrace.toString().contains('sk_live_****7890'), isTrue);
-      expect(sanitizedTrace.toString().contains('51Hc29KJ8f3ks9fQ2ABCDEF12'),
+      expect(sanitizedTrace.toString().contains('EXAMPLEkey1239fQ2ABCDEF12'),
           isFalse);
 
       TraceCloak.error(
         'Fatal failure in auth service',
-        error: 'Failed with token: ghp_16C7e42F292c6912E7710c838347Ae178B4a',
+        error: 'Failed with token: ghp_EXAMPLEtokenNotReal0123456789abc8B4a',
         stackTrace: fakeStackTrace,
       );
 
       expect(captured.length, equals(1));
       expect(captured[0].contains('ghp_****8B4a'), isTrue);
       expect(captured[0].contains('sk_live_****7890'), isTrue);
-      expect(captured[0].contains('16C7e42F292c6912E7710c838347Ae'), isFalse);
+      expect(captured[0].contains('EXAMPLEtokenNotReal0123456789a'), isFalse);
 
       TraceCloak.customPrinter = null;
     });
@@ -274,7 +274,7 @@ void main() {
       final interceptor = TraceCloak.dioInterceptor();
       final options = RequestOptions(
         path:
-            'https://api.example.com/checkout?apiKey=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+            'https://api.example.com/checkout?apiKey=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
         method: 'GET',
       );
 
@@ -282,7 +282,7 @@ void main() {
       interceptor.onRequest(options, handler);
 
       expect(captured.any((c) => c.contains('sk_live_****7890')), isTrue);
-      expect(captured.any((c) => c.contains('51Hc29KJ8f3ks9fQ2ABCDEF12')),
+      expect(captured.any((c) => c.contains('EXAMPLEkey1239fQ2ABCDEF12')),
           isFalse);
 
       TraceCloak.customPrinter = null;
@@ -297,7 +297,7 @@ void main() {
       TraceCloak.run(
         () {
           throw Exception(
-              'Network auth failed with token: ghp_16C7e42F292c6912E7710c838347Ae178B4a');
+              'Network auth failed with token: ghp_EXAMPLEtokenNotReal0123456789abc8B4a');
         },
         onError: (err, stack) {
           receivedError = err;
@@ -307,7 +307,7 @@ void main() {
 
       expect(receivedError.toString().contains('ghp_****8B4a'), isTrue);
       expect(
-          receivedError.toString().contains('16C7e42F292c6912E7710c838347Ae'),
+          receivedError.toString().contains('EXAMPLEtokenNotReal0123456789a'),
           isFalse);
       expect(receivedStack, isNotNull);
     });

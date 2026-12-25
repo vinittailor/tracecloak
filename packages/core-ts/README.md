@@ -59,15 +59,15 @@ const engine = new RedactionEngine({
 });
 
 // Live redaction pass
-const result = engine.redact('Stripe key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+const result = engine.redact('Stripe key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
 console.log(result.text);
 // Output: Stripe key: sk_live_****7890
 
 // Switch to shape-preserving full mask
 engine.setMode('full');
-const fullResult = engine.redact('Stripe key: sk_live_51Hc29KJ8f3ks9fQ2');
+const fullResult = engine.redact('Stripe key: sk_live_EXAMPLEkey1239fQ2');
 console.log(fullResult.text);
-// Output: Stripe key: aa_aaaa_00aa00aa0a0aa0aa0
+// Output: Stripe key: aa_aaaa_aabaaaaaaa0000aa0
 ```
 
 ---

@@ -42,3 +42,8 @@ Welcome. This document contains standing, non-negotiable operational rules for e
   - Ensure local APIs bind only to `127.0.0.1` and require token authentication.
   - Track false positives against a labeled corpus.
 
+---
+
+## 5. Git Workflow
+- **Read `docs/GIT_WORKFLOW.md` before any git action.** Work on a `<type>/<short-name>` branch, never on `main`. Commit messages follow Conventional Commits with the package as scope.
+- AI assistants never commit or push unless the maintainer asks in that session, and never merge, tag, publish or use `--no-verify`. No AI attribution (`Co-Authored-By` or similar) in commits, pull requests or files.

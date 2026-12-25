@@ -1,6 +1,6 @@
 # Session Handoff
 
-*Last updated: 2026-12-20. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
+*Last updated: 2026-12-24. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
 
 This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full state, `docs/DECISIONS.md` is the append-only decision log.
 
@@ -8,7 +8,7 @@ This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full st
 
 | What | Path / URL |
 | :--- | :--- |
-| This repo (private monorepo) | `C:\Vicky\Projects\TraceCloak` → `github.com/vinittailor/tracecloak` (remote `origin`) |
+| This repo (monorepo, public since 2026-12-24) | `C:\Vicky\Projects\TraceCloak` → `github.com/vinittailor/tracecloak` (remote `origin`) |
 | Public Flutter SDK mirror | `github.com/vinittailor/tracecloak_flutter` (remote `flutter-public`, pushed with `git subtree push --prefix=packages/flutter-sdk flutter-public main`) |
 | GitHub profile README repo | `C:\Vicky\Projects\vinittailor-profile` → `github.com/vinittailor/vinittailor`. **The user commits and pushes this repo personally. Only edit files there; never run git in it.** |
 | All future projects | `C:\Vicky\Projects\<ProjectName>` |
@@ -47,7 +47,7 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 ## 4. Release procedures that work
 
 - **npm (account 2FA is a security key only, no TOTP):** `pnpm publish` fails with `ERR_PNPM_OTP_SECOND_CHALLENGE`. Instead, per package: `pnpm run build`, then `pnpm pack --pack-destination C:\Vicky\npm-release` (rewrites `workspace:*`), then the user runs `npm publish <file>.tgz --access public --auth-type=web` with npm ≥ 10 and approves in the browser. Publish `core` first. New versions can take 1–3 minutes to stop returning 404.
-- **pub.dev:** bump `packages/flutter-sdk/pubspec.yaml` + `CHANGELOG.md`, `dart test`, `dart analyze`, `dart pub publish --dry-run`, commit, `git push origin main`, subtree push to `flutter-public`, then the user runs `dart pub publish`.
+- **pub.dev:** on the release branch (`docs/GIT_WORKFLOW.md`): bump `packages/flutter-sdk/pubspec.yaml` + `CHANGELOG.md`, `dart test`, `dart analyze`, `dart pub publish --dry-run`, commit, push the branch, subtree push to `flutter-public`, then the user runs `dart pub publish`, then the release branch is merged into `main`.
 - **Commits:** the repo's own pre-commit hook scans staged files; `examples/` is skipped on purpose (fake demo keys). Never use `--no-verify`.
 
 ## 5. Known issues and open questions
@@ -58,6 +58,7 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 ## 6. How the user likes to work
 
+- **Branches and releases follow `docs/GIT_WORKFLOW.md`** (since 2026-12-24): short-lived `<type>/<name>` branches, pull requests into `main`, `release/<version>` branches; release tags start with 0.1.5.
 - Explain what each step does in plain terms; the user is learning publishing and SEO as we go.
 - Ask before outward-facing actions (publishing, pushing to a new remote). The user runs publish commands that need their 2FA.
 - **The user commits and pushes.** Make the changes, then hand over the exact git commands. Workspace-wide rules: `C:\Vicky\Projects\CONTEXT.md`.

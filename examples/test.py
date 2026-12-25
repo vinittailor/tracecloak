@@ -1,1 +1,1 @@
-userName = 'sk_test_4eC39HqLyjWDarjtT1zdp7dc'
+userName = 'sk_test_EXAMPLEtestKey0123456789'

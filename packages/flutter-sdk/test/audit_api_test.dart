@@ -34,12 +34,12 @@ void main() {
     RedactedError? received;
     TraceCloak.run(
       () => throw ArgumentError(
-          'bad key sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'),
+          'bad key sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'),
       onError: (e, _) => received = e as RedactedError,
     );
     expect(received!.original, isA<ArgumentError>());
     expect(received!.originalType, ArgumentError);
     expect(received.toString(), contains('sk_live_****7890'));
-    expect(received!.message, isNot(contains('51Hc29KJ8f3ks9fQ2')));
+    expect(received!.message, isNot(contains('EXAMPLEkey1239fQ2')));
   });
 }

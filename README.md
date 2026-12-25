@@ -41,8 +41,8 @@
 
 ## Masking Modes
 
-- **Partial** (default): `sk_live_51Hc29KJ8f3ks9fQ2` → `sk_live_****9fQ2` — preserves prefix and suffix to disambiguate keys during debugging.
-- **Full** (shape-preserving): `sk_live_51Hc29KJ8f3ks9fQ2` → `aa_aaaa_00aa00aa0a0aa0aa0` — letters and digits replaced by class placeholders, separators kept, zero real characters survive.
+- **Partial** (default): `sk_live_EXAMPLEkey1239fQ2` → `sk_live_****9fQ2` — preserves prefix and suffix to disambiguate keys during debugging.
+- **Full** (shape-preserving): `sk_live_EXAMPLEkey1239fQ2` → `aa_aaaa_aabaaaaaaa0000aa0` — letters and digits replaced by class placeholders, separators kept, zero real characters survive.
 - **3-State Toggle:** `off → partial → full`.
 - **Auto-Escalation:** Auto-escalates to **full** when screen sharing / recording software (Zoom, OBS, Loom) is detected running.
 

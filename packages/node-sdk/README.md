@@ -28,11 +28,11 @@ import { SecureLog } from '@tracecloak/node-sdk';
 // Automatically redacts secrets in objects and strings during development
 SecureLog.print('User payment payload:', {
   user: 'alice',
-  apiKey: 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'
+  apiKey: 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'
 });
 
 // Single value masking
-const masked = SecureLog.mask('sk_live_51Hc29KJ8f3ks9fQ2', 'full');
-// Result: aa_aaaa_00aa00aa0a0aa0aa0
+const masked = SecureLog.mask('sk_live_EXAMPLEkey1239fQ2', 'full');
+// Result: aa_aaaa_aabaaaaaaa0000aa0
 ```
 

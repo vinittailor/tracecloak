@@ -12,7 +12,7 @@ import 'tracecloak.dart';
 ///
 /// Example:
 /// ```dart
-/// final stripeKey = SecureKey('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+/// final stripeKey = SecureKey('sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
 ///
 /// print('Key: $stripeKey'); // Prints: Key: sk_live_****7890 (Safe from AI context!)
 ///

@@ -14,8 +14,8 @@
       "regex": "\\b(sk_live_[0-9a-zA-Z]{24,})\\b",
       "prefix": "sk_live_",
       "examples": {
-        "match": ["sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890"],
-        "noMatch": ["sk_test_51Hc29KJ8f3ks9fQ2", "my_stripe_var"]
+        "match": ["sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890"],
+        "noMatch": ["sk_test_EXAMPLEkey1239fQ2", "my_stripe_var"]
       }
     },
     {
@@ -29,8 +29,8 @@
       "regex": "\\b(rk_live_[0-9a-zA-Z]{24,})\\b",
       "prefix": "rk_live_",
       "examples": {
-        "match": ["rk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890"],
-        "noMatch": ["rk_test_51Hc29KJ8f3ks9fQ2"]
+        "match": ["rk_live_EXAMPLEkey1239fQ2ABCDEF1234567890"],
+        "noMatch": ["rk_test_EXAMPLEkey1239fQ2"]
       }
     },
     {
@@ -44,8 +44,8 @@
       "regex": "\\b(pk_live_[0-9a-zA-Z]{24,})\\b",
       "prefix": "pk_live_",
       "examples": {
-        "match": ["pk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890"],
-        "noMatch": ["pk_test_51Hc29KJ8f3ks9fQ2"]
+        "match": ["pk_live_EXAMPLEkey1239fQ2ABCDEF1234567890"],
+        "noMatch": ["pk_test_EXAMPLEkey1239fQ2"]
       }
     },
     {
@@ -88,7 +88,7 @@
       "regex": "\\b(ghp_[0-9a-zA-Z]{36})\\b",
       "prefix": "ghp_",
       "examples": {
-        "match": ["ghp_16C7e42F292c6912E7710c838347Ae178B4a"],
+        "match": ["ghp_EXAMPLEtokenNotReal0123456789abc8B4a"],
         "noMatch": ["ghp_short"]
       }
     },
@@ -103,7 +103,7 @@
       "regex": "\\b(gho_[0-9a-zA-Z]{36})\\b",
       "prefix": "gho_",
       "examples": {
-        "match": ["gho_16C7e42F292c6912E7710c838347Ae178B4a"],
+        "match": ["gho_EXAMPLEtokenNotReal0123456789abc8B4a"],
         "noMatch": ["gho_invalid"]
       }
     },
@@ -118,7 +118,7 @@
       "regex": "\\b(github_pat_[0-9a-zA-Z_]{82})\\b",
       "prefix": "github_pat_",
       "examples": {
-        "match": ["github_pat_11AAAAAAA0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_abcdefg"],
+        "match": ["github_pat_EXAMPLE110123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_abcdefg"],
         "noMatch": ["github_pat_short"]
       }
     },
@@ -133,7 +133,7 @@
       "regex": "\\b(xoxb-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24})\\b",
       "prefix": "xoxb-",
       "examples": {
-        "match": ["xoxb-123456789012-123456789012-abcdefghijklmnopqrstuvwx"],
+        "match": ["xoxb-123456789012-123456789012-EXAMPLEhijklmnopqrstuvwx"],
         "noMatch": ["xoxb-short"]
       }
     },
@@ -148,7 +148,7 @@
       "regex": "\\b(xoxp-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24,32})\\b",
       "prefix": "xoxp-",
       "examples": {
-        "match": ["xoxp-123456789012-123456789012-abcdefghijklmnopqrstuvwx"],
+        "match": ["xoxp-123456789012-123456789012-EXAMPLEhijklmnopqrstuvwx"],
         "noMatch": ["xoxp-invalid"]
       }
     },
@@ -163,7 +163,7 @@
       "regex": "\\b(eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,})\\b",
       "prefix": "eyJ",
       "examples": {
-        "match": ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"],
+        "match": ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.EXAMPLEJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"],
         "noMatch": ["eyJshort.not.jwt"]
       }
     },
@@ -177,7 +177,7 @@
       "cwe": "CWE-798",
       "regex": "-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----[\\s\\S]*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----",
       "examples": {
-        "match": ["-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA04m...\n-----END RSA PRIVATE KEY-----"],
+        "match": ["-----BEGIN RSA PRIVATE KEY-----\nEXAMPLEkeyNotReal4m...\n-----END RSA PRIVATE KEY-----"],
         "noMatch": ["-----BEGIN CERTIFICATE-----\nMII...\n-----END CERTIFICATE-----"]
       }
     },

@@ -63,12 +63,12 @@ void main() {
 
     test('C2 sanitize() does not let custom objects leak through toString()',
         () {
-      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const secret = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       expect(TraceCloak.sanitize({'o': _User(secret)}).toString(),
-          isNot(contains('51Hc29KJ8f3ks9fQ2')));
+          isNot(contains('EXAMPLEkey1239fQ2')));
 
       TraceCloak.info('user', metadata: {'o': _User(secret)});
-      expect(printed.single, isNot(contains('51Hc29KJ8f3ks9fQ2')));
+      expect(printed.single, isNot(contains('EXAMPLEkey1239fQ2')));
     });
 
     test('C3 sanitize() masks values stored under sensitive keys', () {
@@ -188,8 +188,8 @@ void main() {
     test('H6 PEM, URL credentials, query params and AWS secret keys are masked',
         () {
       final cases = {
-        '-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA04m/+Q\nabcdEFGH/+12\n-----END RSA PRIVATE KEY-----':
-            ['MIIEowIBAAKCAQEA04m', 'abcdEFGH'],
+        '-----BEGIN RSA PRIVATE KEY-----\nEXAMPLEkeyNotReal4m/+Q\nabcdEFGH/+12\n-----END RSA PRIVATE KEY-----':
+            ['EXAMPLEkeyNotReal4m', 'abcdEFGH'],
         'GET https://admin:hunter2@example.com/x': ['hunter2'],
         'GET https://api.x.com/v1?access_token=abc123xyz&api_key=k3y9&page=2': [
           'abc123xyz',
@@ -216,15 +216,15 @@ void main() {
         'H6 provider keys are matched by a named rule, not just the entropy fallback',
         () {
       final samples = {
-        'sk_test_4eC39HqLyjWDarjtT1zdp7dc': 'sk_test_',
-        'AIzaSyD-1234567890abcdefghijklmnopqrstu': 'AIza',
-        'sk-proj-abcdefghijklmnopqrstuvwxyz0123456789ABCD': 'sk-proj-',
-        'sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789ABCD-xyzAA':
+        'sk_test_EXAMPLEtestKey0123456789': 'sk_test_',
+        'AIzaSyEXAMPLE-7890abcdefghijklmnopqrstu': 'AIza',
+        'sk-proj-EXAMPLEhijklmnopqrstuvwxyz0123456789ABCD': 'sk-proj-',
+        'sk-ant-api03-EXAMPLEhijklmnopqrstuvwxyz0123456789ABCD-xyzAA':
             'sk-ant-',
-        'github_pat_11AAAAAAA0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_abcdefg':
+        'github_pat_EXAMPLE110123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_abcdefg':
             'github_pat_',
-        'gho_16C7e42F292c6912E7710c838347Ae178B4a': 'gho_',
-        'xoxp-123456789012-123456789012-abcdefghijklmnopqrstuvwx': 'xoxp-',
+        'gho_EXAMPLEtokenNotReal0123456789abc8B4a': 'gho_',
+        'xoxp-123456789012-123456789012-EXAMPLEhijklmnopqrstuvwx': 'xoxp-',
       };
       samples.forEach((key, prefix) {
         final events = <RedactionEvent>[];
@@ -248,12 +248,12 @@ void main() {
       Object? received;
       TraceCloak.run(
         () => throw StateError(
-            'auth failed ghp_16C7e42F292c6912E7710c838347Ae178B4a'),
+            'auth failed ghp_EXAMPLEtokenNotReal0123456789abc8B4a'),
         onError: (e, _) => received = e,
       );
       expect(received, isNot(isA<String>()));
       expect((received as dynamic).original, isA<StateError>());
-      expect(received.toString(), isNot(contains('16C7e42F292c6912')));
+      expect(received.toString(), isNot(contains('EXAMPLEtokenNotR')));
     });
 
     test('M3 a customPrinter that calls print() inside run() does not recurse',
@@ -263,7 +263,7 @@ void main() {
         () {
           TraceCloak.customPrinter = (m) => print('[app] $m');
           TraceCloak.run(
-              () => print('hello sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'));
+              () => print('hello sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'));
         },
         zoneSpecification:
             ZoneSpecification(print: (_, __, ___, line) => out.add(line)),
@@ -335,11 +335,11 @@ void main() {
       final out = <String>[];
       TraceCloak.install();
       runZoned(
-        () => print('raw sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'),
+        () => print('raw sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'),
         zoneSpecification:
             ZoneSpecification(print: (_, __, ___, line) => out.add(line)),
       );
-      expect(out.single, contains('51Hc29KJ8f3ks9fQ2'));
+      expect(out.single, contains('EXAMPLEkey1239fQ2'));
     });
 
     test(
@@ -348,17 +348,17 @@ void main() {
       final done = Completer<void>();
       TraceCloak.run(() async {
         await Future<void>.delayed(Duration.zero);
-        print('a sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+        print('a sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
         scheduleMicrotask(
-            () => print('b sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'));
+            () => print('b sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'));
         Timer(Duration.zero, () {
-          print('c sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+          print('c sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
           done.complete();
         });
       });
       await done.future;
       expect(printed, hasLength(3));
-      expect(printed.join(), isNot(contains('51Hc29KJ8f3ks9fQ2')));
+      expect(printed.join(), isNot(contains('EXAMPLEkey1239fQ2')));
     });
 
     test('L7 a throwing onRedacted callback does not break redaction', () {
@@ -366,14 +366,14 @@ void main() {
       late String out;
       expect(
           () => out =
-              TraceCloak.redact('k sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'),
+              TraceCloak.redact('k sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'),
           returnsNormally);
       expect(out, contains('sk_live_****7890'));
     });
 
     test('L8 sanitize() survives cyclic structures', () {
       final cyclic = <String, dynamic>{
-        'token': 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'
+        'token': 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'
       };
       cyclic['self'] = cyclic;
       expect(() => TraceCloak.sanitize(cyclic), returnsNormally);
@@ -382,11 +382,11 @@ void main() {
     test('L9 rules match at _ and - boundaries', () {
       final events = <RedactionEvent>[];
       TraceCloak.onRedacted = events.add;
-      TraceCloak.redact('k: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890_x');
+      TraceCloak.redact('k: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890_x');
       expect(events.map((e) => e.ruleName), contains('Stripe Live Secret Key'));
 
       const jwt =
-          'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw-';
+          'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.EXAMPLEJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw-';
       expect(TraceCloak.redact('jwt $jwt end', overrideMode: MaskMode.full),
           isNot(contains('w-')));
     });

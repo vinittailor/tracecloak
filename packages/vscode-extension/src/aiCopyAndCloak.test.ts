@@ -10,7 +10,7 @@ describe('Copy AI-Safe & Visual .env Cloak Tests', () => {
       defaultMode: 'partial',
       sensitiveKeys: ['xyz_key'],
     });
-    const input = 'const key = "sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890";\n{"xyz_key": "keyss here"}';
+    const input = 'const key = "sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890";\n{"xyz_key": "keyss here"}';
 
     // Default 'follow' uses engine's partial mode
     const partialRes = redactForAiChat(input, engine);

@@ -12,7 +12,7 @@ const String _structural = ' \t\r\n_-:/.@=\'",;';
 /// Partial mask: keeps a known provider prefix, and only reveals other
 /// characters when the secret is long enough that at most a third of it is shown.
 ///
-/// - known prefix: `sk_live_51Hc29KJ8f3ks9fQ2` → `sk_live_****9fQ2`
+/// - known prefix: `sk_live_EXAMPLEkey1239fQ2` → `sk_live_****9fQ2`
 /// - 24+ chars: first 4 and last 4 (`aB39****AbCd`)
 /// - 16–23 chars: last 4 only (`****AbCd`)
 /// - under 16 chars: `****`
@@ -43,7 +43,7 @@ String partialMask(String secret, {String? prefix}) {
 /// (space, `_ - : / . @ = ' " , ;`) are kept, and every other character —
 /// symbols and non-ASCII letters included — becomes `*` (and `*` becomes `#`).
 /// Guarantees no content character survives at its original position.
-/// Example: `sk_live_51Hc29KJ8f3ks9fQ2` -> `aa_aaaa_00aa00aa0a0aa0aa0`
+/// Example: `sk_live_EXAMPLEkey1239fQ2` -> `aa_aaaa_aabaaaaaaa0000aa0`
 String fullMask(String secret) {
   if (secret.isEmpty) return '';
 

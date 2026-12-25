@@ -5,7 +5,7 @@ const sampleCode = `
 import axios from 'axios';
 
 // Sensitive payment credentials (sample for audit demonstration)
-const STRIPE_SECRET = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
+const STRIPE_SECRET = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'; // tracecloak-ignore
 
 export async function createCharge() {
   return axios.post('https://api.stripe.com/v1/charges', {}, {

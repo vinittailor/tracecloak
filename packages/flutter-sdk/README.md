@@ -97,7 +97,7 @@ Now every `print(...)` that runs inside that zone — your code, packages, async
 
 ```dart
 // Your regular print statement:
-print('Calling Stripe API with: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+print('Calling Stripe API with: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
 
 // What appears in your IDE terminal:
 // Calling Stripe API with: sk_live_****7890
@@ -127,8 +127,8 @@ print('Calling Stripe API with: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // 
 | Mode | Example | Use Case |
 | :--- | :--- | :--- |
 | `MaskMode.partial` (Default) | `sk_live_****7890` | Keeps a known provider prefix. Other secrets show at most a third of their characters: under 16 chars → `****`, 16–23 → `****AbCd`, 24+ → `aB39****AbCd`. |
-| `MaskMode.full` | `aa_aaaa_00aa00aa0a0aa…` | Shape-preserving mask: letters → `a`/`b`, digits → `0`/`1`, separators (`_ - : / . @ =` etc.) kept, every other symbol → `*`. No content character keeps its value. For screen sharing, demos and AI prompts. |
-| `MaskMode.off` | `sk_live_51Hc29...` | Raw pass-through for controlled local debugging. |
+| `MaskMode.full` | `aa_aaaa_aabaaaaaaa000…` | Shape-preserving mask: letters → `a`/`b`, digits → `0`/`1`, separators (`_ - : / . @ =` etc.) kept, every other symbol → `*`. No content character keeps its value. For screen sharing, demos and AI prompts. |
+| `MaskMode.off` | `sk_live_EXAMPLE...` | Raw pass-through for controlled local debugging. |
 
 ### Setting or Cycling Modes
 
@@ -282,7 +282,7 @@ void main() {
 ```dart
 import 'package:tracecloak/tracecloak.dart';
 
-final stripeKey = SecureKey('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+final stripeKey = SecureKey('sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
 ```
 
 - **Safe String Interpolation:** `print('Config: $stripeKey');` prints `Config: sk_live_****7890`.
@@ -295,7 +295,7 @@ final stripeKey = SecureKey('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tra
 ### 2. AI Prompt Sanitization
 
 ```dart
-final rawContext = 'Error with token: ghp_16C7e42F292c6912E7710c838347Ae178B4a'; // tracecloak-ignore
+final rawContext = 'Error with token: ghp_EXAMPLEtokenNotReal0123456789abc8B4a'; // tracecloak-ignore
 
 // Shape-preserving zero-overlap mask
 final safePrompt = rawContext.aiSafe;
@@ -389,7 +389,7 @@ await flutterSecureStorage.write(key: 'jwt', value: userToken);
 ### Scenario 2: Stripe SDK & Payment Gateway
 
 ```dart
-final secretKey = SecureKey('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+final secretKey = SecureKey('sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
 
 TraceCloak.log('Initializing payment intent', LogLevel.info)
     .data({'customer': 'cus_123', 'key': secretKey})
@@ -446,7 +446,7 @@ setUp(TraceCloak.reset);
 test('logs are masked', () {
   final lines = <String>[];
   TraceCloak.customPrinter = lines.add;
-  TraceCloak.info('key sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+  TraceCloak.info('key sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
   expect(lines.single, contains('sk_live_****7890'));
 });
 ```

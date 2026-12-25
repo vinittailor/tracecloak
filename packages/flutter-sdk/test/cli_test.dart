@@ -22,7 +22,7 @@ void main() {
 
   test('H8 --json exits 1 when a confirmed leak is found', () async {
     File('${dir.path}/lib/a.dart').writeAsStringSync(
-        "const k = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';\n");
+        "const k = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';\n");
     final r = await _scan(dir, ['--json']);
     final report = jsonDecode(r.stdout as String) as Map<String, dynamic>;
     expect(report['confirmedLeaks'], 1);

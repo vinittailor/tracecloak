@@ -51,7 +51,7 @@ object Masker {
 
     /**
      * Full shape-preserving mask guaranteeing 0% character-level overlap for all alphanumeric characters.
-     * Example: sk_live_51Hc29KJ8f3ks9fQ2 -> aa_aaaa_00aa00aa0a0aa0aa0
+     * Example: sk_live_EXAMPLEkey1239fQ2 -> aa_aaaa_aabaaaaaaa0000aa0
      */
     fun fullMask(secret: String): String {
         if (secret.isEmpty()) return ""
