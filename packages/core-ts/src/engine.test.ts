@@ -10,12 +10,12 @@ describe('RedactionEngine Unit Tests', () => {
 
   describe('Pattern Detection', () => {
     test('redacts Stripe live secret key in logs', () => {
-      const log = 'Failed charge with key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890 status=400';
+      const log = 'Failed charge with key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890 status=400';
       const result = engine.redact(log);
 
       assert.strictEqual(result.redactedCount, 1);
       assert.ok(result.text.includes('sk_live_****7890'));
-      assert.strictEqual(result.text.includes('51Hc29KJ8f3ks9fQ2ABCDEF12'), false);
+      assert.strictEqual(result.text.includes('EXAMPLEkey1239fQ2ABCDEF12'), false);
       assert.strictEqual(result.events[0].ruleId, 'stripe-secret-key');
     });
 
@@ -30,17 +30,17 @@ describe('RedactionEngine Unit Tests', () => {
     });
 
     test('redacts GitHub Personal Access Token', () => {
-      const log = 'git push https://ghp_16C7e42F292c6912E7710c838347Ae178B4a@github.com/repo.git';
+      const log = 'git push https://ghp_EXAMPLEtokenNotReal0123456789abc8B4a@github.com/repo.git';
       const result = engine.redact(log);
 
       assert.strictEqual(result.redactedCount, 1);
       assert.ok(result.text.includes('ghp_****8B4a'));
-      assert.strictEqual(result.text.includes('16C7e42F292c6912E7710c838347Ae17'), false);
+      assert.strictEqual(result.text.includes('EXAMPLEtokenNotReal0123456789abc'), false);
       assert.strictEqual(result.events[0].ruleId, 'github-pat');
     });
 
     test('redacts Slack Bot Token', () => {
-      const log = 'Post message token: xoxb-123456789012-123456789012-abcdefghijklmnopqrstuvwx';
+      const log = 'Post message token: xoxb-123456789012-123456789012-EXAMPLEhijklmnopqrstuvwx';
       const result = engine.redact(log);
 
       assert.strictEqual(result.redactedCount, 1);
@@ -60,12 +60,12 @@ describe('RedactionEngine Unit Tests', () => {
 
     test('redacts PEM Private Key Blocks', () => {
       const key = `-----BEGIN RSA PRIVATE KEY-----
-MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
+EXAMPLEkeyNotReal4m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
 -----END RSA PRIVATE KEY-----`;
       const result = engine.redact(`Loaded certificate:\n${key}`);
 
       assert.strictEqual(result.redactedCount, 1);
-      assert.strictEqual(result.text.includes('MIIEowIBAAKCAQEA04m'), false);
+      assert.strictEqual(result.text.includes('EXAMPLEkeyNotReal4m'), false);
       assert.strictEqual(result.events[0].ruleId, 'private-key-block');
     });
 
@@ -95,7 +95,7 @@ MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
 
   describe('3-State Masking Modes & Toggling', () => {
     test('respects off mode (no redaction)', () => {
-      const log = 'Secret: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const log = 'Secret: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       const result = engine.redact(log, { mode: 'off' });
 
       assert.strictEqual(result.redactedCount, 0);
@@ -103,11 +103,11 @@ MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
     });
 
     test('respects full mode (shape-preserving mask)', () => {
-      const log = 'Key: sk_live_51Hc29KJ8f3ks9fQ2';
+      const log = 'Key: sk_live_EXAMPLEkey1239fQ2';
       const result = engine.redact(log, { mode: 'full' });
 
       assert.strictEqual(result.redactedCount, 1);
-      assert.strictEqual(result.text, 'Key: aa_aaaa_00aa00aa0a0aa0aa0');
+      assert.strictEqual(result.text, 'Key: aa_aaaa_aabaaaaaaa0000aa0');
     });
 
     test('cycles modes correctly (off -> partial -> full -> off)', () => {
@@ -163,7 +163,7 @@ MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
 
   describe('Threat Model & Zero-Custody Verification', () => {
     test('ZERO CUSTODY: events NEVER contain the raw secret string', () => {
-      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const secret = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       const result = engine.redact(`Log message with ${secret}`);
 
       for (const event of result.events) {
@@ -193,12 +193,12 @@ MIIEowIBAAKCAQEA04m29fk3j92k3fkj2039fk0239fk2039fk0293fk0293fk0293fk
 
     test('masks pass, otp, Bearer, and Google/Anthropic keys', () => {
       const log =
-        'login pass=myPass99 otp=482910 auth="Bearer shortTok" gcp=AIzaSyDummyKey1234567890abcdefghijklmno';
+        'login pass=myPass99 otp=482910 auth="Bearer shortTok" gcp=AIzaSyEXAMPLE01234567890abcdefghijklmno';
       const res = engine.redact(log);
       assert.strictEqual(res.text.includes('myPass99'), false);
       assert.strictEqual(res.text.includes('482910'), false);
       assert.strictEqual(res.text.includes('shortTok'), false);
-      assert.strictEqual(res.text.includes('AIzaSyDummyKey1234567890abcdefghijklmno'), false);
+      assert.strictEqual(res.text.includes('AIzaSyEXAMPLE01234567890abcdefghijklmno'), false);
     });
   });
 });

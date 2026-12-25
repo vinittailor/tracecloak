@@ -103,7 +103,7 @@ class TraceCloak {
   /// Sets the active masking mode:
   /// - `MaskMode.off`: No redaction (raw secret).
   /// - `MaskMode.partial`: Half mask / preview (`sk_live_****9fQ2`).
-  /// - `MaskMode.full`: Shape-preserving full mask (`aa_aaaa_00aa...`, 0% character overlap).
+  /// - `MaskMode.full`: Shape-preserving full mask (`aa_aaaa_aaba...`, 0% character overlap).
   static void setMode(MaskMode newMode) {
     mode = newMode;
   }

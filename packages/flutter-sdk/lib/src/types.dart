@@ -9,7 +9,7 @@ const bool kDebugMode = !bool.fromEnvironment('dart.vm.product');
 /// Secret masking mode enum used across TraceCloak:
 /// - [off]: No redaction (raw secret string displayed).
 /// - [partial]: Half mask / preview mode (e.g. `sk_live_****7890`).
-/// - [full]: Full shape-preserving mask guaranteeing 0% character overlap (`aa_aaaa_00aa...`).
+/// - [full]: Full shape-preserving mask guaranteeing 0% character overlap (`aa_aaaa_aaba...`).
 enum MaskMode {
   off,
   partial,

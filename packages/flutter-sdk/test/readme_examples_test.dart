@@ -32,7 +32,7 @@ void main() {
   test('Quick start: plain print inside run() is masked', () {
     TraceCloak.run(() {
       print(
-          'Calling Stripe API with: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+          'Calling Stripe API with: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
     });
     expect(printed.single, 'Calling Stripe API with: sk_live_****7890');
   });
@@ -60,21 +60,21 @@ void main() {
   test('SecureKey: interpolation, jsonEncode and structured logs stay masked',
       () {
     final stripeKey = SecureKey(
-        'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+        'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
     expect('Config: $stripeKey', 'Config: sk_live_****7890');
     expect(jsonEncode({'key': stripeKey}), '{"key":"sk_live_****7890"}');
 
     TraceCloak.log('Initializing payment intent', LogLevel.info)
         .data({'customer': 'cus_123', 'key': stripeKey}).send();
     expect(printed.single, contains('sk_live_****7890'));
-    expect(printed.single, isNot(contains('51Hc29KJ8f3ks9fQ2')));
+    expect(printed.single, isNot(contains('EXAMPLEkey1239fQ2')));
   });
 
   test('aiSafe for strings and maps', () {
     final rawContext =
-        'Error with token: ghp_16C7e42F292c6912E7710c838347Ae178B4a'; // tracecloak-ignore
+        'Error with token: ghp_EXAMPLEtokenNotReal0123456789abc8B4a'; // tracecloak-ignore
     final safePrompt = rawContext.aiSafe;
-    expect(safePrompt, isNot(contains('16C7e42F292c6912')));
+    expect(safePrompt, isNot(contains('EXAMPLEtokenNotR')));
 
     final safeData = TraceCloak.aiSafe({'password': 'hunter2', 'step': 3});
     expect(safeData.toString(), isNot(contains('hunter2')));
@@ -89,7 +89,7 @@ void main() {
 
   test('Scenario 2 output line', () {
     final secretKey = SecureKey(
-        'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+        'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
     TraceCloak.log('Initializing payment intent', LogLevel.info)
         .data({'customer': 'cus_123', 'key': secretKey}).send();
     expect(printed.single,
@@ -105,13 +105,13 @@ void main() {
     final lines = <String>[];
     TraceCloak.customPrinter = lines.add;
     TraceCloak.info(
-        'key sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+        'key sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
     expect(lines.single, contains('sk_live_****7890'));
   });
 
   test('Login response scenario: JSON string with tokens is masked', () {
     const body =
-        '{"userId": 1024, "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDI0In0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c", '
+        '{"userId": 1024, "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDI0In0.EXAMPLEJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c", '
         '"refreshToken": "aB39xK7mQ2vL5pT8wR1yU4zE6nJ0sAbCd"}';
     TraceCloak.run(() => print('User logged in successfully: $body'));
     expect(printed.single,

@@ -6,28 +6,28 @@ void main() {
     setUp(SecureLog.reset);
 
     test('SecureLog.mask in partial mode', () {
-      final secret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      final secret = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       final masked = SecureLog.mask(secret, overrideMode: MaskMode.partial);
       expect(masked.startsWith('sk_live_****'), isTrue);
       expect(masked.endsWith('7890'), isTrue);
-      expect(masked.contains('51Hc29KJ8f3ks9fQ2ABCDEF12'), isFalse);
+      expect(masked.contains('EXAMPLEkey1239fQ2ABCDEF12'), isFalse);
     });
 
     test('SecureLog.mask in full mode guarantees zero character overlap', () {
-      final secret = 'sk_live_51Hc29KJ8f3ks9fQ2';
+      final secret = 'sk_live_EXAMPLEkey1239fQ2';
       final masked = SecureLog.mask(secret, overrideMode: MaskMode.full);
-      expect(masked, equals('aa_aaaa_00aa00aa0a0aa0aa0'));
+      expect(masked, equals('aa_aaaa_aabaaaaaaa0000aa0'));
       expect(verifyZeroCharacterOverlap(secret, masked), isTrue);
     });
 
     test('SecureLog.redact removes live secrets from log messages', () {
       final log =
-          'Payment key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890 for AWS AKIAIOSFODNN7EXAMPLE';
+          'Payment key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890 for AWS AKIAIOSFODNN7EXAMPLE';
       final redacted = SecureLog.redact(log);
 
       expect(redacted.contains('sk_live_****7890'), isTrue);
       expect(redacted.contains('AKIA****MPLE'), isTrue);
-      expect(redacted.contains('51Hc29KJ8f3ks9fQ2ABCDEF12'), isFalse);
+      expect(redacted.contains('EXAMPLEkey1239fQ2ABCDEF12'), isFalse);
       expect(redacted.contains('IOSFODNN7EXA'), isFalse);
     });
 
@@ -37,11 +37,11 @@ void main() {
       SecureLog.customPrinter = (msg) => captured.add(msg);
 
       SecureLog.print(
-          'Connecting to https://ghp_16C7e42F292c6912E7710c838347Ae178B4a@github.com');
+          'Connecting to https://ghp_EXAMPLEtokenNotReal0123456789abc8B4a@github.com');
 
       expect(captured.length, equals(1));
       expect(captured[0].contains('ghp_****8B4a'), isTrue);
-      expect(captured[0].contains('16C7e42F292c6912E7710c838347Ae17'), isFalse);
+      expect(captured[0].contains('EXAMPLEtokenNotReal0123456789abc'), isFalse);
     });
 
     test('exactMatches redaction', () {
@@ -58,7 +58,7 @@ void main() {
 
       SecureLog.info('User action event', metadata: {
         'userId': 42,
-        'token': 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890',
+        'token': 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890',
         'details': {
           'awsKey': 'AKIAIOSFODNN7EXAMPLE',
           'environment': 'staging',
@@ -68,7 +68,7 @@ void main() {
       expect(captured.length, equals(1));
       expect(captured[0].contains('sk_live_****7890'), isTrue);
       expect(captured[0].contains('AKIA****MPLE'), isTrue);
-      expect(captured[0].contains('51Hc29KJ8f3ks9fQ2'), isFalse);
+      expect(captured[0].contains('EXAMPLEkey1239fQ2'), isFalse);
       expect(captured[0].contains('IOSFODNN7EXA'), isFalse);
       expect(captured[0].contains('staging'), isTrue);
     });
@@ -90,14 +90,14 @@ void main() {
       final events = <RedactionEvent>[];
       SecureLog.onRedacted = (evt) => events.add(evt);
 
-      SecureLog.redact('Stripe key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+      SecureLog.redact('Stripe key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
 
       expect(events.isNotEmpty, isTrue);
       final first = events.first;
       expect(first.ruleName, equals('Stripe Live Secret Key'));
       expect(first.category, equals('payment'));
       expect(first.maskedPreview.contains('sk_live_****7890'), isTrue);
-      expect(first.maskedPreview.contains('51Hc29KJ8f3ks9fQ2'), isFalse);
+      expect(first.maskedPreview.contains('EXAMPLEkey1239fQ2'), isFalse);
       SecureLog.onRedacted = null;
     });
   });

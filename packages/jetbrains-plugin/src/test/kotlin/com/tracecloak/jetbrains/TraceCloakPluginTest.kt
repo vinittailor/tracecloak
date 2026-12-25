@@ -9,7 +9,7 @@ class TraceCloakPluginTest {
 
     @Test
     fun `partialMask and fullMask preserve zero character overlap`() {
-        val secret = "sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890" // tracecloak-ignore
+        val secret = "sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890" // tracecloak-ignore
         val partial = Masker.partialMask(secret, "sk_live_")
         assertEquals("sk_live_****7890", partial)
 
@@ -24,7 +24,7 @@ class TraceCloakPluginTest {
         engine.addSensitiveKeys(listOf("xyz_key", "mpin"))
 
         val input = """
-            stripe=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890 // tracecloak-ignore
+            stripe=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890 // tracecloak-ignore
             pass=mySecretPass99 otp=482910
             {"xyz_key": "keyss here", "mpin": "4321"}
         """.trimIndent()
@@ -58,25 +58,25 @@ class TraceCloakPluginTest {
     @Test
     fun `scanForConfirmedSecrets skips lockfiles, env files, IDE metadata, and tracecloak-ignore comments`() {
         assertTrue(
-            RedactionEngine.scanForConfirmedSecrets("sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", "pnpm-lock.yaml") // tracecloak-ignore
+            RedactionEngine.scanForConfirmedSecrets("sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890", "pnpm-lock.yaml") // tracecloak-ignore
                 .isEmpty()
         )
         assertTrue(
-            RedactionEngine.scanForConfirmedSecrets("STRIPE=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", ".env.local") // tracecloak-ignore
+            RedactionEngine.scanForConfirmedSecrets("STRIPE=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890", ".env.local") // tracecloak-ignore
                 .isEmpty()
         )
         assertTrue(
-            RedactionEngine.scanForConfirmedSecrets("sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", "mobile/.idea/workspace.xml") // tracecloak-ignore
+            RedactionEngine.scanForConfirmedSecrets("sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890", "mobile/.idea/workspace.xml") // tracecloak-ignore
                 .isEmpty()
         )
         assertTrue(
-            RedactionEngine.scanForConfirmedSecrets("sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890", "admin/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist") // tracecloak-ignore
+            RedactionEngine.scanForConfirmedSecrets("sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890", "admin/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist") // tracecloak-ignore
                 .isEmpty()
         )
 
         val code = """
-            const a = "sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890"; // tracecloak-ignore
-            const b = "ghp_" + "16C7e42F292c6912E7710c838347Ae178B4a";
+            const a = "sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890"; // tracecloak-ignore
+            const b = "ghp_" + "EXAMPLEtokenNotReal0123456789abc8B4a";
         """.trimIndent()
         val findings = RedactionEngine.scanForConfirmedSecrets(code.replace("\" + \"", ""), "app.ts")
         assertEquals(1, findings.size)

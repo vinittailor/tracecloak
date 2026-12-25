@@ -16,8 +16,8 @@
 
 ## Masking Modes
 
-- **Partial Preview:** `sk_live_51Hc29KJ8f3ks9fQ2` → `sk_live_****9fQ2`
-- **Full Shape-Preserving Mask:** `sk_live_51Hc29KJ8f3ks9fQ2` → `aa_aaaa_00aa00aa0a0aa0aa0`
+- **Partial Preview:** `sk_live_EXAMPLEkey1239fQ2` → `sk_live_****9fQ2`
+- **Full Shape-Preserving Mask:** `sk_live_EXAMPLEkey1239fQ2` → `aa_aaaa_aabaaaaaaa0000aa0`
 
 ---
 

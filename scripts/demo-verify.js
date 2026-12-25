@@ -8,7 +8,7 @@ console.log('====================================================\n');
 // 1. Redaction Engine & Pattern Matching
 console.log('--- 1. Real-Time Redaction Engine ---');
 const engine = new RedactionEngine();
-const sampleLog = 'Connecting to Stripe: sk_live_51OzTestApiKey000000000000009fQ2 and GitHub: ghp_1234567890abcdefghijklmnopqrstuvwx'; // tracecloak-ignore
+const sampleLog = 'Connecting to Stripe: sk_live_EXAMPLEApiKey0000000000000009fQ2 and GitHub: ghp_EXAMPLE890abcdefghijklmnopqrstuvwx'; // tracecloak-ignore
 console.log('[Original Log]:\n ', sampleLog);
 
 engine.setMode('partial');
@@ -19,7 +19,7 @@ const fullRedacted = engine.redact(sampleLog).text;
 console.log('\n[Full Shape-Preserving Mask Redacted]:\n ', fullRedacted);
 
 // Zero Overlap Check
-const rawStripe = 'sk_live_51OzTestApiKey000000000000009fQ2'; // tracecloak-ignore
+const rawStripe = 'sk_live_EXAMPLEApiKey0000000000000009fQ2'; // tracecloak-ignore
 const maskedStripe = fullMask(rawStripe);
 const zeroOverlap = verifyZeroCharacterOverlap(rawStripe, maskedStripe);
 console.log(`\n[Zero-Overlap Check]: Raw: ${rawStripe} -> Masked: ${maskedStripe}`);
@@ -28,8 +28,8 @@ console.log(`Payload character overlap verification: ${zeroOverlap ? '✅ PASSED
 // 2. Static Code Audit & CWE-798
 console.log('\n--- 2. Static Audit & CWE-798 Detection ---');
 const sampleCode = `
-const stripeSecret = "sk_live_51OzTestApiKey000000000000009fQ2"; // tracecloak-ignore
-const config = { token: "ghp_1234567890abcdefghijklmnopqrstuvwx" }; // tracecloak-ignore
+const stripeSecret = "sk_live_EXAMPLEApiKey0000000000000009fQ2"; // tracecloak-ignore
+const config = { token: "ghp_EXAMPLE890abcdefghijklmnopqrstuvwx" }; // tracecloak-ignore
 `;
 const findings = scanTextForSecrets(sampleCode, 'demo.ts');
 console.log(`Found ${findings.length} hardcoded credential(s):`);

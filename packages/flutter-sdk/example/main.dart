@@ -17,7 +17,7 @@ void main() {
   // ----------------------------------------------------------------------
   print('--- 1. Three Masking Modes (Off, Half/Partial, Full) ---');
   const sampleKey =
-      'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
+      'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'; // tracecloak-ignore
 
   TraceCloak.setMode(MaskMode.off);
   print(
@@ -52,7 +52,7 @@ void main() {
     method: 'POST',
     headers: {
       'Authorization':
-          'Bearer sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890', // tracecloak-ignore
+          'Bearer sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890', // tracecloak-ignore
       'X-Api-Key': 'AKIAIOSFODNN7EXAMPLE', // tracecloak-ignore
       'Content-Type': 'application/json',
     },
@@ -62,7 +62,7 @@ void main() {
     data: {
       'customerEmail': 'dev@example.com',
       'cardSecret':
-          'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890', // tracecloak-ignore
+          'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890', // tracecloak-ignore
     },
   );
 
@@ -77,7 +77,7 @@ void main() {
   TraceCloak.run(() {
     // Normal standard print() calls anywhere in your app:
     print(
-        'Standard print: Calling Stripe with sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'); // tracecloak-ignore
+        'Standard print: Calling Stripe with sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'); // tracecloak-ignore
   });
 
   // ----------------------------------------------------------------------
@@ -86,7 +86,7 @@ void main() {
   print(
       '\n--- 4. Native Dart String Extensions (.halfMasked / .fullMasked) ---');
   const userToken =
-      'ghp_16C7e42F292c6912E7710c838347Ae178B4a'; // tracecloak-ignore
+      'ghp_EXAMPLEtokenNotReal0123456789abc8B4a'; // tracecloak-ignore
   print('Half mask (preview):    ${userToken.halfMasked}');
   print('Full mask (0% overlap): ${userToken.fullMasked}');
   print('Text redacted:          ${"Logged in with $userToken".redacted}');
@@ -97,7 +97,7 @@ void main() {
   print('\n--- 5. Fluent Structured Logging with Metadata ---');
   TraceCloak.log('Payment processed', LogLevel.info).tag('BILLING').data({
     'amount': 99.00,
-    'secret': 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890', // tracecloak-ignore
+    'secret': 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890', // tracecloak-ignore
   }).send();
 
   print('\n========================================================');

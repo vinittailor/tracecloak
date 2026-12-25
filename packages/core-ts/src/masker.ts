@@ -10,7 +10,7 @@ export interface MaskOptions {
 
 /**
  * Partial mask: keeps identifiable prefix and last few characters for disambiguation.
- * Example: `sk_live_51Hc29KJ8f3ks9fQ2` -> `sk_live_****9fQ2`
+ * Example: `sk_live_EXAMPLEkey1239fQ2` -> `sk_live_****9fQ2`
  */
 export function partialMask(secret: string, options: MaskOptions = {}): string {
   if (!secret) return '';
@@ -52,7 +52,7 @@ export function partialMask(secret: string, options: MaskOptions = {}): string {
  * Full shape-preserving mask:
  * Letters and digits replaced by class placeholders ('a'/'0'), separators kept.
  * Guarantees zero character overlap for all secret payload characters.
- * Example: `sk_live_51Hc29KJ8f3ks9fQ2` -> `aa_aaaa_00aa00aa0a0aa0aa0`
+ * Example: `sk_live_EXAMPLEkey1239fQ2` -> `aa_aaaa_aabaaaaaaa0000aa0`
  */
 export function fullMask(secret: string): string {
   if (!secret) return '';

@@ -8,7 +8,7 @@ describe('Audit Layer Unit Tests', () => {
     test('detects hardcoded Stripe secret key with CWE-798 tag and confirmed confidence', () => {
       const code = `
 import stripe from 'stripe';
-const stripeClient = stripe('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
+const stripeClient = stripe('sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
       `;
 
       const diags = scanTextForSecrets(code, 'src/payment.ts');
@@ -23,7 +23,7 @@ const stripeClient = stripe('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
     });
 
     test('distinguishes between confirmed pattern match and entropy-flagged token', () => {
-      const confirmedCode = 'const key = "ghp_16C7e42F292c6912E7710c838347Ae178B4a";';
+      const confirmedCode = 'const key = "ghp_EXAMPLEtokenNotReal0123456789abc8B4a";';
       const confirmedDiags = scanTextForSecrets(confirmedCode, 'src/api.ts');
       assert.strictEqual(confirmedDiags[0].confidence, 'confirmed');
 
@@ -35,7 +35,7 @@ const stripeClient = stripe('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
 
     test('respects inline tracecloak-ignore comment', () => {
       const code = `
-const apiKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
+const apiKey = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'; // tracecloak-ignore
       `;
 
       const diags = scanTextForSecrets(code, 'src/test.ts');
@@ -43,7 +43,7 @@ const apiKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
     });
 
     test('respects false-positive allowlist option', () => {
-      const secret = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const secret = 'sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       const code = `const key = '${secret}';`;
 
       const diags = scanTextForSecrets(code, 'src/api.ts', {
@@ -53,7 +53,7 @@ const apiKey = 'sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'; // tracecloak-ignore
     });
 
     test('skips configuration and build artifact files', () => {
-      const code = 'SECRET_KEY=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890';
+      const code = 'SECRET_KEY=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';
       assert.strictEqual(scanTextForSecrets(code, '.env').length, 0);
       assert.strictEqual(scanTextForSecrets(code, '.env.local').length, 0);
       assert.strictEqual(scanTextForSecrets(code, 'bundle.min.js').length, 0);
@@ -100,7 +100,7 @@ index 0000000..abcdef1 100644
 @@ -0,0 +1,5 @@
 +// Initialize Stripe client
 +const stripe = require('stripe');
-+const client = stripe('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890');
++const client = stripe('sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890');
 +module.exports = client;
       `;
 
@@ -115,7 +115,7 @@ index 0000000..abcdef1 100644
       assert.ok(findings[0].preview.startsWith('sk_live_****'));
 
       // Zero custody check on GitFinding
-      assert.strictEqual(JSON.stringify(findings[0]).includes('51Hc29KJ8f3ks9fQ2ABCDEF12'), false);
+      assert.strictEqual(JSON.stringify(findings[0]).includes('EXAMPLEkey1239fQ2ABCDEF12'), false);
     });
   });
 });

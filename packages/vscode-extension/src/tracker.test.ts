@@ -19,7 +19,7 @@ describe('TraceCloakDebugTracker DAP Output Interception Tests', () => {
       event: 'output',
       body: {
         category: 'stdout',
-        output: 'Transaction failed with key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890\n',
+        output: 'Transaction failed with key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890\n',
       },
     };
 
@@ -27,7 +27,7 @@ describe('TraceCloakDebugTracker DAP Output Interception Tests', () => {
 
     // Verify in-place mutation of message.body.output
     assert.strictEqual(
-      dapMessage.body.output.includes('51Hc29KJ8f3ks9fQ2ABCDEF12'),
+      dapMessage.body.output.includes('EXAMPLEkey1239fQ2ABCDEF12'),
       false,
       'Raw secret must not remain in output event'
     );
@@ -46,13 +46,13 @@ describe('TraceCloakDebugTracker DAP Output Interception Tests', () => {
       event: 'output',
       body: {
         category: 'stdout',
-        output: 'Stripe: sk_live_51Hc29KJ8f3ks9fQ2\n',
+        output: 'Stripe: sk_live_EXAMPLEkey1239fQ2\n',
       },
     };
 
     tracker.onDidSendMessage(dapMessage);
 
-    assert.strictEqual(dapMessage.body.output, 'Stripe: aa_aaaa_00aa00aa0a0aa0aa0\n');
+    assert.strictEqual(dapMessage.body.output, 'Stripe: aa_aaaa_aabaaaaaaa0000aa0\n');
   });
 
   test('does not modify non-output DAP events (e.g. stopped, initialized)', () => {
@@ -83,7 +83,7 @@ describe('TraceCloakDebugTracker DAP Output Interception Tests', () => {
       event: 'output',
       body: {
         category: 'stdout',
-        output: 'Secret key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890\n',
+        output: 'Secret key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890\n',
       },
     };
 
@@ -91,7 +91,7 @@ describe('TraceCloakDebugTracker DAP Output Interception Tests', () => {
 
     assert.strictEqual(
       dapMessage.body.output,
-      'Secret key: sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890\n'
+      'Secret key: sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890\n'
     );
   });
 });

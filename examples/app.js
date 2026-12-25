@@ -1,8 +1,8 @@
 // Sample application to verify TraceCloak in Antigravity IDE
 // Notice the red squiggly line under the hardcoded Stripe key below (CWE-798 diagnostic):
 
-const stripeSecretKey = "sk_live_51OzTestApiKey000000000000009fQ2";
-const githubToken = "ghp_1234567890abcdefghijklmnopqrstuvwx";
+const stripeSecretKey = "sk_live_EXAMPLEApiKey0000000000000009fQ2";
+const githubToken = "ghp_EXAMPLE890abcdefghijklmnopqrstuvwx";
 
 console.log("Connecting to Stripe with key:", stripeSecretKey);
 console.log("Connecting to GitHub with token:", githubToken);

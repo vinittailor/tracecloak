@@ -9,7 +9,7 @@ describe('TraceCloak CodeActionProvider Tests', () => {
   test('provides QuickFix actions for TraceCloak diagnostics', () => {
     const mockDocument: any = {
       fileName: 'src/payment.ts',
-      lineAt: () => ({ text: 'const key = "sk_live_123456789012345678901234";' }),
+      lineAt: () => ({ text: 'const key = "sk_live_EXAMPLE89012345678901234";' }),
     };
 
     const mockRange: any = {
@@ -37,7 +37,7 @@ describe('TraceCloak CodeActionProvider Tests', () => {
       preview: 'sk_live_****1234',
       variableName: 'stripeKey',
       suggestedEnvKey: 'STRIPE_SECRET_KEY',
-      raw: 'sk_live_123456789012345678901234',
+      raw: 'sk_live_EXAMPLE89012345678901234',
     });
 
     const mockContext: any = {

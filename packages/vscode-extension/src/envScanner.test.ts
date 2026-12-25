@@ -7,13 +7,13 @@ describe('Environment Secret Scanner Tests', () => {
     const envContent = `
 # Database configuration
 DATABASE_URL="postgres://admin:secretPass@localhost:5432/db"
-STRIPE_KEY=sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890
+STRIPE_KEY=sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890
 SHORT=12
     `;
 
     const secrets = parseSecretValuesFromContent(envContent, '.env');
     assert.ok(secrets.includes('postgres://admin:secretPass@localhost:5432/db'));
-    assert.ok(secrets.includes('sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890'));
+    assert.ok(secrets.includes('sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890'));
     assert.strictEqual(secrets.includes('12'), false); // filtered short
   });
 

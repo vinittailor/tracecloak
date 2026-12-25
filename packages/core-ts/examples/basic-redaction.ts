@@ -12,7 +12,7 @@ const engine = new RedactionEngine({
 engine.addExactMatches(['SUPER_SECRET_INTERNAL_TOKEN_XYZ']);
 
 // 3. Redact debug log strings in partial preview mode
-const rawLog = 'Connecting to Stripe sk_live_51Hc29KJ8f3ks9fQ2ABCDEF1234567890 with token SUPER_SECRET_INTERNAL_TOKEN_XYZ'; // tracecloak-ignore
+const rawLog = 'Connecting to Stripe sk_live_EXAMPLEkey1239fQ2ABCDEF1234567890 with token SUPER_SECRET_INTERNAL_TOKEN_XYZ'; // tracecloak-ignore
 const partialResult = engine.redact(rawLog);
 
 console.log('--- Partial Mode ---');
@@ -21,7 +21,7 @@ console.log('Redacted:', partialResult.text);
 
 // 4. Cycle to full shape-preserving mask mode (zero character overlap)
 engine.setMode('full');
-const fullResult = engine.redact('API Key: sk_live_51Hc29KJ8f3ks9fQ2'); // tracecloak-ignore
+const fullResult = engine.redact('API Key: sk_live_EXAMPLEkey1239fQ2'); // tracecloak-ignore
 
 console.log('\n--- Full Mode ---');
 console.log('Redacted:', fullResult.text);
