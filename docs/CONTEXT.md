@@ -20,7 +20,7 @@
   - pnpm workspace linking `@tracecloak/core`, `@tracecloak/console`, `@tracecloak/node-sdk`, and `tracecloak` (VS Code extension).
   - Standalone Dart package in `/packages/flutter-sdk/`.
   - Standalone Kotlin/Gradle plugin in `/packages/jetbrains-plugin/`.
-  - **Private Monorepo Remote (`origin`):** `https://github.com/vinittailor/tracecloak.git` (Private: Full repository backed up).
+  - **Monorepo Remote (`origin`):** `https://github.com/vinittailor/tracecloak.git` (public since 2026-12-24).
   - **Public Flutter SDK Remote (`flutter-public`):** `https://github.com/vinittailor/tracecloak_flutter.git` (Public: Isolated subtree push for pub.dev).
 
 - **Canonical Rules Definition (`/rules/`):**
@@ -134,7 +134,7 @@
 ## 4. Deployment & Distribution Infrastructure
 
 - **Dual-Repository Architecture:**
-  - **Private Monorepo (`origin`):** `https://github.com/vinittailor/tracecloak.git`
+  - **Monorepo (`origin`, public since 2026-12-24):** `https://github.com/vinittailor/tracecloak.git`
     - Contains full monorepo: core TypeScript engine, VS Code extension, JetBrains plugin, local console dashboard, scripts, and internal CI tools.
     - Remote branch: `main`. Sync command: `git push origin main`.
   - **Public Flutter SDK (`flutter-public`):** `https://github.com/vinittailor/tracecloak_flutter.git`
@@ -167,7 +167,7 @@
 
 - **npm status:** `@tracecloak/core`, `@tracecloak/node-sdk`, `@tracecloak/console` **0.1.0 published 2026-12-03** (public, npm org `tracecloak`, owner `vinittailor`). Verified from a clean folder: `npx -y @tracecloak/core run --mode=full -- <cmd>` masks stdout/stderr; `@tracecloak/node-sdk` depends on `@tracecloak/core@0.1.0`. Unscoped `tracecloak` on npm is not taken by us. No provenance (private monorepo).
   - Release procedure: account 2FA is a security key only (no TOTP), and `pnpm publish` fails with `ERR_PNPM_OTP_SECOND_CHALLENGE`. Working path: `pnpm run build && pnpm pack` per package (rewrites `workspace:*`), then `npm publish <tgz> --access public --auth-type=web` with npm ≥ 10 and approve in the browser. Publish core first. New scoped packages took ~1–3 min to stop returning 404.
-  - Known gap: the TS Stripe rules need 24+ chars after `sk_live_`, while the Dart package uses gitleaks' `{10,99}`, so short demo keys such as `sk_live_51Hc29KJ8f3ks9fQ2` are not rule-matched by `tracecloak run`. Part of the open question on porting flutter-sdk rule fixes to `@tracecloak/core`.
+  - Known gap: the TS Stripe rules need 24+ chars after `sk_live_`, while the Dart package uses gitleaks' `{10,99}`, so short demo keys such as `sk_live_EXAMPLEkey1239fQ2` are not rule-matched by `tracecloak run`. Part of the open question on porting flutter-sdk rule fixes to `@tracecloak/core`.
 
 - **Open questions:**
   - ~~Separate `tracecloak_dio` package?~~ Decided 2026-11-21: no — the Dio interceptor stays in `tracecloak`.

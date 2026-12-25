@@ -56,7 +56,7 @@
 
 - **Status:** Accepted
 - **Decision:** In full mask mode, map letters to `a` (or `b` if original char was `a` or `A`) and digits to `0` (or `1` if original char was `0`), while preserving punctuation/separators.
-- **Rationale:** Satisfies the brief's shape-preserving requirement (`sk_live_51Hc29KJ8f3ks9fQ2` → `aa_aaaa_00aa00aa0a0aa0aa0`) while providing an airtight mathematical guarantee that no alphanumeric character in the raw secret survives at the same position ($raw[i] \neq masked[i]$).
+- **Rationale:** Satisfies the brief's shape-preserving requirement (`sk_live_EXAMPLEkey1239fQ2` → `aa_aaaa_aabaaaaaaa0000aa0`) while providing an airtight mathematical guarantee that no alphanumeric character in the raw secret survives at the same position ($raw[i] \neq masked[i]$).
 
 ---
 
@@ -413,3 +413,17 @@
 - **Decision:** Keep the original icon's shape and replace its look: flat indigo rings with one-hue light and shadow, graphite tile, amber `****` field, no multi-colour gradient or glow. Wordmark in Outfit Bold, two tones ("Trace" / "Cloak"), tagline "Airtight Logs for Vibe Coding" kept. Files are replaced under their existing names so README links and package manifests need no change. A simplified icon (no bits, no keyhole) is used at 40 px and below, including the JetBrains plugin icon and the favicon.
 - **Rationale:** The maintainer tried several new concepts (masked line, eye, wordmark-only, symbol system) and rejected them; the existing funnel shape carries recognition. The neon gradient read as AI-generated and blurred at small sizes. The JetBrains icon was a base64 PNG inside an SVG, which scales badly; it is now a true vector.
 - **Not changed:** `brand/social/` images already posted publicly.
+
+## 2026-12-24 — Branching and Release Workflow
+
+- **Status:** Accepted.
+- **Decision:** Adopt `docs/GIT_WORKFLOW.md`: `main` always releasable; short-lived `<type>/<name>` branches merged by pull request after the `Tests` workflow passes; Conventional Commits with package scopes; `release/<version>` branches for publishing, with fixes landing on `main` first and cherry-picked; the `tracecloak_flutter` mirror pushed only from a tested release branch right before `dart pub publish`. Release tags start with 0.1.5, now that the repo is public.
+- **Rationale:** Until now every commit went straight to `main`, so an unfinished change could reach a release. The rules follow Flutter, VS Code and Kubernetes, reduced to what one maintainer with a monorepo and a public Flutter mirror needs. Phased releases (0.1.5, then 0.2) need a place for work that is not proven yet.
+
+## 2026-12-24 — Monorepo Made Public
+
+- **Status:** Accepted.
+- **Decision:** `github.com/vinittailor/tracecloak` is public.
+- **Rationale:** People can read the code of a security tool before trusting it, and GitHub Actions is free for public repositories.
+- **Checked the same day:** a pattern scan of the full git history (AWS, GitHub, Stripe, npm, Google, Slack, OpenAI/Anthropic keys and private key blocks) found only documentation examples and made-up test values. No `.env`, keystore or signing files were ever committed.
+- **Consequence:** `docs/` is public too. Keep personal details and unreleased plans out of it.
