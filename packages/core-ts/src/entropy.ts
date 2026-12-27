@@ -40,6 +40,20 @@ export function isBase64String(str: string): boolean {
   return /^[0-9a-zA-Z+/=_-]+$/.test(str);
 }
 
+// A passphrase looks like a name, so names are only trusted away from these keys.
+const SECRET_KEY_CONTEXT =
+  /(?:secret|api[_-]?key|token|auth|password|pwd|credential|private[_-]?key)["']?\s*[:=]/i;
+
+/**
+ * Checks for names made of words joined by `-` or `_`, such as
+ * `TraceCloak-Agent-Build-Brief` or `User_Profile_Card`. A digit in any part
+ * makes it a candidate secret again.
+ */
+export function isWordJoinedIdentifier(token: string): boolean {
+  const parts = token.split(/[-_]/);
+  return parts.length >= 2 && parts.every((p) => /^(?:[A-Z][a-z]+|[a-z]+|[A-Z]{2,})(?:[A-Z][a-z]+)*$/.test(p));
+}
+
 /**
  * Determines whether a string qualifies as high entropy.
  * Default thresholds:
@@ -61,6 +75,7 @@ export function isHighEntropyToken(
   if (/^(?:[A-Z]{1,5}[a-z]+){2,}[A-Z]?$/.test(token)) return false; // PascalCase / class / plist identifiers
   if (/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(token)) return false; // kebab-case identifiers / CLI flags
   if (/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/.test(token)) return false; // UPPER_SNAKE_CASE constants
+  if (isWordJoinedIdentifier(token) && !SECRET_KEY_CONTEXT.test(contextPrefix)) return false; // Pascal-Kebab / Pascal_Snake names
   if (!/^[^=]+={0,2}$/.test(token)) return false; // '=' is only valid as trailing Base64 padding
   if (/--$/.test(contextPrefix)) return false; // CLI --flag-name
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {

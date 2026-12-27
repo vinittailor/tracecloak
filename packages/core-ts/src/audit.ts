@@ -19,6 +19,10 @@ export interface AuditDiagnostic {
   raw: string; // Transient in-memory reference during audit pass only
 }
 
+// Stripe test keys are masked in logs, but placeholders such as
+// `sk_test_yourkeyhere` are common in code and must not block a commit.
+const AUDIT_RULES = DEFAULT_RULES.filter((r) => !r.logOnly && r.id !== 'stripe-test-key');
+
 export interface AuditScanOptions {
   rules?: SecretRule[];
   allowlist?: string[];
@@ -95,7 +99,7 @@ export function scanTextForSecrets(
   const lines = text.split(/\r?\n/);
   const diagnostics: AuditDiagnostic[] = [];
 
-  const rulesToUse = options.rules ?? DEFAULT_RULES.filter((r) => !r.logOnly);
+  const rulesToUse = options.rules ?? AUDIT_RULES;
   const compiled = rulesToUse.map(compileRule);
 
   // Line-by-line scanning to track line and character indices accurately
@@ -123,7 +127,7 @@ export function scanTextForSecrets(
 
         // If rule has capture group 1 (e.g. inside quotes), point to the secret value
         if (match[1] !== undefined) {
-          const groupOffset = match[0].indexOf(match[1]);
+          const groupOffset = match[0].lastIndexOf(match[1]);
           if (groupOffset !== -1) {
             charIdx += groupOffset;
             secretVal = match[1];

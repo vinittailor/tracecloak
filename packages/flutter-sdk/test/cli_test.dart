@@ -42,4 +42,11 @@ void main() {
     expect(json.exitCode, 0, reason: '${json.stdout}');
     expect((jsonDecode(json.stdout as String) as Map)['confirmedLeaks'], 0);
   });
+
+  test('a Stripe publishable key does not fail the scan', () async {
+    File('${dir.path}/lib/a.dart').writeAsStringSync(
+        "const k = 'pk_live_EXAMPLEkey1239fQ2ABCDEF1234567890';\n");
+    final r = await _scan(dir, ['--json']);
+    expect(r.exitCode, 0, reason: '${r.stdout}');
+  });
 }

@@ -28,6 +28,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fails when a generated rule file no longer matches rules/default-rules.json
+      - run: pnpm test:rules
       - run: pnpm build
       - run: pnpm test
 

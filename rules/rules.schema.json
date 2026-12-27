@@ -24,8 +24,22 @@
           "confidence": { "type": "string", "enum": ["confirmed", "heuristic", "entropy"] },
           "cwe": { "type": "string" },
           "regex": { "type": "string" },
-          "flags": { "type": "string" },
+          "flags": { "type": "string", "enum": ["i"] },
           "prefix": { "type": "string" },
+          "logOnly": {
+            "type": "boolean",
+            "description": "Used to redact logs, never reported when scanning source code"
+          },
+          "dialects": {
+            "type": "object",
+            "description": "Pattern that replaces regex for one language only",
+            "additionalProperties": false,
+            "properties": {
+              "ts": { "type": "string" },
+              "dart": { "type": "string" },
+              "kotlin": { "type": "string" }
+            }
+          },
           "examples": {
             "type": "object",
             "properties": {

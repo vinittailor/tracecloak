@@ -10,7 +10,9 @@
   "scripts": {
     "build": "pnpm --filter ./packages/* run build",
     "test": "pnpm --filter ./packages/* run test",
-    "test:all": "pnpm build && pnpm test && cd packages/flutter-sdk && dart test",
+    "gen:rules": "node scripts/gen-rules.mjs",
+    "test:rules": "node scripts/gen-rules.mjs --check && node --test scripts/rules-master.test.mjs scripts/gen-rules.test.mjs",
+    "test:all": "pnpm test:rules && pnpm build && pnpm test && cd packages/flutter-sdk && dart test",
     "lint": "pnpm --filter ./packages/* run lint",
     "console": "node scripts/start-console.js"
   },

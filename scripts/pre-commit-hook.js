@@ -46,6 +46,7 @@ function runPreCommit() {
         currentFile.includes('.test.') ||
         currentFile.endsWith('_test.dart') ||
         currentFile.startsWith('rules/') ||
+        currentFile.endsWith('/test-vectors.json') ||
         currentFile.endsWith('.md') ||
         currentFile.endsWith('.lock') ||
         currentFile === 'pnpm-lock.yaml' ||

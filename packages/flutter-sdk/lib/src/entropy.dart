@@ -36,6 +36,14 @@ final RegExp _camelIdentifier =
     RegExp(r'^[a-z]*(?:[A-Z][a-z]{2,})+[0-9]{0,4}$');
 final RegExp _snakeIdentifier =
     RegExp(r'^(?:[a-z]+(?:_[a-z0-9]+)+|[A-Z]+(?:_[A-Z0-9]+)+)$');
+final RegExp _wordSeparator = RegExp(r'[-_]');
+final RegExp _wordPart =
+    RegExp(r'^(?:[A-Z][a-z]+|[a-z]+|[A-Z]{2,})(?:[A-Z][a-z]+)*$');
+// A passphrase looks like a name, so names are only trusted away from these keys.
+final RegExp _secretKeyContext = RegExp(
+  r'''(?:secret|api[_-]?key|token|auth|password|pwd|credential|private[_-]?key)["']?\s*[:=]''',
+  caseSensitive: false,
+);
 final RegExp _secretKeywordContext = RegExp(
   r'(?:secret|api[_-]?key|token|auth|password|pwd|credential|private[_-]?key)\s*[:=]',
   caseSensitive: false,
@@ -48,6 +56,14 @@ final RegExp _dataUrlContext =
 bool isHexString(String str) => _hex.hasMatch(str);
 
 bool isBase64String(String str) => _base64.hasMatch(str);
+
+/// Checks for names made of words joined by `-` or `_`, such as
+/// `TraceCloak-Agent-Build-Brief` or `User_Profile_Card`. A digit in any part
+/// makes it a candidate secret again.
+bool isWordJoinedIdentifier(String token) {
+  final parts = token.split(_wordSeparator);
+  return parts.length >= 2 && parts.every(_wordPart.hasMatch);
+}
 
 /// Determines whether a candidate token qualifies as a high-entropy secret.
 bool isHighEntropyToken(
@@ -65,7 +81,10 @@ bool isHighEntropyToken(
   if (_lowerWord.hasMatch(token)) return false;
 
   // Filter out source identifiers (class, variable and package names)
-  if (_camelIdentifier.hasMatch(token) || _snakeIdentifier.hasMatch(token)) {
+  if (_camelIdentifier.hasMatch(token) ||
+      _snakeIdentifier.hasMatch(token) ||
+      (isWordJoinedIdentifier(token) &&
+          !_secretKeyContext.hasMatch(contextPrefix))) {
     return false;
   }
 

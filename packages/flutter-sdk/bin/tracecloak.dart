@@ -178,8 +178,12 @@ void main(List<String> args) {
   }
 }
 
+// Stripe publishable keys are meant to ship inside the app, so they are masked
+// in logs but don't fail a source scan.
 final List<DartSecretRule> _scanRules = defaultDartRules
-    .where((r) => r.confidence == kConfidenceConfirmed)
+    .where((r) =>
+        r.confidence == kConfidenceConfirmed &&
+        r.id != 'stripe-publishable-key')
     .toList();
 
 final RegExp _ignoreInlineComment =
