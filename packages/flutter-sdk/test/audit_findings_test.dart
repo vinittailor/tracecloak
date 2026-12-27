@@ -395,6 +395,7 @@ void main() {
       final big = List.generate(
               20000, (i) => 'line $i user=bob action=click value=${i * 31}')
           .join('\n');
+      TraceCloak.redact(big.substring(0, 10000)); // JIT warm-up
       final sw = Stopwatch()..start();
       TraceCloak.redact(big);
       expect(sw.elapsedMilliseconds, lessThan(1000));

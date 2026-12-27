@@ -427,3 +427,15 @@
 - **Rationale:** People can read the code of a security tool before trusting it, and GitHub Actions is free for public repositories.
 - **Checked the same day:** a pattern scan of the full git history (AWS, GitHub, Stripe, npm, Google, Slack, OpenAI/Anthropic keys and private key blocks) found only documentation examples and made-up test values. No `.env`, keystore or signing files were ever committed.
 - **Consequence:** `docs/` is public too. Keep personal details and unreleased plans out of it.
+
+## 2026-12-25 — One Rule List for All Packages
+
+- **Status:** Accepted.
+- **Decision:** `rules/default-rules.json` (2.0.0, 23 rules) is the only hand-edited rule list. `scripts/gen-rules.mjs` writes the TypeScript, Dart and Kotlin lists. `rules/test-vectors.json` holds labelled examples that run in all three test suites. The required TypeScript CI job fails when a generated file is out of date.
+- **How the four old lists were merged:** the widest pattern of each rule wins. Old and new patterns were compared on about 61,800 generated inputs. Two matches were dropped on purpose: `xoxo-` or `xoxs-` followed by a letter (real tokens have a digit there), and the bare words `required` and `optional` after a keyword.
+- **Differences kept between packages:**
+  - Dart matches `Basic` and `Digest` only when capitalised, so "basic usage" in a log stays readable.
+  - Without an END line, TypeScript matches a PEM header only when a line end or key text follows it. Code and error messages often just mention the header.
+  - Source scans keep reporting what they did before: the Dart scan skips Stripe publishable keys, the TypeScript and JetBrains scans skip Stripe test keys (often placeholders), and JetBrains reports confirmed rules only. All of these are still masked in logs.
+- **Name filter:** a token made of two or more words joined by `-` or `_`, with no digits, is treated as a name, unless a key such as `password` or `token` comes before it. A passphrase looks like a name too.
+- **Rationale:** four hand-kept copies had drifted. VS Code missed passwords in URLs that Flutter caught.

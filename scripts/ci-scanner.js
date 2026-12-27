@@ -39,6 +39,7 @@ function scanDirectory(dir, fileList = []) {
         entry.name === 'pnpm-lock.yaml' ||
         entry.name.endsWith('.md') ||
         entry.name.includes('.test.') ||
+        entry.name === 'test-vectors.json' ||
         entry.name.endsWith('_test.dart') ||
         entry.name === 'rules.ts' ||
         entry.name === 'rules.dart' ||

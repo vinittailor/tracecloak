@@ -197,7 +197,8 @@ export class RedactionEngine {
         let matchRaw = match[0];
 
         if (match[1] !== undefined) {
-          const groupIdx = match[0].indexOf(match[1]);
+          // The value comes last: in `admin:admin@` the first hit is the username
+          const groupIdx = match[0].lastIndexOf(match[1]);
           if (groupIdx !== -1) {
             matchStart = match.index + groupIdx;
             matchRaw = match[1];

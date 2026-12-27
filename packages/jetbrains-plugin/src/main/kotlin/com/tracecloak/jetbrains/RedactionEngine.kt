@@ -26,6 +26,9 @@ object Entropy {
     private val upperSnakeRegex = Regex("^[A-Z0-9]+(?:_[A-Z0-9]+)+$")
     private val camelCaseRegex = Regex("^[a-z]{2,}(?:[A-Z][a-z]+)+$")
     private val pascalCaseRegex = Regex("^(?:[A-Z]{1,5}[a-z]+){2,}[A-Z]?$")
+    private val wordPartRegex = Regex("^(?:[A-Z][a-z]+|[a-z]+|[A-Z]{2,})(?:[A-Z][a-z]+)*$")
+    // A passphrase looks like a name, so names are only trusted away from these keys.
+    private val secretKeyContext = Regex("""(?:secret|api[_-]?key|token|auth|password|pwd|credential|private[_-]?key)["']?\s*[:=]""", RegexOption.IGNORE_CASE)
     private val validEqualsRegex = Regex("^[^=]+={0,2}$")
     private val sriPrefixRegex = Regex("^(?:sha256|sha384|sha512)-", RegexOption.IGNORE_CASE)
     private val sriContextRegex = Regex("(?:sha256|sha384|sha512)-[A-Za-z0-9+/=_-]*$", RegexOption.IGNORE_CASE)
@@ -48,6 +51,16 @@ object Entropy {
         return h
     }
 
+    /**
+     * Checks for names made of words joined by `-` or `_`, such as
+     * `TraceCloak-Agent-Build-Brief` or `User_Profile_Card`. A digit in any part
+     * makes it a candidate secret again.
+     */
+    fun isWordJoinedIdentifier(token: String): Boolean {
+        val parts = token.split('-', '_')
+        return parts.size >= 2 && parts.all { wordPartRegex.matches(it) }
+    }
+
     fun isHighEntropy(token: String, contextPrefix: String = "", minLength: Int = 20): Boolean {
         if (token.length < minLength) return false
         if (token.all { it.isDigit() }) return false
@@ -56,6 +69,7 @@ object Entropy {
         if (pascalCaseRegex.matches(token)) return false
         if (kebabRegex.matches(token)) return false
         if (upperSnakeRegex.matches(token)) return false
+        if (isWordJoinedIdentifier(token) && !secretKeyContext.containsMatchIn(contextPrefix)) return false
         if (!validEqualsRegex.matches(token)) return false
         if (contextPrefix.endsWith("--")) return false
         if (uuidRegex.matches(token)) return false

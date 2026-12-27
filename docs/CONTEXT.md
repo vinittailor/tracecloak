@@ -25,6 +25,8 @@
 
 - **Canonical Rules Definition (`/rules/`):**
   - `rules.schema.json`: JSON Schema for secret detection rules.
+  - **Change rules only here**, then run `pnpm gen:rules`. It writes `rules.generated.ts`, `rules.generated.dart`, `RulesGenerated.kt` and the test vector copies. `pnpm test:rules` (also in CI) fails on drift.
+  - `test-vectors.json`: labelled examples run by the TypeScript, Dart and Kotlin suites (100% precision and recall required).
   - `default-rules.json`: Canonical ruleset mapping to CWE-798 and CWE-532 (Stripe keys, AWS credentials, GitHub tokens, Slack tokens, JWTs, PEM private keys, Database URIs, and generic API key assignments).
 
 - **Phase 1: Core Engine (`/packages/core-ts` — `@tracecloak/core`):**
@@ -34,7 +36,7 @@
   - `src/engine.ts`: `RedactionEngine` orchestrator with 3-state toggle, custom `sensitiveKeys`, and non-custodial audit events.
   - `src/rules.ts`: Canonical ruleset + Google/Anthropic/OpenAI keys + `logOnly` heuristics (`pass`, `otp`, `pin`, `cvv`, `Bearer`, query params) excluded from static code audits.
   - `src/cli.ts`: Terminal CLI wrapper (`tracecloak run [--mode=partial|full|off] [--keys=...] -- <cmd>`) with line-buffered stream redaction and transient `.env*`/`local.properties` loading.
-  - `src/corpus.test.ts`: Labeled corpus precision & recall benchmark achieving 100.0% precision, 100.0% recall, 0.0% false positive rate.
+  - `src/vectors.test.ts`: Runs `rules/test-vectors.json`; every secret must be masked and nothing else.
   - 45 unit and CLI integration tests passing. Samples in `examples/basic-redaction.ts`.
 
 - **Phase 1 & 2: VS Code Extension (`/packages/vscode-extension` — `tracecloak` `0.1.4`):**
@@ -172,7 +174,7 @@
 - **Open questions:**
   - ~~Separate `tracecloak_dio` package?~~ Decided 2026-11-21: no — the Dio interceptor stays in `tracecloak`.
   - `tracecloak-ignore` matches anywhere on a line (also inside strings/URLs) and has no next-line form. Tightening it to comments only is pending the maintainer's decision.
-  - Port the flutter-sdk audit fixes (key-aware sanitisation, span merging, short-secret partial mask, symbol-safe full mask, new rules) to `@tracecloak/core` and the canonical `/rules/default-rules.json`?
+  - Port the flutter-sdk audit fixes (key-aware sanitisation, span merging, short-secret partial mask, symbol-safe full mask) to `@tracecloak/core`? The rules part was done 2026-12-25.
 
 ---
 

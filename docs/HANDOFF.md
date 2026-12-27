@@ -1,6 +1,6 @@
 # Session Handoff
 
-*Last updated: 2026-12-24. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
+*Last updated: 2026-12-25. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
 
 This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full state, `docs/DECISIONS.md` is the append-only decision log.
 
@@ -25,7 +25,7 @@ Marketing is **outside every git repo** at `C:\Vicky\Projects\marketing\`: `.ski
 | VS Code Marketplace `tracecloak.tracecloak` | 0.1.4 | https://marketplace.visualstudio.com/items?itemName=tracecloak.tracecloak |
 | Open VSX | 0.1.4 | https://open-vsx.org/extension/tracecloak/tracecloak |
 | JetBrains Marketplace (plugin 36549) | 0.1.4 | https://plugins.jetbrains.com/plugin/36549-tracecloak--secret-redaction |
-| npm `@tracecloak/core`, `node-sdk`, `console` | 0.1.0 | https://www.npmjs.com/package/@tracecloak/core |
+| npm `@tracecloak/core`, `node-sdk`, `console` | 0.1.1 (verified 2026-12-25) | https://www.npmjs.com/package/@tracecloak/core |
 | Dev.to blog #1 | published 2026-12-03 | https://dev.to/vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide-j3l |
 | Hashnode blog #1 (canonical → Dev.to) | published 2026-12-13 | https://vinittailor.hashnode.dev/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-4-layer-defense-guide |
 | Medium blog #1 (canonical → Dev.to) | published 2026-12-13 | https://medium.com/@vinittailor/how-to-stop-ai-coding-assistants-from-leaking-your-api-keys-9645fe0a48c6 |
@@ -34,8 +34,10 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 ## 3. Pending, in priority order
 
+**In progress: 0.1.5** on `fix/rule-alignment`. One rule list for all packages and the false alarm on word-joined names are done and tested (TypeScript, Dart, Kotlin). Next: merge the pull request, then cut `release/0.1.5` (VS Code, Open VSX and JetBrains 0.1.5, pub.dev 0.1.3, npm 0.1.2).
+
 1. ~~Folder move~~ **Done 2026-12-03.** `Move-Item` stopped partway on pnpm `node_modules` links, and the rest was finished by hand. Old `C:\Vicky\VibeShield` is gone, `git status` is clean, and installs work. Lesson: delete `packages\*\node_modules` (with `cmd /c rmdir /s /q`, which doesn't follow links) before moving a pnpm repo. The video project is its own pnpm project and needs its own `pnpm-workspace.yaml` with `allowBuilds: esbuild: true` (added). On 2026-12-04 all marketing moved out of the repo (see section 1).
-2. **npm 0.1.1 release** for `@tracecloak/core`, `node-sdk`, `console` (fixes the **empty LICENSE** in 0.1.0 and adds `author`). Versions bumped, built, tested (46 + 6 + 10 pass) and packed on 2026-12-04 into `C:\Vicky\npm-release\`. **Remaining: the user runs `npm publish` for each tarball (core first), then verify on npmjs.com.**
+2. ~~npm 0.1.1 release~~ **Done 2026-12-25.** All three packages are live and match the tarballs in `C:\Vicky\npm-release\`. Run `npm publish` from that folder: from any other folder npm can't find the file.
 3. **Search submission:** submit to https://search.brave.com/submit-url: the Dev.to post, pub.dev, both GitHub repos, ECOSYSTEM.md, VS Code Marketplace, Open VSX, JetBrains, npm core, and `https://github.com/vinittailor`. Bing and Google need a verified owned domain, so they rely on crawling for now.
 4. **Profiles:** set the same one-line bio on GitHub, Dev.to and LinkedIn: "Flutter developer and mobile engineer (~4 yrs). I build developer tools for safer AI-assisted coding. Creator of TraceCloak." Add descriptions and topics to repos `task_loom`, `ink_mind`, `callwave`, `open_fashion`.
 5. **Cross-posting the blog:** Hashnode around 2026-12-05/06 ("Originally published at" → Dev.to URL, 5 tags: AI, security, Flutter, VS Code, developer tools), Medium around 2026-12-08/10 via "Import a story". LinkedIn post Tue/Wed 9–11 AM IST. **Hashnode and Medium done 2026-12-13** (URLs in section 2). Medium username is now `@vinittailor` (released by Medium support from an old account on a former work email, 2026-12-13; the account was briefly `@vinittailor9901`). **LinkedIn post still to do** (Tue 15 / Wed 16 Dec, 9–11 AM IST, text in `linkedin-week1.md`). Drafts in `marketing\projects\tracecloak\blog\`: `hashnode-week1.md`, `medium-week1.md` (tables rewritten as lists, because Medium can't show tables), `linkedin-week1.md` (post text, links to Dev.to). Record the live URLs here once they're posted.
@@ -52,9 +54,8 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 ## 5. Known issues and open questions
 
-- TS core Stripe rule needs 24+ chars after `sk_live_`; the Dart package uses gitleaks' `{10,99}`. Short demo keys are not caught by `tracecloak run`. Align the rules (open question in CONTEXT).
-- Entropy detector false positive: paths like `docs/TraceCloak-Agent-Build-Brief` get flagged as secrets.
-- Move to 1.0.0 only after real-user feedback and the rule alignment above (all tools are 0.x on purpose).
+- Stripe live rules need 24+ characters after `sk_live_`, so short demo keys are not masked by the rule.
+- Move to 1.0.0 only after real-user feedback (all tools are 0.x on purpose).
 
 ## 6. How the user likes to work
 

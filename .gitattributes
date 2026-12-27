@@ -1,0 +1,5 @@
+# Generated and compared byte for byte by scripts/gen-rules.mjs
+rules/*.json text eol=lf
+*.generated.* text eol=lf
+RulesGenerated.kt text eol=lf
+test-vectors.json text eol=lf
