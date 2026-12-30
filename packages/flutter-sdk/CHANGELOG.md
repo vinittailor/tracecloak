@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Detection rules now come from one list shared with the VS Code, JetBrains and npm packages.
 
 ### Documentation
-- README banner uses the refreshed TraceCloak logo. No code changes.
+- README banner uses the refreshed TraceCloak logo.
 
 ## [0.1.2] - 2026-12-03
 
