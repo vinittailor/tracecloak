@@ -1,6 +1,6 @@
 # Session Handoff
 
-*Last updated: 2026-12-25. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
+*Last updated: 2026-12-30. Read this after `AGENTS.md`, then `docs/CONTEXT.md` for full detail. Update this file at the end of any session that changes what is pending.*
 
 This file is the short "where we stopped" note. `docs/CONTEXT.md` is the full state, `docs/DECISIONS.md` is the append-only decision log.
 
@@ -34,7 +34,7 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 
 ## 3. Pending, in priority order
 
-**In progress: 0.1.5** on `fix/rule-alignment`. One rule list for all packages and the false alarm on word-joined names are done and tested (TypeScript, Dart, Kotlin). Next: merge the pull request, then cut `release/0.1.5` (VS Code, Open VSX and JetBrains 0.1.5, pub.dev 0.1.3, npm 0.1.2).
+**In progress: 0.1.5 release** on `release/0.1.5` (the fixes merged in PR #2). VS Code, Open VSX and JetBrains 0.1.5, pub.dev 0.1.3 and npm 0.1.2 are built and tested. VS Code also gets a file-checking switch (`tracecloak.scanFiles`, eye button in the sidebar). Remaining: the owner tries the VS Code build, publishes each channel, tags them, merges the release branch into `main`, then section 2 gets the new versions.
 
 1. ~~Folder move~~ **Done 2026-12-03.** `Move-Item` stopped partway on pnpm `node_modules` links, and the rest was finished by hand. Old `C:\Vicky\VibeShield` is gone, `git status` is clean, and installs work. Lesson: delete `packages\*\node_modules` (with `cmd /c rmdir /s /q`, which doesn't follow links) before moving a pnpm repo. The video project is its own pnpm project and needs its own `pnpm-workspace.yaml` with `allowBuilds: esbuild: true` (added). On 2026-12-04 all marketing moved out of the repo (see section 1).
 2. ~~npm 0.1.1 release~~ **Done 2026-12-25.** All three packages are live and match the tarballs in `C:\Vicky\npm-release\`. Run `npm publish` from that folder: from any other folder npm can't find the file.
@@ -49,6 +49,8 @@ Identity: everything is tied to **Vinit Tailor / `vinittailor`** (GitHub, npm, D
 ## 4. Release procedures that work
 
 - **npm (account 2FA is a security key only, no TOTP):** `pnpm publish` fails with `ERR_PNPM_OTP_SECOND_CHALLENGE`. Instead, per package: `pnpm run build`, then `pnpm pack --pack-destination C:\Vicky\npm-release` (rewrites `workspace:*`), then the user runs `npm publish <file>.tgz --access public --auth-type=web` with npm ≥ 10 and approves in the browser. Publish `core` first. New versions can take 1–3 minutes to stop returning 404.
+- **JetBrains:** in `packages/jetbrains-plugin`, `gradle test buildPlugin` (Gradle 8.x, JDK 17 or newer) writes `build/distributions/tracecloak-jetbrains-<version>.zip`. Release notes are in `plugin.xml` (`change-notes`).
+- **VS Code / Open VSX:** `pnpm --filter tracecloak run package` writes `packages/vscode-extension/tracecloak-<version>.vsix`. Upload the same file to both. Release notes are in the extension's `CHANGELOG.md`.
 - **pub.dev:** on the release branch (`docs/GIT_WORKFLOW.md`): bump `packages/flutter-sdk/pubspec.yaml` + `CHANGELOG.md`, `dart test`, `dart analyze`, `dart pub publish --dry-run`, commit, push the branch, subtree push to `flutter-public`, then the user runs `dart pub publish`, then the release branch is merged into `main`.
 - **Commits:** the repo's own pre-commit hook scans staged files; `examples/` is skipped on purpose (fake demo keys). Never use `--no-verify`.
 

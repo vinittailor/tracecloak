@@ -13,6 +13,16 @@
     </ul>
     ]]></description>
 
+    <change-notes><![CDATA[
+    <p><b>0.1.5</b></p>
+    <ul>
+      <li>Masks more in the Run and Debug consoles: passwords inside URLs, OAuth codes in URLs, and values after <code>session</code> and <code>auth</code>. Some ordinary text is masked too, for example <code>session: started</code>.</li>
+      <li>Masks short Stripe test keys in logs.</li>
+      <li>File and class names such as <code>TraceCloak-Agent-Build-Brief</code> are no longer masked.</li>
+      <li>New icon.</li>
+    </ul>
+    ]]></change-notes>
+
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">

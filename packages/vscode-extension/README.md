@@ -36,6 +36,7 @@ TraceCloak integrates directly into VS Code's **Debug Adapter Protocol (DAP)** u
   - **Confirmed Pattern Match (Error):** High confidence (e.g. `sk_live_`, `ghp_`, `AKIA...`).
   - **Entropy-Flagged (Warning):** High-entropy random tokens, easily dismissed.
 - Supports inline exclusion with `// tracecloak-ignore` or `# tracecloak-ignore`.
+- **Turn it off:** click the eye button at the top of the TraceCloak sidebar, choose **"Turn off file checking"** from the Quick Fix menu on a warning, or set `tracecloak.scanFiles` to `false`. Debug Console masking keeps working.
 
 ### 5. One-Click Quick-Fix: "Extract to .env"
 When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd+.`):
@@ -77,6 +78,7 @@ When hovering over a detected secret, select the **Quick Fix** (`Ctrl+.` or `Cmd
 ## Configuration Settings
 
 - `tracecloak.mode`: Default masking mode (`"partial"`, `"full"`, or `"off"`).
+- `tracecloak.scanFiles`: Check files for hardcoded secrets and show warnings (default: `true`).
 - `tracecloak.exactSecrets`: List of exact strings to treat as secrets.
 - `tracecloak.autoDetectEnvFiles`: Automatically ingest secrets from root `.env` / configuration files (default: `true`).
 

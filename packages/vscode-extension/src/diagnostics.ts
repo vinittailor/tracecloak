@@ -6,6 +6,7 @@ export const diagnosticMetadataMap = new WeakMap<vscode.Diagnostic, AuditDiagnos
 
 export class TraceCloakDiagnosticsManager {
   private diagnosticCollection: vscode.DiagnosticCollection;
+  private enabled = true;
   private onDidUpdateDiagnostics?: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void;
 
   constructor(onDidUpdateDiagnostics?: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void) {
@@ -15,6 +16,12 @@ export class TraceCloakDiagnosticsManager {
 
   public setOnUpdateListener(listener: (uri: vscode.Uri, rawDiags: AuditDiagnostic[]) => void): void {
     this.onDidUpdateDiagnostics = listener;
+  }
+
+  /** While off, no file is checked and results from a scan still running are dropped. */
+  public setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (!enabled) this.diagnosticCollection.clear();
   }
 
   public getCollection(): vscode.DiagnosticCollection {
@@ -37,7 +44,7 @@ export class TraceCloakDiagnosticsManager {
     fileName: string,
     allowlist: string[] = []
   ): number {
-    if (uri.scheme !== 'file') return 0;
+    if (!this.enabled || uri.scheme !== 'file') return 0;
 
     const rawDiags = scanTextForSecrets(text, fileName, { allowlist });
     const vscodeDiags: vscode.Diagnostic[] = [];

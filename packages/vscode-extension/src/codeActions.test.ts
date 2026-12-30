@@ -46,7 +46,7 @@ describe('TraceCloak CodeActionProvider Tests', () => {
 
     const actions = provider.provideCodeActions(mockDocument, mockRange, mockContext);
 
-    assert.strictEqual(actions.length, 2);
+    assert.strictEqual(actions.length, 3);
     // Action 1: Extract to .env
     assert.strictEqual(actions[0].title, 'TraceCloak: Extract to .env as STRIPE_SECRET_KEY');
     assert.strictEqual(actions[0].command?.command, 'tracecloak.executeExtractToEnv');
@@ -55,6 +55,11 @@ describe('TraceCloak CodeActionProvider Tests', () => {
     // Action 2: Allowlist
     assert.strictEqual(actions[1].title, 'TraceCloak: Mark as not a secret (Allowlist false positive)');
     assert.strictEqual(actions[1].command?.command, 'tracecloak.ignoreFalsePositive');
+
+    // Action 3: Turn off file checking (never the default fix)
+    assert.strictEqual(actions[2].title, 'TraceCloak: Turn off file checking');
+    assert.strictEqual(actions[2].command?.command, 'tracecloak.turnOffFileCheck');
+    assert.ok(!actions[2].isPreferred);
   });
 
   test('ignores non-TraceCloak diagnostics', () => {
