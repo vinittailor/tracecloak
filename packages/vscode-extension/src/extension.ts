@@ -7,6 +7,7 @@ import { TraceCloakStatusBar } from './statusBar.js';
 import { scanWorkspaceEnvFiles } from './envScanner.js';
 import { TraceCloakDiagnosticsManager } from './diagnostics.js';
 import { TraceCloakAuditTreeProvider } from './treeView.js';
+import { FileCheckSwitch } from './fileCheckSwitch.js';
 import {
   TraceCloakCodeActionProvider,
   executeExtractToEnv,
@@ -104,6 +105,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   context.subscriptions.push(diagnosticsManager);
 
+  const showFileCheckState = (on: boolean): void => {
+    diagnosticsManager.setEnabled(on);
+    treeProvider.setEnabled(on);
+    // Own context key, not `config.tracecloak.scanFiles`: see FileCheckSwitch.
+    vscode.commands.executeCommand('setContext', 'tracecloak.fileCheckOff', !on);
+  };
+  const fileCheck = new FileCheckSwitch(context.globalState, (on) => {
+    showFileCheckState(on);
+    if (on) {
+      scanWorkspaceFiles()
+        .then(() => vscode.workspace.textDocuments.forEach(runDocAudit))
+        .catch(() => {});
+    } else {
+      syncAuditFindingsToConsole();
+    }
+  });
+  const isFileCheckOn = (): boolean => fileCheck.isOn();
+  showFileCheckState(isFileCheckOn());
+
   const isIgnoredPath = (uri: vscode.Uri): boolean => {
     const ignored = vscode.workspace.getConfiguration('tracecloak').get<string[]>('ignoredPaths', []);
     if (ignored.length === 0) return false;
@@ -116,6 +136,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Audit open text documents in real time
   const runDocAudit = (doc: vscode.TextDocument) => {
+    if (!isFileCheckOn()) return;
     if (isIgnoredPath(doc.uri)) {
       diagnosticsManager.clearUri(doc.uri);
       return;
@@ -146,6 +167,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const scanWorkspaceFiles = async (maxFiles = 2000): Promise<{ scanned: number; findings: number }> => {
     treeProvider.clearAll();
     diagnosticsManager.getCollection().clear();
+    if (!isFileCheckOn()) return { scanned: 0, findings: 0 };
 
     const files = await vscode.workspace.findFiles(WORKSPACE_SCAN_GLOB, WORKSPACE_EXCLUDE_GLOB);
     const allowlist = vscode.workspace.getConfiguration('tracecloak').get<string[]>('allowlist', []);
@@ -155,6 +177,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // Read in parallel batches of 50 without opening editor documents
     const batchSize = 50;
     for (let i = 0; i < targets.length; i += batchSize) {
+      if (!isFileCheckOn()) break; // Switched off while scanning
       const batch = targets.slice(i, i + batchSize);
       await Promise.all(
         batch.map(async (fileUri) => {
@@ -309,6 +332,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // 12. Register command: Scan Workspace Files (Phase 2)
   context.subscriptions.push(
     vscode.commands.registerCommand('tracecloak.scanWorkspace', async () => {
+      if (!isFileCheckOn()) {
+        const choice = await vscode.window.showInformationMessage(
+          'TraceCloak: File checking is off.',
+          'Turn On'
+        );
+        if (choice === 'Turn On') await setFileCheck(true);
+        return;
+      }
       const { scanned, findings } = await vscode.window.withProgress(
         {
           location: { viewId: 'tracecloak.exposedSecretsView' },
@@ -320,6 +351,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         `TraceCloak: Workspace scan complete. Found ${findings} secret issue(s) across ${scanned} files.`
       );
     })
+  );
+
+  // 12a. Register commands: Turn file checking on / off
+  const setFileCheck = async (on: boolean): Promise<void> => {
+    await fileCheck.set(on);
+    vscode.window.setStatusBarMessage(
+      on
+        ? 'TraceCloak: File checking is on'
+        : 'TraceCloak: File checking is off. Debug output is still masked.',
+      4000
+    );
+  };
+  context.subscriptions.push(
+    vscode.commands.registerCommand('tracecloak.turnOnFileCheck', () => setFileCheck(true)),
+    vscode.commands.registerCommand('tracecloak.turnOffFileCheck', () => setFileCheck(false))
   );
 
   // 12b. Register command: Ignore / Dismiss a file path from the Exposed Secrets view
@@ -516,12 +562,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (e.affectsConfiguration('tracecloak.exactSecrets')) {
         engine.addExactMatches(updated.get<string[]>('exactSecrets', []));
       }
+      if (e.affectsConfiguration('tracecloak.scanFiles')) {
+        fileCheck.settingChanged();
+      }
       if (e.affectsConfiguration('tracecloak.cloakEnvFiles')) {
         envCloakEnabled = updated.get<boolean>('cloakEnvFiles', true);
         refreshAllVisibleEnvCloaks();
       }
     })
   );
+
+  fileCheck.savePending().catch(() => {});
 
   // 17. Screen-share / recording detection auto-escalation (Phase 6)
   screenShareMonitor = new ScreenShareMonitor(engine, statusBar, {

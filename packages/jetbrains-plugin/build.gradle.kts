@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.tracecloak"
-version = "0.1.4"
+version = "0.1.5"
 
 repositories {
     mavenCentral()
@@ -23,6 +23,11 @@ intellij {
 }
 
 tasks {
+    // Match the Kotlin target, so the build also works on a JDK newer than 17
+    withType<JavaCompile> {
+        sourceCompatibility = "17"
+        targetCompatibility = "17"
+    }
     withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         kotlinOptions.jvmTarget = "17"
     }

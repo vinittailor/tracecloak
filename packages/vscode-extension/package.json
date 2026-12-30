@@ -2,7 +2,7 @@
   "name": "tracecloak",
   "displayName": "TraceCloak — Secret Redaction for AI Coding",
   "description": "IDE-native secret redaction keeping API keys and secrets out of AI coding assistants with zero custody and zero production footprint.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "tracecloak",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -89,6 +89,18 @@
         "category": "TraceCloak"
       },
       {
+        "command": "tracecloak.turnOffFileCheck",
+        "title": "TraceCloak: Turn Off File Checking",
+        "category": "TraceCloak",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "tracecloak.turnOnFileCheck",
+        "title": "TraceCloak: Turn On File Checking",
+        "category": "TraceCloak",
+        "icon": "$(eye-closed)"
+      },
+      {
         "command": "tracecloak.dismissFile",
         "title": "Ignore Path in Secret Scan",
         "category": "TraceCloak",
@@ -141,11 +153,31 @@
       ]
     },
     "menus": {
+      "commandPalette": [
+        {
+          "command": "tracecloak.turnOffFileCheck",
+          "when": "!tracecloak.fileCheckOff"
+        },
+        {
+          "command": "tracecloak.turnOnFileCheck",
+          "when": "tracecloak.fileCheckOff"
+        }
+      ],
       "view/title": [
         {
           "command": "tracecloak.scanWorkspace",
-          "when": "view == tracecloak.exposedSecretsView",
+          "when": "view == tracecloak.exposedSecretsView && !tracecloak.fileCheckOff",
           "group": "navigation@1"
+        },
+        {
+          "command": "tracecloak.turnOffFileCheck",
+          "when": "view == tracecloak.exposedSecretsView && !tracecloak.fileCheckOff",
+          "group": "navigation@3"
+        },
+        {
+          "command": "tracecloak.turnOnFileCheck",
+          "when": "view == tracecloak.exposedSecretsView && tracecloak.fileCheckOff",
+          "group": "navigation@3"
         },
         {
           "command": "tracecloak.openConsole",
@@ -185,6 +217,11 @@
           ],
           "default": "partial",
           "description": "Secret masking mode for debug output."
+        },
+        "tracecloak.scanFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check your files for secrets written in code and show warnings. Turning this off does not affect masking in the Debug Console."
         },
         "tracecloak.copyMaskMode": {
           "type": "string",

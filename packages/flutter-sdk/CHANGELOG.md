@@ -5,20 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.3] - 2026-12-30
 
 ### Added
 - Stripe publishable keys (`pk_live_`) are recognised by their own rule in logs. They do not fail `dart run tracecloak`, because they are meant to ship in the app.
 
 ### Fixed
-- Names made of words, such as `TraceCloak-Agent-Build-Brief` or `User_Profile_Card_Widget`, are no longer masked as high-entropy secrets.
+- Names made of words, such as `TraceCloak-Agent-Build-Brief`, are no longer masked as high-entropy secrets.
 - Ordinary text such as `xoxo-party-planning-2026` is no longer masked as a Slack token.
 
 ### Changed
-- Detection rules are generated from one list shared with the VS Code, JetBrains and npm packages, so all of them find the same secrets.
+- Detection rules now come from one list shared with the VS Code, JetBrains and npm packages.
 
 ### Documentation
-- README banner uses the refreshed TraceCloak logo. No code changes.
+- README banner uses the refreshed TraceCloak logo.
 
 ## [0.1.2] - 2026-12-03
 

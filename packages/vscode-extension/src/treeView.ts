@@ -51,6 +51,13 @@ export class TraceCloakAuditTreeProvider implements vscode.TreeDataProvider<Trac
     this._onDidChangeTreeData.event;
 
   private findingsByFile = new Map<string, { uri: vscode.Uri; findings: AuditDiagnostic[] }>();
+  private enabled = true;
+
+  public setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (!enabled) this.findingsByFile.clear();
+    this.refresh();
+  }
 
   public refresh(): void {
     this._onDidChangeTreeData.fire();
@@ -80,6 +87,18 @@ export class TraceCloakAuditTreeProvider implements vscode.TreeDataProvider<Trac
   }
 
   public getChildren(element?: TraceCloakTreeItem): Thenable<TraceCloakTreeItem[]> {
+    if (!element && !this.enabled) {
+      const offItem = new TraceCloakTreeItem(
+        'File checking is off. Click to turn it on.',
+        vscode.TreeItemCollapsibleState.None,
+        'file'
+      );
+      offItem.iconPath = new vscode.ThemeIcon('eye-closed');
+      offItem.contextValue = undefined;
+      offItem.command = { command: 'tracecloak.turnOnFileCheck', title: 'Turn On File Checking' };
+      return Promise.resolve([offItem]);
+    }
+
     if (!element) {
       // Root level: return list of files containing exposed secrets
       if (this.findingsByFile.size === 0) {

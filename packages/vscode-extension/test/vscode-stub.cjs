@@ -13,7 +13,37 @@ class CodeAction {
 }
 const CodeActionKind = { QuickFix: 'quickfix' };
 
-const stub = { Position, Range, CodeAction, CodeActionKind };
+class Diagnostic {
+  constructor(range, message, severity) { this.range = range; this.message = message; this.severity = severity; }
+}
+const DiagnosticSeverity = { Error: 0, Warning: 1 };
+const languages = {
+  createDiagnosticCollection() {
+    const map = new Map();
+    return {
+      get size() { return map.size; },
+      set: (uri, diags) => map.set(uri.fsPath, diags),
+      get: (uri) => map.get(uri.fsPath),
+      delete: (uri) => map.delete(uri.fsPath),
+      clear: () => map.clear(),
+      dispose() {},
+    };
+  },
+};
+class TreeItem {
+  constructor(label, collapsibleState) { this.label = label; this.collapsibleState = collapsibleState; }
+}
+const TreeItemCollapsibleState = { None: 0, Collapsed: 1, Expanded: 2 };
+class ThemeColor { constructor(id) { this.id = id; } }
+class ThemeIcon { constructor(id, color) { this.id = id; this.color = color; } }
+class EventEmitter { event() {} fire() {} }
+const ConfigurationTarget = { Global: 1, Workspace: 2 };
+const workspace = { asRelativePath: (p) => p };
+
+const stub = {
+  Position, Range, CodeAction, CodeActionKind, Diagnostic, DiagnosticSeverity, languages,
+  TreeItem, TreeItemCollapsibleState, ThemeColor, ThemeIcon, EventEmitter, workspace, ConfigurationTarget,
+};
 
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {

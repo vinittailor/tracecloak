@@ -46,6 +46,18 @@ export class TraceCloakCodeActionProvider implements vscode.CodeActionProvider {
         arguments: [document, meta.raw],
       };
       actions.push(allowlistAction);
+
+      // Quick-Fix 3: Turn off file checking altogether
+      const turnOffAction = new vscode.CodeAction(
+        'TraceCloak: Turn off file checking',
+        vscode.CodeActionKind.QuickFix
+      );
+      turnOffAction.diagnostics = [diagnostic];
+      turnOffAction.command = {
+        command: 'tracecloak.turnOffFileCheck',
+        title: 'Turn Off File Checking',
+      };
+      actions.push(turnOffAction);
     }
 
     return actions;
