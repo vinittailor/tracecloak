@@ -439,3 +439,9 @@
   - Source scans keep reporting what they did before: the Dart scan skips Stripe publishable keys, the TypeScript and JetBrains scans skip Stripe test keys (often placeholders), and JetBrains reports confirmed rules only. All of these are still masked in logs.
 - **Name filter:** a token made of two or more words joined by `-` or `_`, with no digits, is treated as a name, unless a key such as `password` or `token` comes before it. A passphrase looks like a name too.
 - **Rationale:** four hand-kept copies had drifted. VS Code missed passwords in URLs that Flutter caught.
+
+## 2026-12-30 — File Checking Can Be Turned Off in VS Code
+
+- **Context:** Some developers find warnings on keys written in code annoying, and the only way out was to ignore files one by one.
+- **Decision:** One switch, on by default (`tracecloak.scanFiles`). It stops warnings only; masking in the Debug Console and in AI-safe copies stays on. JetBrains needs no switch of its own, because the check is an inspection that can be unticked in Settings.
+- **Detail:** After an update, "Restart Extensions" runs new code before the editor knows a new setting, so writing it fails until the window reloads. The switch keeps the choice in extension storage until it can be saved, and its button uses its own context key instead of `config.*`. Any new setting that a button writes needs the same care.
